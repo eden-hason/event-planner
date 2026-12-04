@@ -28,50 +28,6 @@ export async function getEventById(eventId: string): Promise<EventApp | null> {
 }
 
 /**
- * Fetches the latest published event created by the current user.
- *
- * Drafts are excluded: a Draft Event is not a workspace and opening one would
- * land the user on a dashboard for an event that may have no date. A draft
- * waits on the Events Page instead (ADR 0060), via `getDraftEvent`.
- *
- * @returns The most recently created published event, or null if there is none.
- */
-export async function getLastUserEvent(): Promise<EventApp | null> {
-  try {
-    const { supabase, impersonation } = await getEffectiveClient();
-
-    let query = supabase
-      .from('events')
-      .select('*, event_types (key)')
-      .eq('status', 'published')
-      .order('created_at', { ascending: false })
-      .limit(1);
-
-    if (impersonation) {
-      query = query.eq('user_id', impersonation.userId);
-    }
-
-    const { data: event, error } = await query.maybeSingle();
-
-    if (error) {
-      console.error('Error fetching last user event:', error);
-      return null;
-    }
-
-    if (!event) {
-      return null;
-    }
-
-    // Transform DB data to App data using Zod transformer
-    const transformedEvent = DbToAppTransformerSchema.parse(event);
-    return transformedEvent;
-  } catch (error) {
-    console.error('Error in getLastUserEvent:', error);
-    return null;
-  }
-}
-
-/**
  * Every event the user can open.
  *
  * Backs the event switcher, so drafts are excluded - a Draft Event does not

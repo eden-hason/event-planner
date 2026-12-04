@@ -23,6 +23,7 @@ import {
 import { buildEventTitle, type EventHostNames } from '../../utils/event-title';
 import { isCoupleEvent, type EventTypeKey, type Location } from '../../schemas';
 import type { DraftEventResume, OnboardingStep } from '../../types';
+import { ONBOARDING_STEPS } from '../../utils/onboarding-progress';
 import { ONBOARDING_EVENT_TYPES } from './constants';
 import {
   FLOW_FIELD,
@@ -33,7 +34,7 @@ import {
   FlowPill,
   FlowProgress,
   FlowSkip,
-} from './flow-ui';
+} from '@/components/flow/flow-ui';
 import { SheetCalendar } from './sheet-calendar';
 
 /**
@@ -53,15 +54,12 @@ import { SheetCalendar } from './sheet-calendar';
  * pinned to the bottom; from `md` up it is a centred 560px panel.
  */
 
-const QUESTIONS: readonly OnboardingStep[] = ['type', 'names', 'date', 'venue'];
-
 type Step = OnboardingStep | 'payoff';
 
 type Answers = {
   eventType?: EventTypeKey;
   names: EventHostNames;
   eventDate: string | null;
-  noDate: boolean;
   location?: Location;
 };
 
@@ -86,7 +84,6 @@ export function OnboardingSheet({
       childName: draft?.childName,
     },
     eventDate: draft?.eventDate ? draft.eventDate.slice(0, 10) : null,
-    noDate: !!draft?.answeredDate && !draft.eventDate,
     location: draft?.locationName ? { name: draft.locationName } : undefined,
   });
   const [step, setStep] = useState<Step>(draft?.resumeAt ?? 'type');
@@ -143,8 +140,8 @@ export function OnboardingSheet({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const stepIndex = QUESTIONS.indexOf(step as OnboardingStep);
-  const back = stepIndex > 0 ? () => go(QUESTIONS[stepIndex - 1], -1) : undefined;
+  const stepIndex = ONBOARDING_STEPS.indexOf(step as OnboardingStep);
+  const back = stepIndex > 0 ? () => go(ONBOARDING_STEPS[stepIndex - 1], -1) : undefined;
 
   // --- answers ---------------------------------------------------------------
 
@@ -174,13 +171,12 @@ export function OnboardingSheet({
   const commitDate = () => {
     const eventDate = answers.eventDate;
     if (!eventDate) return;
-    setAnswers((a) => ({ ...a, noDate: false }));
     saveInBackground('date', (id) => setDraftDate({ eventId: id, eventDate }));
     go('venue');
   };
 
   const commitNoDate = () => {
-    setAnswers((a) => ({ ...a, eventDate: null, noDate: true }));
+    setAnswers((a) => ({ ...a, eventDate: null }));
     // An empty date is the "no date yet" answer, not an unanswered question.
     saveInBackground('date', (id) => setDraftDate({ eventId: id, eventDate: '' }));
     go('venue');
@@ -257,8 +253,8 @@ export function OnboardingSheet({
           <div className="shrink-0 px-6 pt-3 md:px-8">
             <FlowProgress
               current={stepIndex + 1}
-              total={QUESTIONS.length}
-              label={t('progress', { current: stepIndex + 1, total: QUESTIONS.length })}
+              total={ONBOARDING_STEPS.length}
+              label={t('progress', { current: stepIndex + 1, total: ONBOARDING_STEPS.length })}
             />
           </div>
         )}

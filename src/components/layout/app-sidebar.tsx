@@ -33,13 +33,8 @@ import {
 import { type EventApp } from '@/features/events/schemas';
 import { useCollaboration } from '@/components/feature-layout';
 import { cn } from '@/lib/utils';
+import { getEventIdFromPathname } from './nav-urls';
 
-
-// Helper function to extract eventId from pathname
-function getEventIdFromPathname(pathname: string): string | null {
-  const match = pathname.match(/^\/app\/(?!new(?:\/|$))([^/]+)/);
-  return match ? match[1] : null;
-}
 
 // Helper function to build navigation URLs with eventId
 function buildNavUrl(basePath: string, eventId: string | null): string {

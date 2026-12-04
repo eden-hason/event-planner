@@ -59,11 +59,11 @@ export async function updateSession(request: NextRequest, effectivePath?: string
 
   // The retired front door: open, so old links reach its page, which sends
   // them on to sign-in or the app.
-  const isTakeover = strippedPath === '/start' || strippedPath.startsWith('/start/');
+  const isRetiredStart = strippedPath === '/start' || strippedPath.startsWith('/start/');
 
   if (
     !userId &&
-    !isTakeover &&
+    !isRetiredStart &&
     strippedPath !== '/' &&
     !strippedPath.startsWith('/login') &&
     // Sign-out link - with no session it still lands on /login, without a

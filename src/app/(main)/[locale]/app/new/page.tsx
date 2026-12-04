@@ -25,16 +25,14 @@ export default async function NewEventPage({
   const data = await loadEventsPage();
   if (!data) return redirect({ href: '/login?next=/app/new', locale });
 
-  const isVisitor = !!data.user.isVisitor;
+  const { isVisitor } = data;
 
   // A Visitor has one Event (ADR 0028): a second waits until this one is saved.
   if (isVisitor && data.events.length > 0) {
     redirect({ href: savePageHref('/app?all=1', { reason: 'anotherEvent' }), locale });
   }
 
-  if (!isVisitor && data.profile && !data.profile.initialSetupComplete) {
-    redirect({ href: profileStepHref('/app/new'), locale });
-  }
+  if (data.needsProfile) redirect({ href: profileStepHref('/app/new'), locale });
 
   return (
     <EventsShell events={data.events} user={data.shellUser} isVisitor={isVisitor}>

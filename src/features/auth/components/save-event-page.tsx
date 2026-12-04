@@ -22,7 +22,7 @@ import {
   FlowField,
   FlowInput,
   FlowPill,
-} from '@/features/events/components/onboarding/flow-ui';
+} from '@/components/flow/flow-ui';
 import {
   signInWithGoogleDiscarding,
   startGoogleSave,

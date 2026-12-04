@@ -690,8 +690,6 @@ a:focus-visible {
   --kt-danger: var(--destructive);
   --kt-danger-soft: color-mix(in oklch, var(--destructive) 7%, transparent);
   --kt-danger-border: color-mix(in oklch, var(--destructive) 18%, transparent);
-  --kt-badge: #ece6fd;
-  --kt-badge-ink: #5b47b8;
   --kt-scrim: rgba(26, 11, 46, 0.42);
   --kt-wash:
     radial-gradient(70% 40% at 15% 0%, rgba(255, 200, 238, 0.5) 0%, transparent 60%),
@@ -720,8 +718,6 @@ a:focus-visible {
   --kt-on-disabled: #8c7fa2;
   --kt-danger-soft: color-mix(in oklch, var(--destructive) 12%, transparent);
   --kt-danger-border: color-mix(in oklch, var(--destructive) 26%, transparent);
-  --kt-badge: rgba(167, 139, 250, 0.2);
-  --kt-badge-ink: #c9b8ff;
   --kt-scrim: rgba(0, 0, 0, 0.6);
   --kt-wash:
     radial-gradient(70% 40% at 15% 0%, rgba(210, 60, 194, 0.2) 0%, transparent 60%),
@@ -766,40 +762,22 @@ a:focus-visible {
 
 /* ── Save Event page ──────────────────────────────────────────────────────
    The page is built from the flow parts and carries `data-kt-flow`, so it
-   starts from that palette; these overrides come after it and win. Unlike
+   starts from that palette and overrides only what differs. The doubled
+   selector comes later and outranks `.dark [data-kt-flow]` too, so the app
+   tokens below hold in both themes. Unlike
    sign-in, the Visitor arrives from their own workspace, so the page sits on
    `--app-shell` with no brand wash, and the ink and borders are lifted a step
    to hold contrast without it, light and dark (from the Save Event Page
    design). Where the design's value sits close to an app token, it is that
    token, so the page moves with the app's theme. */
-[data-save-page] {
-  --kt-brand: var(--primary);
-  --kt-brand-deep: color-mix(in oklch, var(--primary), black 12%);
-  --kt-brand-text: var(--kt-brand-deep);
-  --kt-ink: #1a0b2e;
-  --kt-ink-muted: #4b3a63;
+[data-kt-flow][data-save-page] {
   --kt-ink-faint: var(--muted-foreground);
-  --kt-ink-ghost: #857599;
   --kt-surface: var(--app-shell);
   --kt-field: var(--card);
   --kt-border: rgba(26, 11, 46, 0.16);
-  --kt-disabled: #ddd3e8;
-  --kt-on-disabled: #ffffff;
-  --kt-danger: var(--destructive);
-  --kt-danger-soft: color-mix(in oklch, var(--destructive) 7%, transparent);
-  --kt-danger-border: color-mix(in oklch, var(--destructive) 18%, transparent);
-  --kt-brand-shadow: 0 6px 16px color-mix(in oklch, var(--primary) 28%, transparent);
 }
 
-.dark [data-save-page] {
-  --kt-brand-text: #f28ae8;
+.dark [data-kt-flow][data-save-page] {
   --kt-ink: var(--foreground);
-  --kt-ink-muted: #cbbfdc;
-  --kt-ink-ghost: #9184a6;
   --kt-border: rgba(245, 239, 252, 0.2);
-  --kt-disabled: #2f2440;
-  --kt-on-disabled: #8c7fa2;
-  --kt-danger-soft: color-mix(in oklch, var(--destructive) 12%, transparent);
-  --kt-danger-border: color-mix(in oklch, var(--destructive) 26%, transparent);
-  --kt-brand-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 30%, transparent);
 }

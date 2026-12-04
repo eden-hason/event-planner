@@ -37,6 +37,7 @@ import {
   type EventApp,
 } from '@/features/events';
 import { cn } from '@/lib/utils';
+import { getEventIdFromPathname } from './nav-urls';
 import { useTranslations, useLocale } from 'next-intl';
 
 interface NavEventsProps {
@@ -87,9 +88,7 @@ export function NavEvents({ events, currentUserId, disabled }: NavEventsProps) {
       : event.title;
   };
 
-  // Extract eventId from pathname (e.g., /app/{eventId}/home)
-  // `/app/new` is the onboarding sheet, not an Event.
-  const currentEventId = pathname.match(/^\/app\/(?!new(?:\/|$))([^/]+)/)?.[1] || null;
+  const currentEventId = getEventIdFromPathname(pathname);
 
   // Find the current event
   const currentEvent = events.find((event) => event.id === currentEventId);

@@ -6,8 +6,9 @@ import { ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * The parts the sign-in screen (ADR 0059) and the onboarding sheet (ADR 0060)
- * are built from, so the two read as one product with the app behind them.
+ * The parts the sign-in screen (ADR 0059), the onboarding sheet (ADR 0060) and
+ * the Save Event page are built from, so they read as one product with the app
+ * behind them. Shared here rather than in either feature, which both use it.
  * Colours come from the `[data-kt-flow]` palette in globals.css, which follows
  * the app's theme; `FlowSurface` sets it, and anything rendered outside one
  * (the sheet's own panel) sets `data-kt-flow` itself.
@@ -284,14 +285,11 @@ export function FlowProgress({
   current,
   total,
   label,
-  thin = false,
   className,
 }: {
   current: number;
   total: number;
   label: string;
-  /** The smaller bar on a Draft Event card. */
-  thin?: boolean;
   className?: string;
 }) {
   return (
@@ -307,8 +305,7 @@ export function FlowProgress({
         <div
           key={i}
           className={cn(
-            'rounded-full transition-[flex-grow,background-color] duration-[250ms] ease-out',
-            thin ? 'h-[5px]' : 'h-1.5',
+            'h-1.5 rounded-full transition-[flex-grow,background-color] duration-[250ms] ease-out',
             i + 1 === current ? 'grow-[2.2]' : 'grow',
             i + 1 <= current ? 'bg-[var(--kt-brand)]' : 'bg-[var(--kt-track)]',
           )}

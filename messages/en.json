@@ -2983,7 +2983,6 @@
     "date": {
       "title": "When's the big day?",
       "subtitle": "You can always change this",
-      "pastError": "That date has already passed, pick a future one",
       "skip": "We don't have a date yet",
       "prevMonth": "Previous month",
       "nextMonth": "Next month"

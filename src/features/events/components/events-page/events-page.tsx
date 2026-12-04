@@ -15,6 +15,12 @@ import {
 import type { DraftEventResume } from '../../types';
 import { OnboardingSheet } from '../onboarding/onboarding-sheet';
 
+/** The page's one brand action, and the quieter outlined one beside it. */
+const PRIMARY_PILL =
+  'bg-primary text-primary-foreground flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]';
+const OUTLINE_PILL =
+  'border-primary text-primary flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] text-sm font-bold';
+
 const SHEET_PATH = '/app/new';
 
 /**
@@ -106,7 +112,7 @@ export function EventsPage({
         <button
           type="button"
           onClick={() => openSave()}
-          className="bg-primary text-primary-foreground h-9 cursor-pointer rounded-full px-4 text-sm font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]"
+          className={PRIMARY_PILL}
         >
           {t('saveEvent')}
         </button>
@@ -114,7 +120,7 @@ export function EventsPage({
           type="button"
           aria-label={t('newEvent')}
           onClick={() => openSave('anotherEvent')}
-          className="border-primary text-primary flex size-9 cursor-pointer items-center justify-center rounded-full border-[1.5px]"
+          className={cn(OUTLINE_PILL, 'w-9')}
         >
           <Plus className="size-4" strokeWidth={2.2} />
         </button>
@@ -134,7 +140,7 @@ export function EventsPage({
       <button
         type="button"
         onClick={sheet.openSheet}
-        className="border-primary text-primary flex h-9 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-4 text-sm font-bold"
+        className={cn(OUTLINE_PILL, 'px-4')}
       >
         <Plus className="size-4" strokeWidth={2.2} />
         <span>{t('newEvent')}</span>
@@ -332,7 +338,7 @@ function DraftCard({ draft, onResume }: { draft: EventsPageDraft; onResume: () =
       <button
         type="button"
         onClick={onResume}
-        className="bg-primary text-primary-foreground flex h-9 w-full cursor-pointer items-center justify-center rounded-full px-4 text-sm font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]"
+        className={cn(PRIMARY_PILL, 'w-full')}
       >
         {t('resume')}
       </button>
@@ -363,7 +369,7 @@ function EmptyWelcome({ firstName, onCreate }: { firstName?: string; onCreate: (
         <button
           type="button"
           onClick={onCreate}
-          className="bg-primary text-primary-foreground mt-1 flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]"
+          className={cn(PRIMARY_PILL, 'mt-1')}
         >
           <Plus className="size-4" strokeWidth={2.4} />
           <span>{t('create')}</span>

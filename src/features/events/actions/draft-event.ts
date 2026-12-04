@@ -32,8 +32,9 @@ import type { OnboardingStep } from '../types';
  *
  * Every one of these patches a single Draft Event that already exists - the row
  * is created the moment the couple picks an event type, and each answer after
- * that is an update. Nothing here blocks a step: the sheet moves on optimistically and these save behind it, which is why each returns a
- * plain state object rather than throwing.
+ * that is an update. Nothing here blocks a step: the sheet moves on
+ * optimistically and these save behind it, which is why each returns a plain
+ * state object rather than throwing.
  *
  * See docs/adr/0003-events-exist-before-they-are-complete.md.
  */

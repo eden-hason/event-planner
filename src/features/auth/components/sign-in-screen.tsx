@@ -23,7 +23,7 @@ import {
   FlowLogo,
   FlowPill,
   FlowSurface,
-} from '@/features/events/components/onboarding/flow-ui';
+} from '@/components/flow/flow-ui';
 import {
   completeProfile,
   sendOtp,
@@ -401,44 +401,36 @@ function PhoneSteps({
           }
         >
           <FlowHeading title={t('phoneTitle')} subtitle={t('phoneSubtitle')} />
-          <div className="flex flex-col gap-2" dir="ltr">
-            <div dir="rtl">
-              <FlowField
-                id="phone"
-                label={t('phoneLabel')}
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                autoFocus
-                required
-                dir="ltr"
-                value={localPhone}
-                invalid={invalidPhone}
-                onChange={(e) => {
-                  setInvalidPhone(false);
-                  setLocalPhone(e.target.value);
-                }}
-                placeholder="050-000-0000"
-                className="text-left font-rubik"
-                prefix={
-                  <span
-                    dir="ltr"
-                    className="flex h-full items-center border-e border-[var(--kt-border)] px-3 text-sm font-semibold text-[var(--kt-ink-muted)] rtl:order-last rtl:border-e-0 rtl:border-s"
-                  >
-                    +972
-                  </span>
-                }
-              />
-            </div>
-            {invalidPhone && (
-              <div dir="rtl">
-                <FlowError>{t('phoneInvalid')}</FlowError>
-              </div>
-            )}
+          <div className="flex flex-col gap-2">
+            <FlowField
+              id="phone"
+              label={t('phoneLabel')}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              autoFocus
+              required
+              dir="ltr"
+              value={localPhone}
+              invalid={invalidPhone}
+              onChange={(e) => {
+                setInvalidPhone(false);
+                setLocalPhone(e.target.value);
+              }}
+              placeholder="050-000-0000"
+              className="text-left font-rubik"
+              prefix={
+                <span
+                  dir="ltr"
+                  className="flex h-full items-center border-e border-[var(--kt-border)] px-3 text-sm font-semibold text-[var(--kt-ink-muted)] rtl:order-last rtl:border-e-0 rtl:border-s"
+                >
+                  +972
+                </span>
+              }
+            />
+            {invalidPhone && <FlowError>{t('phoneInvalid')}</FlowError>}
             {sendState.message && !sendState.success && (
-              <div dir="rtl">
-                <FlowError>{sendState.message}</FlowError>
-              </div>
+              <FlowError>{sendState.message}</FlowError>
             )}
           </div>
         </StepFrame>

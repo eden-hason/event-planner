@@ -15,12 +15,17 @@ export async function loadEventsPage() {
   ]);
   if (!user) return null;
 
+  const isVisitor = !!user.isVisitor;
   const now = new Date();
   return {
     user,
     profile,
     events,
     draft,
+    isVisitor,
+    // An account from before the profile step moved to sign-in, still without
+    // a name: it answers it once, from here rather than in onboarding.
+    needsProfile: !isVisitor && !!profile && !profile.initialSetupComplete,
     shellUser: {
       id: user.id,
       name: user.displayName || '',
