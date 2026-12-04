@@ -272,7 +272,7 @@ export function PricingSimulator({
           </div>
         </div>
 
-        <Link href="/start" className="ps-cta heb" onClick={onCtaClick}>
+        <Link href="/login" className="ps-cta heb" onClick={onCtaClick}>
           להתחיל עם {packageSize} רשומות
         </Link>
         <span className="ps-cta-note">נסו את המערכת המלאה בחינם - משלמים רק כשמפעילים את השליחה</span>

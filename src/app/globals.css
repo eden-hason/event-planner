@@ -316,10 +316,8 @@
  * <body>, without every primitive having to be taught a custom portal
  * container.
  *
- * Guest-facing and marketing surfaces - the onboarding takeover (which
- * already lives in its own `--kt-*` namespace below and never touches these
- * tokens), the homepage, auth screens, and the RSVP/invitation/reminder
- * pages a guest opens from a text message - are a fixed brand look, though:
+ * Guest-facing and marketing surfaces - the homepage, auth screens, and the
+ * RSVP/invitation/reminder pages a guest opens from a text message - are a fixed brand look, though:
  * an anonymous guest's OS theme, or an operator's dark-mode choice bleeding
  * across a client-side navigation, should never change them. `.theme-locked
  * -light` reasserts the light values directly on those pages' own root
@@ -641,11 +639,10 @@ a:focus-visible {
     display: none;
   }
 }
-/* ── Onboarding takeover ──────────────────────────────────────────────────
-   Motion for the onboarding takeover. It is doing real work here rather than
-   decorating: the question transitions are directional so going back feels
-   like going back, and the card visibly grows as each answer lands, which is
-   the payoff of every screen and the reason the flow feels alive. */
+/* ── Flow motion ──────────────────────────────────────────────────────────
+   Shared by sign-in, the onboarding sheet and the Save Event page. The step
+   transitions are directional so going back feels like going back. Reduced
+   motion is handled with the `[data-kt-flow]` palette below. */
 
 @keyframes kt-enter-fwd {
   from { opacity: 0; transform: translateX(-28px); }
@@ -662,28 +659,101 @@ a:focus-visible {
   to { opacity: 1; transform: none; }
 }
 
-/* The card gaining a line. Reads as the card becoming more itself, not as a
-   list item appearing - hence the scale and the max-height, not just a fade. */
-@keyframes kt-line-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.96); max-height: 0; }
-  to { opacity: 1; transform: none; max-height: 60px; }
+/* ── Sign-in and the onboarding sheet ─────────────────────────────────────
+   The front door (ADR 0059) and the sheet that creates an Event (ADR 0060)
+   share one palette, from the Event onboarding design. They follow the app's
+   theme, and the brand is the app's own --primary so the one CTA on each
+   screen is the same pink the workspace uses. The rest is the design's
+   purple-tinted ink and borders, light and dark. */
+[data-kt-flow] {
+  --kt-brand: var(--primary);
+  --kt-brand-deep: color-mix(in oklch, var(--primary), black 12%);
+  --kt-brand-text: var(--kt-brand-deep);
+  --kt-brand-soft: color-mix(in oklch, var(--primary) 9%, white);
+  --kt-brand-ring: color-mix(in oklch, var(--primary) 14%, transparent);
+  --kt-brand-shadow: 0 6px 16px color-mix(in oklch, var(--primary) 28%, transparent);
+  --kt-ink: #1a0b2e;
+  --kt-ink-muted: #4b3a63;
+  --kt-ink-faint: #6e5f84;
+  --kt-ink-ghost: #857599;
+  --kt-surface: #fafafa;
+  --kt-card: #ffffff;
+  --kt-field: #ffffff;
+  --kt-icon-soft: #f7eef9;
+  --kt-border: rgba(26, 11, 46, 0.1);
+  --kt-border-strong: rgba(26, 11, 46, 0.18);
+  --kt-track: rgba(26, 11, 46, 0.1);
+  --kt-card-shadow: 0 1px 2px rgba(26, 11, 46, 0.04), 0 8px 24px rgba(26, 11, 46, 0.06);
+  --kt-button-shadow: 0 1px 2px rgba(26, 11, 46, 0.06);
+  --kt-disabled: #ddd3e8;
+  --kt-on-disabled: #ffffff;
+  --kt-danger: var(--destructive);
+  --kt-danger-soft: color-mix(in oklch, var(--destructive) 7%, transparent);
+  --kt-danger-border: color-mix(in oklch, var(--destructive) 18%, transparent);
+  --kt-scrim: rgba(26, 11, 46, 0.42);
+  --kt-wash:
+    radial-gradient(70% 40% at 15% 0%, rgba(255, 200, 238, 0.5) 0%, transparent 60%),
+    radial-gradient(60% 35% at 90% 8%, rgba(210, 194, 255, 0.45) 0%, transparent 60%),
+    radial-gradient(70% 40% at 50% 100%, rgba(255, 216, 203, 0.4) 0%, transparent 60%);
 }
 
-@keyframes kt-card-bloom {
-  0% { transform: scale(0.9); opacity: 0; }
-  60% { transform: scale(1.02); }
-  100% { transform: scale(1); opacity: 1; }
+.dark [data-kt-flow] {
+  --kt-brand-text: #f28ae8;
+  --kt-brand-soft: color-mix(in oklch, var(--primary) 16%, transparent);
+  --kt-brand-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 30%, transparent);
+  --kt-ink: #faf7fc;
+  --kt-ink-muted: #cbbfdc;
+  --kt-ink-faint: #a89bbd;
+  --kt-ink-ghost: #9184a6;
+  --kt-surface: #1a1220;
+  --kt-card: #251c2e;
+  --kt-field: #251c2e;
+  --kt-icon-soft: rgba(245, 239, 252, 0.08);
+  --kt-border: rgba(245, 239, 252, 0.1);
+  --kt-border-strong: rgba(245, 239, 252, 0.22);
+  --kt-track: rgba(245, 239, 252, 0.14);
+  --kt-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --kt-button-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --kt-disabled: #2f2440;
+  --kt-on-disabled: #8c7fa2;
+  --kt-danger-soft: color-mix(in oklch, var(--destructive) 12%, transparent);
+  --kt-danger-border: color-mix(in oklch, var(--destructive) 26%, transparent);
+  --kt-scrim: rgba(0, 0, 0, 0.6);
+  --kt-wash:
+    radial-gradient(70% 40% at 15% 0%, rgba(210, 60, 194, 0.2) 0%, transparent 60%),
+    radial-gradient(60% 35% at 90% 8%, rgba(127, 90, 240, 0.2) 0%, transparent 60%),
+    radial-gradient(70% 40% at 50% 100%, rgba(255, 140, 110, 0.08) 0%, transparent 60%);
 }
 
-@keyframes kt-pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(210, 60, 194, 0.35); }
-  70% { box-shadow: 0 0 0 14px rgba(210, 60, 194, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(210, 60, 194, 0); }
+/* The sheet rising over the Events Page, and its scrim. */
+@keyframes kt-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes kt-panel-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes kt-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* A piece of the payoff's confetti: out from the middle, then down. */
+@keyframes kt-confetti {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  10% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(var(--kt-dx), var(--kt-dy)) rotate(var(--kt-spin));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-takeover] *,
-  [data-takeover] {
+  [data-kt-flow] *,
+  [data-kt-flow] {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -691,54 +761,23 @@ a:focus-visible {
 }
 
 /* ── Save Event page ──────────────────────────────────────────────────────
-   Saving speaks the sign-in takeover's `--kt-*` language, but unlike the
-   takeover it follows the app's theme: the Visitor arrives from their own
-   workspace, so the page sits on `--app-shell` with no brand wash, and in
-   dark mode it has to hold its contrast. The dark set is from the Save Event
-   Page design; the light set lifts the takeover's faint ink and borders a
-   step, which the takeover's pastel wash had been compensating for.
-
-   The page does not render `TakeoverShell`, so it sets the whole palette here
-   rather than overriding `TAKEOVER_TOKENS`.
-
-   Where the design's value sits close to an app token, it is that token, so
-   the page moves with the app's theme. The rest stay literal on purpose: the
-   purple-tinted ink and muted ink, the borders the design lifts a step for
-   contrast, the disabled fills, and the dark brand text, which is lighter
-   than --primary to hold contrast on the dark field. */
-[data-save-page] {
-  --kt-brand: var(--primary);
-  --kt-brand-deep: color-mix(in oklch, var(--primary), black 12%);
-  --kt-brand-text: var(--kt-brand-deep);
-  --kt-ink: #1a0b2e;
-  --kt-ink-muted: #4b3a63;
+   The page is built from the flow parts and carries `data-kt-flow`, so it
+   starts from that palette and overrides only what differs. The doubled
+   selector comes later and outranks `.dark [data-kt-flow]` too, so the app
+   tokens below hold in both themes. Unlike
+   sign-in, the Visitor arrives from their own workspace, so the page sits on
+   `--app-shell` with no brand wash, and the ink and borders are lifted a step
+   to hold contrast without it, light and dark (from the Save Event Page
+   design). Where the design's value sits close to an app token, it is that
+   token, so the page moves with the app's theme. */
+[data-kt-flow][data-save-page] {
   --kt-ink-faint: var(--muted-foreground);
-  --kt-ink-ghost: #857599;
   --kt-surface: var(--app-shell);
   --kt-field: var(--card);
   --kt-border: rgba(26, 11, 46, 0.16);
-  --kt-border-soft: var(--border);
-  --kt-border-hover: rgba(26, 11, 46, 0.24);
-  --kt-disabled: #ddd3e8;
-  --kt-on-disabled: #ffffff;
-  --kt-on-disabled-outline: #b9aecb;
-  --kt-danger: var(--destructive);
-  --kt-danger-soft: color-mix(in oklch, var(--destructive) 7%, transparent);
-  --kt-danger-border: color-mix(in oklch, var(--destructive) 18%, transparent);
-  --kt-brand-shadow: 0 6px 16px color-mix(in oklch, var(--primary) 28%, transparent);
 }
 
-.dark [data-save-page] {
-  --kt-brand-text: #f28ae8;
+.dark [data-kt-flow][data-save-page] {
   --kt-ink: var(--foreground);
-  --kt-ink-muted: #cbbfdc;
-  --kt-ink-ghost: #9184a6;
   --kt-border: rgba(245, 239, 252, 0.2);
-  --kt-border-hover: rgba(245, 239, 252, 0.32);
-  --kt-disabled: #2f2440;
-  --kt-on-disabled: #8c7fa2;
-  --kt-on-disabled-outline: #75688b;
-  --kt-danger-soft: color-mix(in oklch, var(--destructive) 12%, transparent);
-  --kt-danger-border: color-mix(in oklch, var(--destructive) 26%, transparent);
-  --kt-brand-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 30%, transparent);
 }

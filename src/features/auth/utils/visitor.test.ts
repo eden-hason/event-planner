@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  hasDestination,
   isExistingAccountError,
   isVisitor,
   parseSaveReason,
@@ -58,4 +59,21 @@ test('only a known reason is a reason', () => {
   assert.equal(parseSaveReason('pay'), 'pay');
   assert.equal(parseSaveReason('delete'), undefined);
   assert.equal(parseSaveReason(null), undefined);
+});
+
+test('the app itself is no destination, so trying without an account stays on offer', () => {
+  assert.equal(hasDestination(undefined), false);
+  assert.equal(hasDestination(''), false);
+  assert.equal(hasDestination('/app'), false);
+  assert.equal(hasDestination('/app/'), false);
+  assert.equal(hasDestination('/app/new'), false);
+  assert.equal(hasDestination('/start'), false);
+  assert.equal(hasDestination('/en/app'), false);
+  assert.equal(hasDestination('/app?all=1'), false);
+});
+
+test('a Co-planner Link or a link into an Event is a destination', () => {
+  assert.equal(hasDestination('/join/abc/accept'), true);
+  assert.equal(hasDestination('/app/123/home'), true);
+  assert.equal(hasDestination('/en/app/123/guests'), true);
 });

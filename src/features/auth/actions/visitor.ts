@@ -186,3 +186,22 @@ export async function signInWithGoogleDiscarding(): Promise<SaveState> {
   }
   redirect(data.url);
 }
+
+/**
+ * "Try without signing up" on the sign-in screen (ADR 0059): the deliberate
+ * tap that makes a Visitor, who lands on an empty Events Page. Someone who
+ * already has a session - a Visitor back at the front door - just goes in.
+ */
+export async function tryWithoutSigningUp(): Promise<{ success: false; message: string }> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) {
+    const { error } = await supabase.auth.signInAnonymously();
+    if (error) {
+      console.error('Error starting a Visitor session:', error);
+      return { success: false, message: error.message || 'Something went wrong' };
+    }
+  }
+  revalidatePath('/', 'layout');
+  redirect('/app');
+}

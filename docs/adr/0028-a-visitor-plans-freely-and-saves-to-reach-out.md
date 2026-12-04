@@ -5,7 +5,7 @@ Date: 2026-10-07
 ## Status
 
 Accepted. Amends ADR 0003: an Event may belong to a Visitor, and an idle Visitor's Event is
-purged rather than kept. Amended by ADR 0057: the Visitor is created by choosing "Try without
+purged rather than kept. Amended by ADR 0059: the Visitor is created by choosing "Try without
 signing up" on the sign-in screen, not by the first answer, and `/start` is no longer public.
 
 ## Context

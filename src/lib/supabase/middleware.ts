@@ -57,13 +57,13 @@ export async function updateSession(request: NextRequest, effectivePath?: string
   const rawPath = effectivePath ?? request.nextUrl.pathname;
   const strippedPath = rawPath.replace(/^\/en/, '') || '/';
 
-  // The takeover is the front door: anyone may start an event without an
-  // account, and becomes a Visitor on their first answer.
-  const isTakeover = strippedPath === '/start' || strippedPath.startsWith('/start/');
+  // The retired front door: open, so old links reach its page, which sends
+  // them on to sign-in or the app.
+  const isRetiredStart = strippedPath === '/start' || strippedPath.startsWith('/start/');
 
   if (
     !userId &&
-    !isTakeover &&
+    !isRetiredStart &&
     strippedPath !== '/' &&
     !strippedPath.startsWith('/login') &&
     // Sign-out link - with no session it still lands on /login, without a

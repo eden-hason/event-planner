@@ -3,6 +3,8 @@ export {
   logout,
   sendOtp,
   verifyOtp,
+  completeProfile,
+  tryWithoutSigningUp,
   signInWithGoogle,
   switchSignInMethod,
   updateUserProfile,
@@ -20,7 +22,15 @@ export { SaveEventPage } from './components/save-event-page';
 export { OtherMethodPrompt } from './components/other-method-prompt';
 
 // Utils
-export { isVisitor, parseSaveReason, safeReturnPath, SAVE_REQUIRED } from './utils/visitor';
+export {
+  hasDestination,
+  isVisitor,
+  parseSaveReason,
+  safeReturnPath,
+  savePageHref,
+  SAVE_REQUIRED,
+} from './utils/visitor';
+export type { SaveReason } from './utils/visitor';
 export type { SignInMethod } from './utils/sign-in-method';
 
 // Schemas/Types

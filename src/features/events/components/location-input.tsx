@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { MapPin } from 'lucide-react';
+import { MapPin, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { importLibrary } from '@googlemaps/js-api-loader';
 import { cn } from '@/lib/utils';
 import {
@@ -37,19 +38,28 @@ interface LocationInputProps {
   className?: string;
   /**
    * Styles the field itself rather than the wrapper `className` targets.
-   * The onboarding takeover runs its own field sizing, so it needs a way in.
+   * The onboarding sheet runs its own field sizing, so it needs a way in.
    */
   inputClassName?: string;
+  /**
+   * `flow` is the onboarding sheet's look: a search icon in the field and the
+   * suggestions as a card of their own below it, each with a pin tile, in the
+   * `--kt-*` palette. `default` is the app's: the list flush under the field.
+   */
+  variant?: 'default' | 'flow';
 }
 
 export function LocationInput({
   value,
   onChange,
-  placeholder = 'Search for a location...',
+  placeholder,
   disabled = false,
   className,
   inputClassName,
+  variant = 'default',
 }: LocationInputProps) {
+  const flow = variant === 'flow';
+  const t = useTranslations('common.locationInput');
   const [inputValue, setInputValue] = React.useState(value || '');
   const [searchQuery, setSearchQuery] = React.useState('');
   const [predictions, setPredictions] = React.useState<PlacePrediction[]>([]);
@@ -221,15 +231,14 @@ export function LocationInput({
               '!border-input !bg-popover !ring-0',
               inputClassName,
               // Last, so a caller restyling the radius cannot round the corner
-              // the open suggestion list is meant to sit flush against.
-              showCommandList && 'rounded-b-none',
+              // the open suggestion list is meant to sit flush against. The
+              // flow card floats apart from the field, so it keeps its corners.
+              showCommandList && !flow && 'rounded-b-none',
             )}
           >
-            <InputGroupAddon>
-              <MapPin />
-            </InputGroupAddon>
+            <InputGroupAddon>{flow ? <Search /> : <MapPin />}</InputGroupAddon>
             <InputGroupInput
-              placeholder={placeholder}
+              placeholder={placeholder ?? t('placeholder')}
               value={inputValue}
               onChange={handleInputChange}
               onFocus={() => {
@@ -248,28 +257,56 @@ export function LocationInput({
         </PopoverAnchor>
         <PopoverContent
           align="start"
-          sideOffset={0}
+          sideOffset={flow ? 8 : 0}
           onOpenAutoFocus={(e) => e.preventDefault()}
           onInteractOutside={() => setIsOpen(false)}
-          className="rounded-t-none border-t-0 p-0"
+          // The list portals out of the sheet, so it carries the flow palette
+          // itself.
+          data-kt-flow={flow ? '' : undefined}
+          className={cn(
+            'p-0',
+            flow
+              ? 'overflow-hidden rounded-2xl border-[var(--kt-border)] bg-[var(--kt-card)] font-heebo text-[var(--kt-ink)] shadow-[var(--kt-card-shadow)]'
+              : 'rounded-t-none border-t-0',
+          )}
           style={{ width: 'var(--radix-popover-trigger-width)' }}
         >
           <CommandList>
-            {hasNoResults && <CommandEmpty>No locations found.</CommandEmpty>}
+            {hasNoResults && (
+              <CommandEmpty>
+                <span className={cn(flow && 'text-[var(--kt-ink-faint)]')}>{t('noResults')}</span>
+              </CommandEmpty>
+            )}
             {predictions.length > 0 && (
-              <CommandGroup>
+              <CommandGroup className={cn(flow && 'p-0')}>
                 {predictions.map((prediction) => (
                   <CommandItem
                     key={prediction.place_id}
                     value={prediction.place_id}
                     onSelect={() => handleSelectPrediction(prediction)}
+                    className={cn(
+                      flow &&
+                        'gap-3 rounded-none border-t border-[var(--kt-border)] px-3.5 py-2.5 first:border-t-0 data-[selected=true]:bg-[var(--kt-brand-soft)] data-[selected=true]:text-[var(--kt-ink)]',
+                    )}
                   >
-                    <MapPin />
-                    <div className="flex flex-col items-start text-start">
-                      <span className="font-medium">
+                    {flow ? (
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--kt-icon-soft)]">
+                        {/* Its own colour class, or the item's muted icon rule wins. */}
+                        <MapPin className="text-[var(--kt-brand-text)]" />
+                      </span>
+                    ) : (
+                      <MapPin />
+                    )}
+                    <div className="flex min-w-0 flex-col items-start text-start">
+                      <span className={cn('font-medium', flow && 'font-semibold')}>
                         {prediction.structured_formatting.main_text}
                       </span>
-                      <span className="text-muted-foreground text-xs">
+                      <span
+                        className={cn(
+                          'text-xs',
+                          flow ? 'text-[var(--kt-ink-faint)]' : 'text-muted-foreground',
+                        )}
+                      >
                         {prediction.structured_formatting.secondary_text}
                       </span>
                     </div>

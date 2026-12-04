@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Check, Plus } from 'lucide-react';
+import { Check, LayoutGrid, Plus } from 'lucide-react';
+import { useSaveEvent } from '@/features/auth';
 import { useRouter } from '@/i18n/navigation';
 import {
   Drawer,
@@ -45,6 +46,7 @@ export function MobileEventSwitcher({
   const locale = useLocale();
   const t = useTranslations('more');
   const tSidebar = useTranslations('sidebar');
+  const { isVisitor, openSave } = useSaveEvent();
 
   const go = (href: string) => {
     setOpen(false);
@@ -134,14 +136,33 @@ export function MobileEventSwitcher({
             );
           })}
 
-          {/*
-            `?new` overrides the takeover's guard against opening for someone
-            who already has an event - here, a second event is exactly what was
-            asked for.
-          */}
           <button
             type="button"
-            onClick={() => go('/start?new=1')}
+            onClick={() => go('/app?all=1')}
+            className="flex w-full items-center gap-3 border-t px-3.5 py-3 text-start transition-colors active:opacity-70"
+          >
+            <span
+              aria-hidden
+              className="border-muted-foreground/50 text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-[10px] border-[1.5px]"
+            >
+              <LayoutGrid className="size-[18px]" />
+            </span>
+            <span className="text-[15px] font-medium">
+              {tSidebar('allEvents')}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              // A Visitor has one Event (ADR 0028): a second waits until this
+              // one is saved.
+              if (isVisitor) {
+                setOpen(false);
+                openSave('anotherEvent');
+                return;
+              }
+              go('/app/new');
+            }}
             className="flex w-full items-center gap-3 border-t px-3.5 py-3 text-start transition-colors active:opacity-70"
           >
             <span

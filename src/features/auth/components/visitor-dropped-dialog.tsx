@@ -20,9 +20,9 @@ import { VISITOR_DROPPED_COOKIE } from '../utils/visitor';
  * The server leaves a short-lived cookie when it forgets the Visitor; the
  * dialog reads it and clears it straight away, so a reload never shows it
  * twice. `place` picks the wording - Home for an Owner with an event to land
- * on, the takeover for an account that has none yet.
+ * on, the Events Page for an account that has none yet.
  */
-export function VisitorDroppedDialog({ place }: { place: 'home' | 'start' }) {
+export function VisitorDroppedDialog({ place }: { place: 'home' | 'events' }) {
   const t = useTranslations('auth.visitorDropped');
   const [open, setOpen] = useState(false);
 
@@ -41,7 +41,7 @@ export function VisitorDroppedDialog({ place }: { place: 'home' | 'start' }) {
         <AlertDialogHeader>
           <AlertDialogTitle>{t('title')}</AlertDialogTitle>
           <AlertDialogDescription>
-            {place === 'home' ? t('bodyHome') : t('bodyStart')}
+            {place === 'home' ? t('bodyHome') : t('bodyEvents')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

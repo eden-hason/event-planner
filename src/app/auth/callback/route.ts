@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { updateUserProfile } from '@/features/auth';
 import { settleRememberedVisitor } from '@/features/auth/services/visitor-session';
 import { rememberSignInMethod } from '@/features/auth/services/last-method';
+import { pathAfterSignIn } from '@/features/auth/services/profile-step';
 import {
   isExistingAccountError,
   isVisitor,
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
   const isSave = searchParams.get('save') === '1';
-  const next = safeReturnPath(searchParams.get('next'), '/');
+  const next = safeReturnPath(searchParams.get('next'));
 
   const supabase = await createClient();
 
@@ -75,7 +76,7 @@ export async function GET(request: Request) {
     if (!error && data.user) {
       await settleRememberedVisitor(data.user.id);
       await rememberSignInMethod('google');
-      return redirectTo(request, next);
+      return redirectTo(request, await pathAfterSignIn(supabase, data.user.id, next));
     }
   }
 

@@ -33,13 +33,8 @@ import {
 import { type EventApp } from '@/features/events/schemas';
 import { useCollaboration } from '@/components/feature-layout';
 import { cn } from '@/lib/utils';
+import { getEventIdFromPathname } from './nav-urls';
 
-
-// Helper function to extract eventId from pathname
-function getEventIdFromPathname(pathname: string): string | null {
-  const match = pathname.match(/^\/app\/([^/]+)/);
-  return match ? match[1] : null;
-}
 
 // Helper function to build navigation URLs with eventId
 function buildNavUrl(basePath: string, eventId: string | null): string {
@@ -201,7 +196,9 @@ export function AppSidebar({
             <NavEvents
               events={events}
               currentUserId={currentUserId}
-              disabled={!eventId}
+              // On the Events Page there is no Event to name, but the switcher
+              // still leads to the ones there are (ADR 0060).
+              disabled={!eventId && events.length === 0}
             />
           </div>
           <SidebarToggleButton className="md:hidden" />

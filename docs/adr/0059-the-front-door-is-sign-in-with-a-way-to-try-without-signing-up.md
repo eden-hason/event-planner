@@ -17,7 +17,7 @@ you celebrating?" and had to notice a small "already have an account?" link. If 
 answered instead, they built a second, throwaway Event that was discarded when they finally
 signed in.
 
-Onboarding is also moving inside the app (ADR 0058). Someone who tries Kululu now lands on
+Onboarding is also moving inside the app (ADR 0060). Someone who tries Kululu now lands on
 the **Events Page**, which needs a session before any question is answered.
 
 ## Decision
@@ -41,7 +41,7 @@ instead of the Event they were heading for.
 
 **`/start` stops being public.** It redirects to the sign-in screen when there is no
 session, and to the Events Page when there is one. Creating an Event happens from the Events
-Page (ADR 0058).
+Page (ADR 0060).
 
 **The Visitor rules are otherwise unchanged.** They still plan freely and save to reach out,
 still have at most one Event, and an Event still never moves to an account that already

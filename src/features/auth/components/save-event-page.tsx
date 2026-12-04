@@ -16,12 +16,13 @@ import { toE164 } from '@/lib/phone';
 import { cn } from '@/lib/utils';
 import { GoogleIcon, WhatsAppIcon } from '@/components/icons';
 import {
-  TakeoverBackButton,
-  TakeoverButton,
-  TakeoverDivider,
-  TakeoverError,
-  TakeoverInput,
-} from '@/features/events/components/onboarding/takeover-shell';
+  FlowCircleButton,
+  FlowDivider,
+  FlowError,
+  FlowField,
+  FlowInput,
+  FlowPill,
+} from '@/components/flow/flow-ui';
 import {
   signInWithGoogleDiscarding,
   startGoogleSave,
@@ -40,8 +41,6 @@ type Step = 'details' | 'phone' | 'otp' | 'phoneExists' | 'googleExists';
 const INITIAL: SaveState = { success: false, message: '' };
 
 const RESEND_SECONDS = 60;
-
-const PLACEHOLDER = 'placeholder:text-[var(--kt-ink-ghost)]';
 
 /**
  * Saving the Event: a Visitor creating an account (ADR 0028), on a page of its
@@ -178,20 +177,20 @@ export function SaveEventPage({
 
   const sendError =
     sendState.message && !sendState.success ? (
-      <TakeoverError>{sendState.message}</TakeoverError>
+      <FlowError>{sendState.message}</FlowError>
     ) : null;
-  const googleErrorLine = googleError ? <TakeoverError>{googleError}</TakeoverError> : null;
+  const googleErrorLine = googleError ? <FlowError>{googleError}</FlowError> : null;
 
   return (
     <div
+      data-kt-flow=""
       data-save-page=""
-      data-takeover=""
       className="relative flex min-h-svh flex-col bg-[var(--kt-surface)] font-heebo text-[var(--kt-ink)]"
     >
       {/* A row of its own on the phone; on desktop it floats in the corner so
           the form can sit in the middle of the page. */}
       <header className="flex h-14 shrink-0 items-center gap-3 px-5 md:absolute md:inset-x-10 md:top-5 md:z-10 md:h-10 md:px-0">
-        <TakeoverBackButton onClick={() => router.replace(from)} label={tNav('back')} />
+        <FlowCircleButton icon="back" onClick={() => router.replace(from)} label={tNav('back')} />
         <h1 className="text-xl leading-tight font-bold">{t('title')}</h1>
       </header>
 
@@ -205,48 +204,46 @@ export function SaveEventPage({
             <>
               {/* The reason line replaces the default subtitle rather than
                   stacking with it: one line saying why they are here. */}
-              <p className="mb-7 text-[15px] leading-relaxed text-pretty text-[var(--kt-ink-muted)]">
+              <p className="mb-6 text-sm leading-relaxed text-pretty text-[var(--kt-ink-muted)]">
                 {reason ? t(`reason.${reason}`) : t('subtitle')}
               </p>
 
-              <label
-                htmlFor="saveFullName"
-                className="mb-2 block text-sm font-semibold text-[var(--kt-ink-muted)]"
-              >
-                {t('nameLabel')}
-              </label>
-              <TakeoverInput
+              <FlowField
                 id="saveFullName"
+                label={t('nameLabel')}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={t('namePlaceholder')}
                 autoComplete="name"
-                className={PLACEHOLDER}
               />
 
               {/* The choice of Sign-in Method, as on /login: two buttons, the
                   device's Last-used Method marked, the number on its own step. */}
-              <TakeoverButton
+              <FlowPill
                 onClick={() => setStep('phone')}
                 disabled={!named || busy}
-                className="relative mt-5 flex items-center justify-center gap-2"
+                className="mt-5"
               >
-                <Smartphone className="size-5" aria-hidden />
+                <Smartphone aria-hidden />
                 {t('savePhone')}
                 {lastMethod === 'phone' && <LastUsedBadge />}
-              </TakeoverButton>
+              </FlowPill>
 
               {!inAppBrowser && (
                 <>
-                  <TakeoverDivider className="my-4">{tAuth('or')}</TakeoverDivider>
+                  <FlowDivider className="my-4">{tAuth('or')}</FlowDivider>
 
-                  <OutlineButton onClick={() => goGoogle(false)} disabled={!named || busy}>
-                    <span className={cn('flex', (!named || busy) && 'opacity-35 grayscale')}>
+                  <FlowPill
+                    variant="outline"
+                    onClick={() => goGoogle(false)}
+                    disabled={!named || busy}
+                  >
+                    <span className={cn('flex', (!named || busy) && 'grayscale')}>
                       <GoogleIcon />
                     </span>
                     {t('saveGoogle')}
                     {lastMethod === 'google' && <LastUsedBadge />}
-                  </OutlineButton>
+                  </FlowPill>
                   {googleErrorLine && <div className="mt-3">{googleErrorLine}</div>}
                 </>
               )}
@@ -255,8 +252,8 @@ export function SaveEventPage({
 
           {step === 'phone' && (
             <>
-              <h2 className="text-[26px] leading-tight font-bold">{tAuth('phoneTitle')}</h2>
-              <p className="mt-2 mb-6 text-[15px] text-[var(--kt-ink-muted)]">
+              <h2 className="text-2xl leading-tight font-bold">{tAuth('phoneTitle')}</h2>
+              <p className="mt-2 mb-6 text-sm text-[var(--kt-ink-muted)]">
                 {tAuth('phoneSubtitle')}
               </p>
 
@@ -271,7 +268,7 @@ export function SaveEventPage({
                     alignment keeps the placeholder on the side the page reads
                     from. */}
                 <div dir="ltr">
-                  <TakeoverInput
+                  <FlowInput
                     id="savePhone"
                     type="tel"
                     inputMode="numeric"
@@ -281,16 +278,11 @@ export function SaveEventPage({
                     onChange={(e) => setLocalPhone(e.target.value)}
                     autoFocus
                     autoComplete="tel"
-                    className={cn('px-4 text-right font-rubik placeholder:font-heebo', PLACEHOLDER)}
+                    className="text-right font-rubik placeholder:font-heebo"
                   />
                 </div>
                 {sendError}
-                <TakeoverButton
-                  type="submit"
-                  disabled={!e164Phone || isLeaving}
-                  pending={isSending}
-                  className="flex items-center justify-center gap-2"
-                >
+                <FlowPill type="submit" disabled={!e164Phone || isLeaving} pending={isSending}>
                   {isSending ? (
                     <>
                       <Spinner />
@@ -298,18 +290,18 @@ export function SaveEventPage({
                     </>
                   ) : (
                     <>
-                      <WhatsAppIcon size={20} />
+                      <WhatsAppIcon />
                       {tAuth('sendCode')}
                     </>
                   )}
-                </TakeoverButton>
+                </FlowPill>
               </form>
 
               <button
                 type="button"
                 onClick={() => backTo('details')}
                 disabled={busy}
-                className="mt-4 self-center text-[14px] font-semibold text-[var(--kt-brand-text)] transition-colors hover:text-[var(--kt-brand)]"
+                className="mt-4 self-center text-sm font-semibold text-[var(--kt-brand-text)] transition-colors hover:text-[var(--kt-brand)]"
               >
                 {t('otherWay')}
               </button>
@@ -320,8 +312,8 @@ export function SaveEventPage({
             <form action={verifyAction} className="flex flex-col">
               <input type="hidden" name="phone" value={e164Phone} />
               <input type="hidden" name="full_name" value={fullName} />
-              <h2 className="text-[26px] leading-tight font-bold">{tAuth('enterCode')}</h2>
-              <p className="mt-2 flex flex-wrap items-baseline gap-1.5 text-[15px] text-[var(--kt-ink-muted)]">
+              <h2 className="text-2xl leading-tight font-bold">{tAuth('enterCode')}</h2>
+              <p className="mt-2 flex flex-wrap items-baseline gap-1.5 text-sm text-[var(--kt-ink-muted)]">
                 <span>{tAuth('sentCodeTo')}</span>
                 <span dir="ltr" className="font-rubik font-semibold text-[var(--kt-ink)]">
                   {e164Phone}
@@ -347,18 +339,18 @@ export function SaveEventPage({
               />
               {codeRefused && (
                 <div className="-mt-2 mb-4">
-                  <TakeoverError>
-                    <CircleAlert className="me-1.5 inline size-[15px] align-[-3px]" aria-hidden />
+                  <FlowError>
+                    <CircleAlert className="me-1.5 inline size-3.5 align-[-2px]" aria-hidden />
                     {t('wrongCode')}
-                  </TakeoverError>
+                  </FlowError>
                 </div>
               )}
 
-              <TakeoverButton type="submit" disabled={otp.length < 6} pending={isVerifying}>
+              <FlowPill type="submit" disabled={otp.length < 6} pending={isVerifying}>
                 {isVerifying ? tAuth('verifying') : tAuth('verify')}
-              </TakeoverButton>
+              </FlowPill>
 
-              <div className="mt-3.5 text-center text-[13px] text-[var(--kt-ink-faint)]">
+              <div className="mt-3.5 text-center text-sm text-[var(--kt-ink-faint)]">
                 <ResendCountdown key={codesSent}>
                   {tAuth('notReceived')}{' '}
                   <button
@@ -378,43 +370,43 @@ export function SaveEventPage({
             <>
               <div className="flex items-start gap-3.5 rounded-[14px] border border-[var(--kt-danger-border)] bg-[var(--kt-danger-soft)] p-4">
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <h2 className="text-[17px] leading-snug font-bold text-balance">
+                  <h2 className="text-base leading-snug font-bold text-balance">
                     {isPhoneExists ? t('phoneExistsTitle') : t('googleExistsTitle')}
                   </h2>
-                  <p className="text-[14.5px] leading-relaxed text-pretty text-[var(--kt-ink-muted)]">
+                  <p className="text-sm leading-relaxed text-pretty text-[var(--kt-ink-muted)]">
                     {t('existsBody')}
                   </p>
                 </div>
-                <TriangleAlert className="size-6 shrink-0 text-[var(--kt-danger)]" aria-hidden />
+                <TriangleAlert className="size-5 shrink-0 text-[var(--kt-danger)]" aria-hidden />
               </div>
 
               {/* The number they typed, so "a different number" or signing in
                   is an informed choice. Google's return carries no account to
                   echo, so that variant goes without. */}
               {isPhoneExists && (
-                <div className="mt-4 flex h-12 items-center gap-2.5 rounded-[14px] border-[1.5px] border-[var(--kt-border)] bg-[var(--kt-field)] px-3.5">
-                  <Smartphone className="size-[18px] text-[var(--kt-ink-faint)]" aria-hidden />
-                  <span dir="ltr" className="font-rubik text-[15px] font-semibold">
+                <div className="mt-4 flex h-9 items-center gap-2.5 rounded-md border border-[var(--kt-border-strong)] bg-[var(--kt-field)] px-3">
+                  <Smartphone className="size-4 text-[var(--kt-ink-faint)]" aria-hidden />
+                  <span dir="ltr" className="font-rubik text-sm font-semibold">
                     {e164Phone}
                   </span>
                 </div>
               )}
 
               <div className="mt-7 flex flex-col gap-3">
-                <TakeoverButton
+                <FlowPill
                   onClick={() => (isPhoneExists ? sendCode(true) : goGoogle(true))}
                   pending={busy}
-                  className="flex items-center justify-center gap-2"
                 >
-                  {busy ? <Spinner /> : <Trash2 className="size-4" aria-hidden />}
+                  {busy ? <Spinner /> : <Trash2 aria-hidden />}
                   {t('signInAndDiscard')}
-                </TakeoverButton>
-                <OutlineButton
+                </FlowPill>
+                <FlowPill
+                  variant="outline"
                   onClick={() => backTo(isPhoneExists ? 'phone' : 'details')}
                   disabled={busy}
                 >
                   {isPhoneExists ? t('useDifferentNumber') : t('useDifferentAccount')}
-                </OutlineButton>
+                </FlowPill>
                 {sendError}
                 {googleErrorLine}
               </div>
@@ -423,35 +415,6 @@ export function SaveEventPage({
         </div>
       </main>
     </div>
-  );
-}
-
-/** The quieter of two paths: Google beside the phone, the way back beside signing in. */
-function OutlineButton({
-  children,
-  onClick,
-  disabled = false,
-}: {
-  children: ReactNode;
-  onClick: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={cn(
-        'relative flex h-[54px] items-center justify-center gap-2.5 rounded-2xl border-[1.5px] text-[15px] font-semibold transition-colors',
-        // Disabled drops to an outline-only ghost, so neither save path looks
-        // tappable before there is a name.
-        disabled
-          ? 'cursor-default border-[var(--kt-border-soft)] bg-transparent text-[var(--kt-on-disabled-outline)]'
-          : 'cursor-pointer border-[var(--kt-border)] bg-[var(--kt-field)] text-[var(--kt-ink)] hover:border-[var(--kt-border-hover)]',
-      )}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -477,7 +440,7 @@ function Spinner() {
   return (
     <span
       aria-hidden
-      className="size-[18px] animate-spin rounded-full border-2 border-white/35 border-t-white"
+      className="size-4 animate-spin rounded-full border-2 border-white/35 border-t-white"
     />
   );
 }

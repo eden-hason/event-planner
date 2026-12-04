@@ -7,9 +7,12 @@ import type { Link } from '@/i18n/navigation';
  */
 export type NavHref = ComponentProps<typeof Link>['href'];
 
-/** `/app/{eventId}/…` - null on the routes above an event, like `/app`. */
+/**
+ * `/app/{eventId}/…` - null on the routes above an event, like `/app`, and on
+ * `/app/new`, the onboarding sheet. The one place the app reads it from a path.
+ */
 export function getEventIdFromPathname(pathname: string): string | null {
-  const match = pathname.match(/^\/app\/([^/]+)/);
+  const match = pathname.match(/^\/app\/(?!new(?:\/|$))([^/]+)/);
   return match ? match[1] : null;
 }
 
