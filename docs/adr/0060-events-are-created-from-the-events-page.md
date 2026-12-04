@@ -22,9 +22,10 @@ is plainly Kululu, see that they have nothing yet, and create their first Event 
 
 **There is an account-level Events Page** (see `CONTEXT.md`). It lists the person's
 published Events and any Draft Event, or welcomes someone with nothing yet to create their
-first. It has a slim top bar of its own: logo, user menu, or "Sign in" / "Save your event"
-for a Visitor. It has no sidebar or bottom tabs, because the shell's navigation belongs to an
-Event.
+first. It sits inside the app shell like every other page - sidebar on desktop, bottom tabs
+on a phone - but with no Event behind it, so the Event's navigation is shown inert and the
+switcher reads "Events". The page's title row carries its one action: "New event", "Sign in"
+for a Visitor with nothing yet, or "Save your event" for a Visitor who has one.
 
 **`/app` lands there only when there is no published Event.** Anyone with one still goes to
 their last Event's Home, as before. Nearly every Owner has one Event, and an extra tap on
@@ -52,6 +53,11 @@ a Co-planner Link. Onboarding is then only about the Event. The Other-method pro
 **Always land on the Events Page.** This is the usual multi-project pattern, but it adds a
 tap for the many Owners with one Event.
 
+**A slim top bar of its own, with no sidebar or bottom tabs.** This was the first decision,
+on the grounds that the shell's navigation belongs to an Event. It was reversed when the page
+was designed: the inert shell makes the page read as the same app someone will be working
+in a minute later, and the navigation lights up the moment there is an Event to belong to.
+
 **Show onboarding inside the page, with the top bar visible.** It looks the most in-app, but
 on a phone the steps compete with the chrome, and the keyboard on the names step leaves too
 little room.
@@ -61,7 +67,7 @@ reaching into the app from outside, which is exactly the seam this change remove
 
 ## Consequences
 
-`/app` becomes a page that can render, not only redirect. The note in
-`app/[eventId]/layout.tsx` about why the shell starts at the Event still holds for the event
-shell, and the Events Page gets its own lighter layout. Co-planners now see a profile step
+`/app` becomes a page that can render, not only redirect. The shell is no longer only an
+Event's: the Events Page renders it with no Event, so every part of it has to cope with
+having none. Co-planners now see a profile step
 they never saw before.

@@ -28,12 +28,11 @@ import { removeEventStorage } from '../services/event-storage';
 import type { OnboardingStep } from '../types';
 
 /**
- * Server Actions behind the onboarding takeover.
+ * Server Actions behind the onboarding sheet (ADR 0060).
  *
  * Every one of these patches a single Draft Event that already exists - the row
  * is created the moment the couple picks an event type, and each answer after
- * that is an update. Nothing here blocks a screen transition: the takeover
- * moves on optimistically and these save behind it, which is why each returns a
+ * that is an update. Nothing here blocks a step: the sheet moves on optimistically and these save behind it, which is why each returns a
  * plain state object rather than throwing.
  *
  * See docs/adr/0003-events-exist-before-they-are-complete.md.
@@ -109,20 +108,10 @@ export async function createDraftEvent(
 
     const supabase = await createClient();
 
-    // Someone with no session becomes a Visitor here, on their first answer,
-    // and nowhere else (ADR 0028). Not on page load: a bounce, a crawler or a
-    // returning Owner on their way to sign in leaves no user behind. Their
-    // profile row comes with the anonymous user (a database trigger), so the
-    // event insert below finds it.
-    let ownerId = (await getCurrentUser())?.id;
-    if (!ownerId) {
-      const { data, error } = await supabase.auth.signInAnonymously();
-      if (error || !data.user) {
-        console.error('Error starting a Visitor session:', error);
-        return { success: false, message: 'Failed to create your event' };
-      }
-      ownerId = data.user.id;
-    }
+    // Everyone here already has a session: an account, or a Visitor made on
+    // the sign-in screen's "Try without signing up" (ADR 0059).
+    const ownerId = (await getCurrentUser())?.id;
+    if (!ownerId) return { success: false, message: 'Not authenticated' };
     const eventTypeId = await resolveEventTypeId(supabase, parsed.data);
     if (!eventTypeId) return { success: false, message: 'Unknown event type' };
 

@@ -521,7 +521,7 @@ export function HomepageClient() {
       {/* NAV */}
       <header className="hp-nav" ref={navRef} id="nav" dir="rtl">
         <div className="wrap nav-inner">
-          <Link href="/start" className="btn btn-primary heb" id="navCta">
+          <Link href="/login" className="btn btn-primary heb" id="navCta">
             כניסה / הרשמה
           </Link>
 
@@ -562,7 +562,7 @@ export function HomepageClient() {
           <a href="#how" className={activeSection === 'how' ? 'active' : ''} onClick={() => setMobileMenuOpen(false)}>יצירת אירוע</a>
           <a href="#pricing" className={activeSection === 'pricing' ? 'active' : ''} onClick={() => setMobileMenuOpen(false)}>חבילות</a>
         </nav>
-        <Link href="/start" className="mobile-menu-cta" onClick={() => setMobileMenuOpen(false)}>
+        <Link href="/login" className="mobile-menu-cta" onClick={() => setMobileMenuOpen(false)}>
           כניסה / הרשמה
         </Link>
       </div>
@@ -601,7 +601,7 @@ export function HomepageClient() {
               <div className="hero-cta">
                 <div className="hero-cta-row">
                   <Link
-                    href="/start"
+                    href="/login"
                     className="btn btn-primary btn-lg heb"
                     onClick={handleCtaClick}
                   >

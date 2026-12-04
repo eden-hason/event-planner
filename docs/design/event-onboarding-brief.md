@@ -9,9 +9,9 @@ A redesign of how someone enters Kululu and creates their first Event. Read alon
 - [`CONTEXT.md`](../../CONTEXT.md) - binding vocabulary, especially **Events Page** (new),
   **Visitor**, **Draft Event**, **Owner**, **Sign-in Method**, **Home**. Never say "guest" for
   someone without an account: a **Guest** is a person invited to an Event
-- [ADR 0057](../adr/0057-the-front-door-is-sign-in-with-a-way-to-try-without-signing-up.md) -
+- [ADR 0059](../adr/0059-the-front-door-is-sign-in-with-a-way-to-try-without-signing-up.md) -
   sign-in is the front door, with "Try without signing up"
-- [ADR 0058](../adr/0058-events-are-created-from-the-events-page.md) - the Events Page, the
+- [ADR 0060](../adr/0060-events-are-created-from-the-events-page.md) - the Events Page, the
   onboarding sheet, profile at the end of sign-in
 - [ADR 0028](../adr/0028-a-visitor-plans-freely-and-saves-to-reach-out.md) - what a Visitor
   may do, and the Save Event page, which is unchanged
@@ -134,6 +134,9 @@ buttons, not two columns. It should feel like the Save Event page.
 
 A new page at `/app`, for anyone without a published Event, and reachable by everyone
 from the event switcher ("כל האירועים", "All events").
+
+> Superseded in the design: the Events Page sits in the app shell with the Event's navigation
+> inert (ADR 0060), and the illustrations in section 9 were dropped from the build.
 
 **Top bar** (slim, no sidebar or bottom tabs): Kululu lockup at the start. At the end:
 

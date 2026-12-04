@@ -10,6 +10,8 @@ import { detectInAppBrowser } from '@/lib/in-app-browser';
 import { requestOrigin } from './origin';
 import { rememberVisitor, settleRememberedVisitor } from '../services/visitor-session';
 import { rememberSignInMethod } from '../services/last-method';
+import { pathAfterSignIn } from '../services/profile-step';
+import { safeReturnPath } from '../utils/visitor';
 import type { SignInMethod } from '../utils/sign-in-method';
 import { getVisitorId } from '../queries/auth';
 import { sendNewUserAdminEmail } from '@/lib/email/send-new-user-admin-email';
@@ -161,7 +163,7 @@ export async function verifyOtp(
 
   const phone = formData.get('phone') as string;
   const token = formData.get('token') as string;
-  const next = (formData.get('next') as string) || '/app';
+  const next = safeReturnPath(formData.get('next') as string | null);
 
   if (!phone || !token) {
     return { success: false, message: 'Phone and verification code are required' };
@@ -182,6 +184,32 @@ export async function verifyOtp(
 
   await settleRememberedVisitor(data.user.id);
   await rememberSignInMethod('phone');
+  const destination = await pathAfterSignIn(supabase, data.user.id, next);
+
+  revalidatePath('/', 'layout');
+  redirect(destination);
+}
+
+/**
+ * The profile step at the end of sign-in (ADR 0060): a new account's name,
+ * and optionally a phone, then on to wherever the sign-in was heading.
+ */
+export async function completeProfile(
+  _prev: { success: boolean; message: string },
+  formData: FormData,
+) {
+  const fullName = ((formData.get('full_name') as string | null) ?? '').trim();
+  const phone = ((formData.get('phone_number') as string | null) ?? '').trim();
+  const next = safeReturnPath(formData.get('next') as string | null);
+
+  if (!fullName) return { success: false, message: 'nameRequired' };
+  if (phone && !toE164(phone)) return { success: false, message: 'phoneInvalid' };
+
+  const profile = new FormData();
+  profile.set('full_name', fullName);
+  profile.set('phone_number', phone);
+  const result = await updateUserProfile(profile);
+  if (!result.success) return { success: false, message: result.message };
 
   revalidatePath('/', 'layout');
   redirect(next);

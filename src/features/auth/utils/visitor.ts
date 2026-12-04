@@ -71,10 +71,26 @@ export function safeReturnPath(path: string | null | undefined, fallback = '/app
 }
 
 /**
+ * The ways into the app that are not on the way to anything in particular: the
+ * app's own front, the Events Page, and the retired `/start`. A sign-in that
+ * goes on to one of these may be tried without an account; one heading
+ * anywhere else - a Co-planner Link, an Owner Message link into an Event - may
+ * not, because a Visitor cannot get there (ADR 0059).
+ */
+const GENERIC_DESTINATIONS = new Set(['/', '/app', '/app/new', '/start']);
+
+/** True when sign-in was reached on the way to somewhere specific. */
+export function hasDestination(next: string | null | undefined): boolean {
+  if (!next) return false;
+  const path = next.split(/[?#]/)[0].replace(/^\/en(?=\/|$)/, '').replace(/\/+$/, '');
+  return !GENERIC_DESTINATIONS.has(path || '/');
+}
+
+/**
  * Why a Visitor was sent to save. A gated action names itself, so the page can
  * say why saving comes first; the header pill and the other ways in give none.
  */
-const SAVE_REASONS = ['send', 'invite', 'import', 'pay', 'share', 'test'] as const;
+const SAVE_REASONS = ['send', 'invite', 'import', 'pay', 'share', 'test', 'anotherEvent'] as const;
 export type SaveReason = (typeof SAVE_REASONS)[number];
 
 export function parseSaveReason(value: string | null | undefined): SaveReason | undefined {

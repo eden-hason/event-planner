@@ -38,18 +38,12 @@
     "googleLoginFailed": "Failed to login with Google. Please try again.",
     "or": "or",
     "notReceived": "Didn't get it?",
-    "takeoverTitle": "Your event starts here",
-    "takeoverSubtitle": "Guests, RSVPs and budget - all in one place",
-    "heroTitle": "Event and guest management, made easy",
-    "heroSubtitle": "WhatsApp RSVPs, seating charts and a budget that keeps up",
     "visitorDropped": {
       "title": "You already have an account",
       "bodyHome": "We've taken you to your existing event. The new one you started wasn't saved",
-      "bodyStart": "You're signed in to your existing account. The event you started wasn't saved",
-      "ok": "Got it"
+      "ok": "Got it",
+      "bodyEvents": "You're signed in to your existing account. The event you started wasn't saved"
     },
-    "unsavedEventWarning": "You have an event that isn't saved yet. Signing in here will discard it.",
-    "backToMyEvent": "Back to my event",
     "googleInBrowser": "Continue with Google in your browser",
     "inAppGoogleHint": "Google sign-in doesn't work inside this app. If your browser doesn't open, tap the app's menu (⋯) and choose to open in your browser",
     "signOut": {
@@ -57,16 +51,50 @@
       "signOutFailed": "We couldn't sign you out",
       "tryAgain": "Try again"
     },
-    "continueWithPhone": "Continue with phone number",
     "lastUsed": "Last used",
     "phoneTitle": "What's your phone number?",
     "phoneSubtitle": "We'll send you a sign-in code on WhatsApp",
     "otherMethod": {
-      "phone": "You signed in with your phone number. Opened your event with Google?",
-      "google": "You signed in with Google. Opened your event with your phone number?",
+      "phone": "You signed in with your phone. Already have an account with Google?",
+      "google": "You signed in with Google. Already have an account with your phone?",
       "switchTo": {
         "google": "Sign in with Google",
         "phone": "Sign in with your phone"
+      }
+    },
+    "signIn": {
+      "title": "Your whole event, in one place",
+      "subtitle": "RSVPs, seating and budget, without the spreadsheets",
+      "whatsApp": "Continue with WhatsApp",
+      "google": "Continue with Google",
+      "tryWithout": "Try without signing up",
+      "starting": "One moment...",
+      "terms": "By continuing you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>",
+      "unsavedWarning": "You have an event that isn't saved yet. Signing in here will delete it",
+      "back": "Back",
+      "phoneTitle": "What's your number?",
+      "phoneSubtitle": "We'll send you a sign-in code on WhatsApp",
+      "phoneLabel": "Phone number",
+      "phoneInvalid": "That number doesn't look right",
+      "sendCode": "Send me a code",
+      "sending": "Sending...",
+      "codeTitle": "We sent a WhatsApp code to <phone>{number}</phone>",
+      "codeSubtitle": "It's on WhatsApp at this number. We carry on as soon as you enter the sixth digit",
+      "codeLabel": "Verification code",
+      "resendIn": "Didn't get it? You can resend in {time}",
+      "notReceived": "Didn't get it?",
+      "resend": "Send again",
+      "changeNumber": "Change number",
+      "verifying": "Checking the code...",
+      "profile": {
+        "title": "Nice to meet you",
+        "subtitle": "A few details and we'll start planning",
+        "nameLabel": "Your full name",
+        "namePlaceholder": "e.g. Dana Levi",
+        "phoneLabel": "Your phone number",
+        "optional": "(optional)",
+        "phoneHelp": "We'll only use it to update you on how your event is coming along",
+        "continue": "Continue"
       }
     }
   },
@@ -320,7 +348,8 @@
       "subtitle": "Your event isn't saved yet",
       "save": "Save your event",
       "signIn": "Sign in to an existing account"
-    }
+    },
+    "allEvents": "All events"
   },
   "budget": {
     "title": "Budget",
@@ -2925,41 +2954,6 @@
   },
   "onboarding": {
     "back": "Back",
-    "step": "Step {current} of {total}",
-    "cardBuilding": "Your event, taking shape",
-    "cardPlaceholderTitle": "Your event",
-    "cardPlaceholderSubtitle": "It'll appear here the moment you pick what you're celebrating",
-    "card": {
-      "typeFallback": "Event",
-      "untitled": "Your event",
-      "typeLabel": {
-        "wedding": "Wedding",
-        "henna": "Henna",
-        "bar_mitzva": "Bar Mitzva",
-        "bat_mitzva": "Bat Mitzva"
-      },
-      "daysToGo": "{days} days to go",
-      "daysToEvent": "days to go",
-      "noDateChip": "The date is still ahead of you",
-      "noDateTitle": "Waiting on the perfect date",
-      "noDateDescription": "The moment you pick one, everything here updates itself"
-    },
-    "profile": {
-      "title": "Nice to meet you",
-      "subtitle": "A few details and we'll start planning",
-      "nameLabel": "Your full name",
-      "namePlaceholder": "e.g. Dana Levi",
-      "phoneLabel": "Your phone number",
-      "optional": "(optional)",
-      "phoneHelp": "We'll only use it to update you on how your event is coming along",
-      "continue": "Continue"
-    },
-    "welcomeBack": {
-      "title": "Let's finish up",
-      "titleNamed": "{names} - let's finish up",
-      "subtitle": "We saved everything exactly where you left it",
-      "resume": "Pick up where we left off"
-    },
     "type": {
       "title": "What are we celebrating?",
       "subtitle": "We'll tailor the rest to your event",
@@ -2968,7 +2962,8 @@
         "henna": "Henna",
         "bar_mitzva": "Bar Mitzva",
         "bat_mitzva": "Bat Mitzva"
-      }
+      },
+      "groupLabel": "Event type"
     },
     "names": {
       "titleCouple": "Who's the happy couple?",
@@ -2979,30 +2974,32 @@
       "groomLabel": "Groom's name",
       "celebrantLabelMale": "Name",
       "celebrantLabelFemale": "Name",
-      "error": "We just need a name - there's no one to celebrate without it",
-      "continue": "Continue"
+      "error": "We just need a name - there's no one to celebrate without it"
     },
     "date": {
       "title": "When's the big day?",
       "subtitle": "You can always change this",
       "pastError": "That date has already passed, pick a future one",
-      "continue": "Continue",
-      "skip": "We don't have a date yet"
+      "skip": "We don't have a date yet",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month"
     },
     "venue": {
       "title": "Where's it happening?",
       "subtitle": "We'll send your guests directions",
       "placeholder": "Search for a venue, garden or address",
-      "continue": "Continue",
       "skip": "Haven't booked a venue yet"
     },
     "payoff": {
       "subtitle": "Your event exists. From here, everything starts falling into place",
       "cta": "Let's start planning",
-      "entering": "One moment..."
+      "entering": "One moment...",
+      "noDate": "The date is still ahead of you",
+      "failed": "We couldn't create your event, try again"
     },
-    "haveAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "close": "Close",
+    "next": "Next",
+    "progress": "Step {current} of {total}"
   },
   "billing": {
     "pill": {
@@ -3191,7 +3188,8 @@
       "import": "Before importing from WhatsApp, save your event",
       "pay": "Before choosing a package, save your event",
       "share": "Before you share your event's links, save it",
-      "test": "Save your event, and the test message goes to your WhatsApp"
+      "test": "Save your event, and the test message goes to your WhatsApp",
+      "anotherEvent": "To create another event, save this one first"
     },
     "nameLabel": "Your full name",
     "namePlaceholder": "e.g. Dana Levi",
@@ -3227,5 +3225,37 @@
       "done": "Done"
     },
     "moreRow": "Add to home screen"
+  },
+  "eventsPage": {
+    "title": "My events",
+    "newEvent": "New event",
+    "signIn": "Sign in",
+    "saveEvent": "Save your event",
+    "greeting": "Hi {name},",
+    "emptyTitle": "Let's create your first event",
+    "emptySubtitle": "A few quick questions and everything else is ready",
+    "create": "Create event",
+    "perks": {
+      "rsvp": "RSVPs on WhatsApp",
+      "seating": "Seating",
+      "budget": "Budget"
+    },
+    "past": "Past",
+    "noDate": "No date yet",
+    "countdown": "{days, plural, =0 {Today} =1 {Tomorrow} other {# days to go}}",
+    "ended": "Ended",
+    "shared": "Shared",
+    "visitorLocked": "To create another event, save this one first",
+    "draft": {
+      "unfinished": "Unfinished",
+      "untitled": "Your event",
+      "resume": "Continue where you left off",
+      "progress": "Step {current} of {total}",
+      "remaining": {
+        "names": "Names, date and venue to go",
+        "date": "Date and venue to go",
+        "venue": "Just the venue to go"
+      }
+    }
   }
 }

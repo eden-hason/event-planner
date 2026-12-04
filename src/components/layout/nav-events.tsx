@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { usePathname, useRouter } from '@/i18n/navigation';
-import { CalendarDays, ChevronsUpDown, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronsUpDown, LayoutGrid, Plus, Trash2 } from 'lucide-react';
+import { useSaveEvent } from '@/features/auth';
 import { toast } from 'sonner';
 import {
   DropdownMenu,
@@ -54,6 +55,7 @@ export function NavEvents({ events, currentUserId, disabled }: NavEventsProps) {
   const tCommon = useTranslations('common');
   const tEventTypes = useTranslations('eventDetails.types');
   const locale = useLocale();
+  const { isVisitor, openSave } = useSaveEvent();
   const dir = locale === 'he' ? 'rtl' : 'ltr';
   const eventTypeLabels: Record<string, string> = {
     wedding: tEventTypes('wedding'),
@@ -86,16 +88,20 @@ export function NavEvents({ events, currentUserId, disabled }: NavEventsProps) {
   };
 
   // Extract eventId from pathname (e.g., /app/{eventId}/home)
-  const currentEventId = pathname.match(/^\/app\/([^/]+)/)?.[1] || null;
+  // `/app/new` is the onboarding sheet, not an Event.
+  const currentEventId = pathname.match(/^\/app\/(?!new(?:\/|$))([^/]+)/)?.[1] || null;
 
   // Find the current event
   const currentEvent = events.find((event) => event.id === currentEventId);
 
   const handleNewEventClick = () => {
     setDropdownOpen(false);
-    // `?new` overrides the takeover's guard against opening for someone who
-    // already has an event - here, a second event is exactly what was asked for.
-    router.push('/start?new=1');
+    // A Visitor has one Event (ADR 0028): a second waits until this one is saved.
+    if (isVisitor && events.length > 0) {
+      openSave('anotherEvent');
+      return;
+    }
+    router.push('/app/new');
   };
 
   const handleEventSelect = (eventId: string) => {
@@ -228,6 +234,15 @@ export function NavEvents({ events, currentUserId, disabled }: NavEventsProps) {
 
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+              <DropdownMenuItem
+                onSelect={() => {
+                  setDropdownOpen(false);
+                  router.push('/app?all=1');
+                }}
+              >
+                <LayoutGrid />
+                {t('allEvents')}
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={handleNewEventClick}>
                 <Plus />
                 {t('newEvent')}

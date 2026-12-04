@@ -1,6 +1,6 @@
 import type { OnboardingStep } from '../types';
 
-/** The onboarding questions, in the order the takeover asks them. */
+/** The onboarding questions, in the order the onboarding sheet asks them. */
 export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
   'type',
   'names',

@@ -37,7 +37,7 @@ import { cn } from '@/lib/utils';
 
 // Helper function to extract eventId from pathname
 function getEventIdFromPathname(pathname: string): string | null {
-  const match = pathname.match(/^\/app\/([^/]+)/);
+  const match = pathname.match(/^\/app\/(?!new(?:\/|$))([^/]+)/);
   return match ? match[1] : null;
 }
 
@@ -201,7 +201,9 @@ export function AppSidebar({
             <NavEvents
               events={events}
               currentUserId={currentUserId}
-              disabled={!eventId}
+              // On the Events Page there is no Event to name, but the switcher
+              // still leads to the ones there are (ADR 0060).
+              disabled={!eventId && events.length === 0}
             />
           </div>
           <SidebarToggleButton className="md:hidden" />

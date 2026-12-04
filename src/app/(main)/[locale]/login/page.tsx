@@ -1,11 +1,13 @@
 import { headers } from 'next/headers';
 import { redirect } from '@/i18n/navigation';
 import { setRequestLocale } from 'next-intl/server';
-import { createClient } from '@/lib/supabase/server';
 import { detectInAppBrowser } from '@/lib/in-app-browser';
-import { AuthTakeover } from '@/features/auth/components/auth-takeover';
-import { isVisitor } from '@/features/auth';
+import { SignInScreen } from '@/features/auth/components/sign-in-screen';
+import { hasDestination, safeReturnPath } from '@/features/auth';
+import { getCurrentUser, getUserProfile } from '@/features/auth/queries';
 import { getLastSignInMethod } from '@/features/auth/services/last-method';
+import { getAllUserEvents, getDraftEvent } from '@/features/events/queries';
+import { formatPhone } from '@/lib/phone';
 
 /**
  * TEMPORARY. Records what a signed-out tap on an Owner Message's `/app` link
@@ -33,6 +35,14 @@ async function logInAppBrowserProbe(next: string | undefined) {
 // Force dynamic rendering since this page uses cookies for authentication
 export const dynamic = 'force-dynamic';
 
+/**
+ * The front door (ADR 0059), and the end of every sign-in for a new account:
+ *
+ *   - no session, or a Visitor's: the choice of how to sign in
+ *   - an account with no profile yet: the profile step (ADR 0060), whichever
+ *     way it arrived - phone, Google, a Co-planner Link - then on to `next`
+ *   - an account with a profile: nothing to do here, on to `next`
+ */
 export default async function LoginPage({
   params,
   searchParams,
@@ -43,16 +53,43 @@ export default async function LoginPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  // `method=phone` is onboarding's switch to the other Sign-in Method, which
-  // has already chosen the phone (backlog 0029).
-  const { next, method } = await searchParams;
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
+  // `method=phone` is the profile step's switch to the other Sign-in Method,
+  // which has already chosen the phone (backlog 0029).
+  const { next: rawNext, method } = await searchParams;
+  const next = rawNext ? safeReturnPath(rawNext) : undefined;
+  const user = await getCurrentUser();
 
-  // A Visitor (ADR 0028) has a session but no account: signing in is exactly
-  // what they came here to do, so they get the form rather than a bounce.
-  if (data.user && !isVisitor(data.user)) {
-    redirect({ href: next || '/app', locale });
+  if (user && !user.isVisitor) {
+    const profile = await getUserProfile();
+    if (profile?.initialSetupComplete) {
+      redirect({ href: next || '/app', locale });
+    }
+
+    // A brand-new account with nothing yet and nowhere particular to go may be
+    // an Owner who opened their Event with the other method (backlog 0029). A
+    // co-planner arrives with somewhere to go, or with an Event already.
+    let usedMethod: typeof user.signInMethod = undefined;
+    if (!hasDestination(next) && user.signInMethod) {
+      const [events, draft] = await Promise.all([getAllUserEvents(), getDraftEvent()]);
+      if (events.length === 0 && !draft) usedMethod = user.signInMethod;
+    }
+
+    return (
+      <SignInScreen
+        next={next}
+        offerTryWithout={false}
+        startAt="profile"
+        profile={{
+          fullName: profile?.fullName ?? '',
+          phone: profile?.phoneNumber
+            ? formatPhone(profile.phoneNumber)
+            : user.phone
+              ? formatPhone(`+${user.phone.replace(/^\+/, '')}`)
+              : '',
+        }}
+        usedMethod={usedMethod}
+      />
+    );
   }
 
   await logInAppBrowserProbe(next);
@@ -63,10 +100,21 @@ export default async function LoginPage({
 
   // Signing in from here replaces a Visitor's session, and their Event goes
   // with it once the sign-in succeeds - so they are told before they start.
+  // A Visitor with nothing yet loses nothing, and needs no warning.
+  let holdsUnsavedEvent = false;
+  if (user?.isVisitor) {
+    const [events, draft] = await Promise.all([getAllUserEvents(), getDraftEvent()]);
+    holdsUnsavedEvent = events.length > 0 || !!draft;
+  }
+
   return (
-    <AuthTakeover
+    <SignInScreen
       next={next}
-      holdsUnsavedEvent={isVisitor(data.user)}
+      // On the way to somewhere a Visitor cannot go - a Co-planner Link, an
+      // Event's page - trying without an account would be a dead end, and a
+      // Visitor already is trying (ADR 0059).
+      offerTryWithout={!hasDestination(next) && !user}
+      holdsUnsavedEvent={holdsUnsavedEvent}
       inAppBrowser={inAppBrowser}
       lastMethod={lastMethod}
       startAt={method === 'phone' ? 'phone' : 'choose'}

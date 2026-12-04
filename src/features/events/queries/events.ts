@@ -31,8 +31,8 @@ export async function getEventById(eventId: string): Promise<EventApp | null> {
  * Fetches the latest published event created by the current user.
  *
  * Drafts are excluded: a Draft Event is not a workspace and opening one would
- * land the user on a dashboard for an event that may have no date. `/app` looks
- * for a draft separately, via `getDraftEvent`, and routes back into onboarding.
+ * land the user on a dashboard for an event that may have no date. A draft
+ * waits on the Events Page instead (ADR 0060), via `getDraftEvent`.
  *
  * @returns The most recently created published event, or null if there is none.
  */
@@ -103,7 +103,7 @@ export async function getAllUserEvents(): Promise<EventApp[]> {
  * The user's open Draft Event, if they have one.
  *
  * There is at most one: picking an event type retypes an existing draft rather
- * than opening a second. Returns everything the takeover needs to resume -
+ * than opening a second. Returns everything the onboarding sheet needs to resume -
  * the answers so far, and the question to open on.
  */
 export async function getDraftEvent(): Promise<DraftEventResume | null> {

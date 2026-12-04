@@ -26,12 +26,11 @@ import {
 /**
  * The app shell, and the guard that decides whether it should exist at all.
  *
- * The shell lives here rather than one level up at `/app` because `/app` is a
- * router, not a page: it only decides between the takeover and a dashboard.
- * A layout there would render - and stream - before the page underneath could
- * redirect, showing a frame of sidebar and chrome on the way to somewhere else.
- * Every route that genuinely wants the shell has an event id, so the shell
- * starts where the event does.
+ * The shell lives here rather than one level up at `/app` because `/app` may
+ * redirect to an Event's Home before it renders: a layout there would stream
+ * a frame of chrome on the way to somewhere else. The Events Page and the
+ * onboarding sheet compose the same shell themselves, with no Event behind it
+ * (`EventsShell`).
  */
 export default async function EventLayout({
   children,
@@ -60,10 +59,10 @@ export default async function EventLayout({
   }
 
   // A Draft Event is not a workspace: it may have no date, and every page below
-  // this layout assumes the answers exist. Reaching one by URL sends the user
-  // back into onboarding to finish it, which is the only way out of the state.
+  // this layout assumes the answers exist. Reaching one by URL lands on the
+  // Events Page, where it waits as an unfinished card (ADR 0060).
   if (!event || event.status === 'draft') {
-    return redirect({ href: '/start', locale });
+    return redirect({ href: '/app?all=1', locale });
   }
 
   const userId = effectiveUser?.id ?? auth.user.id;

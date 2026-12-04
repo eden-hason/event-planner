@@ -37,7 +37,7 @@ interface LocationInputProps {
   className?: string;
   /**
    * Styles the field itself rather than the wrapper `className` targets.
-   * The onboarding takeover runs its own field sizing, so it needs a way in.
+   * The onboarding sheet runs its own field sizing, so it needs a way in.
    */
   inputClassName?: string;
 }

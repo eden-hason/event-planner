@@ -690,6 +690,111 @@ a:focus-visible {
   }
 }
 
+/* ── Sign-in and the onboarding sheet ─────────────────────────────────────
+   The front door (ADR 0059) and the sheet that creates an Event (ADR 0060)
+   share one palette, from the Event onboarding design. They follow the app's
+   theme, and the brand is the app's own --primary so the one CTA on each
+   screen is the same pink the workspace uses. The rest is the design's
+   purple-tinted ink and borders, light and dark. */
+[data-kt-flow] {
+  --kt-brand: var(--primary);
+  --kt-brand-deep: color-mix(in oklch, var(--primary), black 12%);
+  --kt-brand-text: var(--kt-brand-deep);
+  --kt-brand-soft: color-mix(in oklch, var(--primary) 9%, white);
+  --kt-brand-ring: color-mix(in oklch, var(--primary) 14%, transparent);
+  --kt-brand-shadow: 0 6px 16px color-mix(in oklch, var(--primary) 28%, transparent);
+  --kt-ink: #1a0b2e;
+  --kt-ink-muted: #4b3a63;
+  --kt-ink-faint: #6e5f84;
+  --kt-ink-ghost: #857599;
+  --kt-surface: #fafafa;
+  --kt-card: #ffffff;
+  --kt-field: #ffffff;
+  --kt-icon-soft: #f7eef9;
+  --kt-border: rgba(26, 11, 46, 0.1);
+  --kt-border-strong: rgba(26, 11, 46, 0.18);
+  --kt-track: rgba(26, 11, 46, 0.1);
+  --kt-card-shadow: 0 1px 2px rgba(26, 11, 46, 0.04), 0 8px 24px rgba(26, 11, 46, 0.06);
+  --kt-button-shadow: 0 1px 2px rgba(26, 11, 46, 0.06);
+  --kt-disabled: #ddd3e8;
+  --kt-on-disabled: #ffffff;
+  --kt-danger: var(--destructive);
+  --kt-danger-soft: color-mix(in oklch, var(--destructive) 7%, transparent);
+  --kt-danger-border: color-mix(in oklch, var(--destructive) 18%, transparent);
+  --kt-badge: #ece6fd;
+  --kt-badge-ink: #5b47b8;
+  --kt-scrim: rgba(26, 11, 46, 0.42);
+  --kt-wash:
+    radial-gradient(70% 40% at 15% 0%, rgba(255, 200, 238, 0.5) 0%, transparent 60%),
+    radial-gradient(60% 35% at 90% 8%, rgba(210, 194, 255, 0.45) 0%, transparent 60%),
+    radial-gradient(70% 40% at 50% 100%, rgba(255, 216, 203, 0.4) 0%, transparent 60%);
+}
+
+.dark [data-kt-flow] {
+  --kt-brand-text: #f28ae8;
+  --kt-brand-soft: color-mix(in oklch, var(--primary) 16%, transparent);
+  --kt-brand-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 30%, transparent);
+  --kt-ink: #faf7fc;
+  --kt-ink-muted: #cbbfdc;
+  --kt-ink-faint: #a89bbd;
+  --kt-ink-ghost: #9184a6;
+  --kt-surface: #1a1220;
+  --kt-card: #251c2e;
+  --kt-field: #251c2e;
+  --kt-icon-soft: rgba(245, 239, 252, 0.08);
+  --kt-border: rgba(245, 239, 252, 0.1);
+  --kt-border-strong: rgba(245, 239, 252, 0.22);
+  --kt-track: rgba(245, 239, 252, 0.14);
+  --kt-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --kt-button-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --kt-disabled: #2f2440;
+  --kt-on-disabled: #8c7fa2;
+  --kt-danger-soft: color-mix(in oklch, var(--destructive) 12%, transparent);
+  --kt-danger-border: color-mix(in oklch, var(--destructive) 26%, transparent);
+  --kt-badge: rgba(167, 139, 250, 0.2);
+  --kt-badge-ink: #c9b8ff;
+  --kt-scrim: rgba(0, 0, 0, 0.6);
+  --kt-wash:
+    radial-gradient(70% 40% at 15% 0%, rgba(210, 60, 194, 0.2) 0%, transparent 60%),
+    radial-gradient(60% 35% at 90% 8%, rgba(127, 90, 240, 0.2) 0%, transparent 60%),
+    radial-gradient(70% 40% at 50% 100%, rgba(255, 140, 110, 0.08) 0%, transparent 60%);
+}
+
+/* The sheet rising over the Events Page, and its scrim. */
+@keyframes kt-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes kt-panel-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes kt-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* A piece of the payoff's confetti: out from the middle, then down. */
+@keyframes kt-confetti {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  10% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(var(--kt-dx), var(--kt-dy)) rotate(var(--kt-spin));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-kt-flow] *,
+  [data-kt-flow] {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* ── Save Event page ──────────────────────────────────────────────────────
    Saving speaks the sign-in takeover's `--kt-*` language, but unlike the
    takeover it follows the app's theme: the Visitor arrives from their own
