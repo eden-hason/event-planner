@@ -1,6 +1,6 @@
 import { getEffectiveUser, getUserProfile } from '@/features/auth/queries';
 import { getAllUserEvents, getDraftEvent } from '@/features/events/queries';
-import { toEventsPageCard, toEventsPageDraft } from '@/features/events';
+import { toEventsPageCard } from '@/features/events';
 
 /**
  * Everything the Events Page and its shell render with - shared by `/app` and
@@ -29,7 +29,6 @@ export async function loadEventsPage() {
       avatar: user.avatar,
     },
     cards: events.map((event) => toEventsPageCard(event, user.id, now)),
-    draftCard: draft ? toEventsPageDraft(draft) : null,
     firstName: (profile?.fullName || '').trim().split(/\s+/)[0] || undefined,
   };
 }

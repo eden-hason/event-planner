@@ -71,7 +71,7 @@ export function SheetCalendar({
           onClick={() => shift(-1)}
           className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--kt-border)] text-[var(--kt-ink)] disabled:cursor-default disabled:opacity-35"
         >
-          <ChevronRight className="size-[18px] ltr:rotate-180" />
+          <ChevronRight className="size-4 ltr:rotate-180" />
         </button>
         <span className="text-base font-bold text-[var(--kt-ink)]">{monthLabel}</span>
         <button
@@ -80,7 +80,7 @@ export function SheetCalendar({
           onClick={() => shift(1)}
           className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--kt-border)] text-[var(--kt-ink)]"
         >
-          <ChevronLeft className="size-[18px] ltr:rotate-180" />
+          <ChevronLeft className="size-4 ltr:rotate-180" />
         </button>
       </div>
       <div role="grid" aria-label={monthLabel} className="grid grid-cols-7 gap-y-0.5">
@@ -88,7 +88,7 @@ export function SheetCalendar({
           <div
             key={i}
             role="columnheader"
-            className="text-center text-[13px] font-semibold text-[var(--kt-ink-faint)]"
+            className="text-center text-[0.8rem] font-semibold text-[var(--kt-ink-faint)]"
           >
             {day}
           </div>
@@ -101,7 +101,7 @@ export function SheetCalendar({
           const past = day < today;
           const selected = day === value;
           return (
-            <div key={day} className="flex h-[34px] items-center justify-center">
+            <div key={day} className="flex h-8 items-center justify-center">
               <button
                 type="button"
                 role="gridcell"
@@ -110,7 +110,7 @@ export function SheetCalendar({
                 disabled={past}
                 onClick={() => onPick(day)}
                 className={cn(
-                  'flex size-[34px] cursor-pointer items-center justify-center rounded-full font-rubik text-[15px] transition-colors',
+                  'flex size-8 cursor-pointer items-center justify-center rounded-full font-rubik text-sm transition-colors',
                   selected
                     ? 'bg-[var(--kt-brand)] font-bold text-white'
                     : 'text-[var(--kt-ink)] hover:bg-[var(--kt-brand-soft)]',

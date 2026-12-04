@@ -47,7 +47,7 @@ export default async function AppPage({
     <EventsShell events={data.events} user={data.shellUser} isVisitor={!!data.user.isVisitor}>
       <EventsPage
         cards={data.cards}
-        draft={data.draftCard}
+        draft={data.draft}
         isVisitor={!!data.user.isVisitor}
         firstName={data.firstName}
       />

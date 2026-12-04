@@ -316,10 +316,8 @@
  * <body>, without every primitive having to be taught a custom portal
  * container.
  *
- * Guest-facing and marketing surfaces - the onboarding takeover (which
- * already lives in its own `--kt-*` namespace below and never touches these
- * tokens), the homepage, auth screens, and the RSVP/invitation/reminder
- * pages a guest opens from a text message - are a fixed brand look, though:
+ * Guest-facing and marketing surfaces - the homepage, auth screens, and the
+ * RSVP/invitation/reminder pages a guest opens from a text message - are a fixed brand look, though:
  * an anonymous guest's OS theme, or an operator's dark-mode choice bleeding
  * across a client-side navigation, should never change them. `.theme-locked
  * -light` reasserts the light values directly on those pages' own root
@@ -641,11 +639,10 @@ a:focus-visible {
     display: none;
   }
 }
-/* ── Onboarding takeover ──────────────────────────────────────────────────
-   Motion for the onboarding takeover. It is doing real work here rather than
-   decorating: the question transitions are directional so going back feels
-   like going back, and the card visibly grows as each answer lands, which is
-   the payoff of every screen and the reason the flow feels alive. */
+/* ── Flow motion ──────────────────────────────────────────────────────────
+   Shared by sign-in, the onboarding sheet and the Save Event page. The step
+   transitions are directional so going back feels like going back. Reduced
+   motion is handled with the `[data-kt-flow]` palette below. */
 
 @keyframes kt-enter-fwd {
   from { opacity: 0; transform: translateX(-28px); }
@@ -660,34 +657,6 @@ a:focus-visible {
 @keyframes kt-fade-up {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
-}
-
-/* The card gaining a line. Reads as the card becoming more itself, not as a
-   list item appearing - hence the scale and the max-height, not just a fade. */
-@keyframes kt-line-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.96); max-height: 0; }
-  to { opacity: 1; transform: none; max-height: 60px; }
-}
-
-@keyframes kt-card-bloom {
-  0% { transform: scale(0.9); opacity: 0; }
-  60% { transform: scale(1.02); }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-@keyframes kt-pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(210, 60, 194, 0.35); }
-  70% { box-shadow: 0 0 0 14px rgba(210, 60, 194, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(210, 60, 194, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-takeover] *,
-  [data-takeover] {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }
 
 /* ── Sign-in and the onboarding sheet ─────────────────────────────────────
@@ -796,21 +765,13 @@ a:focus-visible {
 }
 
 /* ── Save Event page ──────────────────────────────────────────────────────
-   Saving speaks the sign-in takeover's `--kt-*` language, but unlike the
-   takeover it follows the app's theme: the Visitor arrives from their own
-   workspace, so the page sits on `--app-shell` with no brand wash, and in
-   dark mode it has to hold its contrast. The dark set is from the Save Event
-   Page design; the light set lifts the takeover's faint ink and borders a
-   step, which the takeover's pastel wash had been compensating for.
-
-   The page does not render `TakeoverShell`, so it sets the whole palette here
-   rather than overriding `TAKEOVER_TOKENS`.
-
-   Where the design's value sits close to an app token, it is that token, so
-   the page moves with the app's theme. The rest stay literal on purpose: the
-   purple-tinted ink and muted ink, the borders the design lifts a step for
-   contrast, the disabled fills, and the dark brand text, which is lighter
-   than --primary to hold contrast on the dark field. */
+   The page is built from the flow parts and carries `data-kt-flow`, so it
+   starts from that palette; these overrides come after it and win. Unlike
+   sign-in, the Visitor arrives from their own workspace, so the page sits on
+   `--app-shell` with no brand wash, and the ink and borders are lifted a step
+   to hold contrast without it, light and dark (from the Save Event Page
+   design). Where the design's value sits close to an app token, it is that
+   token, so the page moves with the app's theme. */
 [data-save-page] {
   --kt-brand: var(--primary);
   --kt-brand-deep: color-mix(in oklch, var(--primary), black 12%);
@@ -822,11 +783,8 @@ a:focus-visible {
   --kt-surface: var(--app-shell);
   --kt-field: var(--card);
   --kt-border: rgba(26, 11, 46, 0.16);
-  --kt-border-soft: var(--border);
-  --kt-border-hover: rgba(26, 11, 46, 0.24);
   --kt-disabled: #ddd3e8;
   --kt-on-disabled: #ffffff;
-  --kt-on-disabled-outline: #b9aecb;
   --kt-danger: var(--destructive);
   --kt-danger-soft: color-mix(in oklch, var(--destructive) 7%, transparent);
   --kt-danger-border: color-mix(in oklch, var(--destructive) 18%, transparent);
@@ -839,10 +797,8 @@ a:focus-visible {
   --kt-ink-muted: #cbbfdc;
   --kt-ink-ghost: #9184a6;
   --kt-border: rgba(245, 239, 252, 0.2);
-  --kt-border-hover: rgba(245, 239, 252, 0.32);
   --kt-disabled: #2f2440;
   --kt-on-disabled: #8c7fa2;
-  --kt-on-disabled-outline: #75688b;
   --kt-danger-soft: color-mix(in oklch, var(--destructive) 12%, transparent);
   --kt-danger-border: color-mix(in oklch, var(--destructive) 26%, transparent);
   --kt-brand-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 30%, transparent);

@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { CalendarDays, Check, MapPin } from 'lucide-react';
+import { CalendarDays, MapPin } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { LocationInput } from '@/features/events/components/location-input';
@@ -38,7 +38,8 @@ import { SheetCalendar } from './sheet-calendar';
 
 /**
  * Onboarding as a sheet over the Events Page (ADR 0060), at `/app/new` so a
- * refresh or a resume lands back in it.
+ * refresh or a resume lands back in it. The Events Page owns it: opening it
+ * is a change of address, not a navigation (see `EventsPage`).
  *
  * Type, names, date, venue, then the payoff. Every step waits for its own
  * "Next": nothing advances on a tap, so a mis-tap is never an answer. Saves
@@ -66,11 +67,12 @@ type Answers = {
 
 export function OnboardingSheet({
   draft,
-  closeHref = '/app?all=1',
+  onClose,
 }: {
   /** An unfinished event to resume at its first unanswered question. */
   draft: DraftEventResume | null;
-  closeHref?: string;
+  /** Back to the Events Page; whatever was answered stays as the draft. */
+  onClose: () => void;
 }) {
   const t = useTranslations('onboarding');
   const locale = useLocale();
@@ -133,15 +135,13 @@ export function OnboardingSheet({
     setStep(next);
   }, []);
 
-  const close = useCallback(() => router.push(closeHref), [router, closeHref]);
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [close]);
+  }, [onClose]);
 
   const stepIndex = QUESTIONS.indexOf(step as OnboardingStep);
   const back = stepIndex > 0 ? () => go(QUESTIONS[stepIndex - 1], -1) : undefined;
@@ -233,12 +233,12 @@ export function OnboardingSheet({
     >
       <div
         aria-hidden
-        onClick={close}
+        onClick={onClose}
         className="absolute inset-0 animate-[kt-scrim-in_0.3s_ease-out_both] bg-[var(--kt-scrim)]"
       />
       <div
         className={cn(
-          'relative flex h-[calc(100svh-40px)] w-full flex-col overflow-hidden rounded-t-[24px] bg-[var(--kt-surface)] [background-image:var(--kt-wash)]',
+          'relative flex h-[calc(100svh-40px)] w-full flex-col overflow-hidden rounded-t-[24px] bg-background',
           'animate-[kt-sheet-up_0.45s_cubic-bezier(0.16,1,0.3,1)_both]',
           'md:h-auto md:max-h-[min(860px,calc(100svh-48px))] md:max-w-[560px] md:rounded-[28px] md:shadow-[0_24px_64px_rgba(26,11,46,0.28)]',
           'md:animate-[kt-panel-in_0.35s_cubic-bezier(0.16,1,0.3,1)_both]',
@@ -250,7 +250,7 @@ export function OnboardingSheet({
           ) : (
             <span />
           )}
-          <FlowCircleButton icon="close" label={t('close')} onClick={close} />
+          <FlowCircleButton icon="close" label={t('close')} onClick={onClose} />
         </div>
 
         {stepIndex >= 0 && (
@@ -314,50 +314,53 @@ function StepLayout({ children, actions }: { children: ReactNode; actions: React
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pt-[18px] pb-4 md:px-8">
         {children}
       </div>
-      <div className="flex shrink-0 flex-col items-stretch gap-1.5 bg-[linear-gradient(to_top,var(--kt-surface)_70%,transparent)] px-5 pt-5 pb-7 md:px-8 md:pb-8">
+      <div className="flex shrink-0 flex-col items-stretch gap-1.5 bg-[linear-gradient(to_top,var(--background)_70%,transparent)] px-5 pt-5 pb-7 md:px-8 md:pb-8">
         {actions}
       </div>
     </>
   );
 }
 
+/**
+ * Drawn to Tabler's grid so they sit beside the app's other icons: 24x24,
+ * 2px round stroke, no fill, coloured by currentColor.
+ */
 const TYPE_ICONS: Record<EventTypeKey, ReactNode> = {
   wedding: (
     <>
-      <path d="M4 9h16" />
-      <path d="M5 9c1.5-3 4-4.5 7-4.5S17.5 6 19 9" />
-      <path d="M6 9v11" />
-      <path d="M18 9v11" />
-      <path d="M6 12c2 1.5 4 1.5 6 0s4-1.5 6 0" />
+      <circle cx="9" cy="14.5" r="4.5" />
+      <circle cx="15" cy="14.5" r="4.5" />
+      <path d="M7 4h4l2 2.2l-4 3.8l-4 -3.8z" />
     </>
   ),
   henna: (
     <>
-      <path d="M4 15h16" />
-      <path d="M6 15c0 3 2.7 5 6 5s6-2 6-5" />
-      <path d="M9 12V9" />
-      <path d="M15 12V9" />
-      <path d="M9 6.5c0-1 .6-1.8 0-2.8" />
-      <path d="M15 6.5c0-1 .6-1.8 0-2.8" />
-      <path d="M12 15v-1.5" />
+      <path d="M7.5 12v-6a1.5 1.5 0 0 1 3 0v-1.5a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0v6l1.3 -1.8a1.5 1.5 0 0 1 2.5 1.6c0 4.7 -3.5 8.2 -8.3 8.2s-8.3 -3.5 -8.3 -8.2a1.5 1.5 0 0 1 2.5 -1.6z" />
+      <path d="M10.5 6v3.5" />
+      <path d="M13.5 6v3.5" />
+      <circle cx="12" cy="15" r="1.5" />
     </>
   ),
   bar_mitzva: (
     <>
-      <rect x="6" y="5" width="12" height="14" rx="1.5" />
-      <circle cx="6" cy="5" r="1.8" />
-      <circle cx="18" cy="5" r="1.8" />
-      <circle cx="6" cy="19" r="1.8" />
-      <circle cx="18" cy="19" r="1.8" />
-      <path d="M9.5 10h5" />
-      <path d="M9.5 13.5h5" />
+      <rect x="4" y="6" width="4" height="12" rx="2" />
+      <rect x="16" y="6" width="4" height="12" rx="2" />
+      <path d="M6 6v-3" />
+      <path d="M6 18v3" />
+      <path d="M18 6v-3" />
+      <path d="M18 18v3" />
+      <path d="M8 7h8" />
+      <path d="M8 17h8" />
+      <path d="M10.5 10h3" />
+      <path d="M10.5 14h3" />
     </>
   ),
   bat_mitzva: (
     <>
-      <path d="M12 14c-3 0-5-2.6-5-5.5a5 5 0 0 1 10 0C17 11.4 15 14 12 14z" />
-      <path d="M11 14l1 1.5 1-1.5" />
-      <path d="M12 15.5c-1 1.5 1 2.8 0 4.5" />
+      <path d="M5 18.5l-1.5 -8l4.5 3.5l4 -5.5l4 5.5l4.5 -3.5l-1.5 8c-4.7 -1.3 -9.3 -1.3 -14 0z" />
+      <circle cx="12" cy="5" r=".5" />
+      <circle cx="3.5" cy="7.5" r=".5" />
+      <circle cx="20.5" cy="7.5" r=".5" />
     </>
   ),
 };
@@ -392,17 +395,12 @@ function TypeStep({
               aria-pressed={isSelected}
               onClick={() => onSelect(key)}
               className={cn(
-                'relative flex h-[104px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[20px] transition-[border-color,background-color]',
+                'flex h-[104px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[20px] transition-[border-color,background-color]',
                 isSelected
                   ? 'border-2 border-[var(--kt-brand)] bg-[var(--kt-brand-soft)]'
                   : 'border-[1.5px] border-[var(--kt-border)] bg-[var(--kt-card)] shadow-[var(--kt-card-shadow)] hover:border-[var(--kt-border-strong)]',
               )}
             >
-              {isSelected && (
-                <span className="absolute end-2.5 top-2.5 flex size-[22px] items-center justify-center rounded-full bg-[var(--kt-brand)] text-white">
-                  <Check className="size-3.5" strokeWidth={3} />
-                </span>
-              )}
               <span
                 className={cn(
                   'flex size-11 items-center justify-center rounded-[14px]',
@@ -417,7 +415,7 @@ function TypeStep({
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.7"
+                  strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
@@ -539,10 +537,10 @@ function DateStep({
     <StepLayout
       actions={
         <>
-          <FlowSkip onClick={onSkip}>{t('date.skip')}</FlowSkip>
           <FlowPill disabled={!value} onClick={onNext}>
             {t('next')}
           </FlowPill>
+          <FlowSkip onClick={onSkip}>{t('date.skip')}</FlowSkip>
         </>
       }
     >
@@ -577,13 +575,13 @@ function VenueStep({
     <StepLayout
       actions={
         <>
-          <FlowSkip onClick={() => onNext(undefined)}>{t('venue.skip')}</FlowSkip>
           <FlowPill
             disabled={!value.trim()}
             onClick={() => onNext(location ?? { name: value.trim() })}
           >
             {t('next')}
           </FlowPill>
+          <FlowSkip onClick={() => onNext(undefined)}>{t('venue.skip')}</FlowSkip>
         </>
       }
     >
@@ -591,21 +589,23 @@ function VenueStep({
         title={t('venue.title')}
         subtitle={
           <span className="flex items-center gap-1.5">
-            <MapPin className="size-[15px] shrink-0 text-[var(--kt-brand-text)]" aria-hidden />
+            <MapPin className="size-3.5 shrink-0 text-[var(--kt-brand-text)]" aria-hidden />
             {t('venue.subtitle')}
           </span>
         }
       />
       <LocationInput
+        variant="flow"
         value={value}
         placeholder={t('venue.placeholder')}
-        // The Places input is an app design-system component: left alone it
-        // renders 36px tall next to 54px flow fields. The `!` overrides beat
-        // its own important defaults; `[&_input]` reaches the inner control.
+        // The Places input is an app design-system component, already the
+        // flow fields' size; this only gives it their colours. The `!`
+        // overrides beat its own important defaults; `[&_input]` reaches the
+        // inner control.
         inputClassName={cn(
           FLOW_FIELD,
           '!border-[var(--kt-border-strong)] !bg-[var(--kt-field)] shadow-none',
-          '[&_input]:h-full [&_input]:text-[17px] [&_input]:text-[var(--kt-ink)] [&_input]:placeholder:text-[var(--kt-ink-ghost)]',
+          '[&_input]:text-[var(--kt-ink)] [&_input]:placeholder:text-[var(--kt-ink-ghost)]',
           'has-[[data-slot=input-group-control]:focus-visible]:!border-[var(--kt-brand)]',
           'has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_0_0_3px_var(--kt-brand-ring)]',
         )}

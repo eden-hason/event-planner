@@ -10,6 +10,10 @@
     "cancel": "ביטול",
     "close": "סגור",
     "loading": "טוען...",
+    "locationInput": {
+      "placeholder": "חיפוש מקום...",
+      "noResults": "לא נמצאו מקומות"
+    },
     "saveBar": {
       "pending": "{count, plural, one {שינוי אחד לא נשמר} two {שני שינויים לא נשמרו} other {# שינויים לא נשמרו}}",
       "pendingSingle": "שינוי אחד לא נשמר · {field}",

@@ -1,16 +1,72 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronLeft, LayoutGrid, Lock, MessageCircleHeart, Plus, Wallet } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { getPathname, Link, usePathname, useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { useSaveEvent } from '@/features/auth';
 import {
   splitEventsPageCards,
+  toEventsPageDraft,
   type EventsPageCard,
   type EventsPageDraft,
 } from '../../utils/events-page';
+import type { DraftEventResume } from '../../types';
+import { OnboardingSheet } from '../onboarding/onboarding-sheet';
+
+const SHEET_PATH = '/app/new';
+
+/**
+ * The onboarding sheet as part of this page rather than a page of its own.
+ *
+ * Opening it changes the address to `/app/new` without a navigation, so the
+ * sheet rises at once over the page already on screen instead of the route
+ * fetching and re-rendering everything behind a loader. The address is real:
+ * a refresh, a resume link or the browser's back button all behave as if it
+ * were a page, because `/app/new` also renders this page with the sheet open.
+ */
+function useOnboardingSheet() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const locale = useLocale();
+  const open = pathname === SHEET_PATH;
+  // Whether this page put `/app/new` on the history stack itself, so closing
+  // can step back over it rather than leave it behind to "go back" into.
+  const pushed = useRef(false);
+
+  const openSheet = useCallback(() => {
+    pushed.current = true;
+    window.history.pushState(null, '', getPathname({ href: SHEET_PATH, locale }));
+  }, [locale]);
+
+  const closeSheet = useCallback(() => {
+    if (pushed.current) {
+      window.history.back();
+      return;
+    }
+    // Arrived on `/app/new` itself: there is nothing of ours to step back to.
+    window.history.replaceState(
+      null,
+      '',
+      getPathname({ href: { pathname: '/app', query: { all: '1' } }, locale }),
+    );
+  }, [locale]);
+
+  // The sheet saves as it goes, so once it closes - by its own button or the
+  // browser's back - the page underneath re-reads, and a draft it started
+  // shows up as the unfinished card.
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current && !open) {
+      pushed.current = false;
+      router.refresh();
+    }
+    wasOpen.current = open;
+  }, [open, router]);
+
+  return { open, openSheet, closeSheet };
+}
 
 /**
  * The account-level Events Page (ADR 0060): every published Event the person
@@ -23,18 +79,21 @@ import {
  */
 export function EventsPage({
   cards,
-  draft,
+  draft: draftResume,
   isVisitor,
   firstName,
 }: {
   cards: EventsPageCard[];
-  draft: EventsPageDraft | null;
+  /** The open Draft Event, if any: its card here, and where the sheet resumes. */
+  draft: DraftEventResume | null;
   isVisitor: boolean;
   /** For the welcome's greeting; empty for a Visitor, who has no name yet. */
   firstName?: string;
 }) {
   const t = useTranslations('eventsPage');
   const { openSave } = useSaveEvent();
+  const sheet = useOnboardingSheet();
+  const draft = draftResume ? toEventsPageDraft(draftResume) : null;
   const empty = cards.length === 0 && !draft;
   // A Visitor has one Event (ADR 0028): a second waits until this one is saved.
   const visitorHoldsEvent = isVisitor && cards.length > 0;
@@ -47,7 +106,7 @@ export function EventsPage({
         <button
           type="button"
           onClick={() => openSave()}
-          className="bg-primary text-primary-foreground h-10 cursor-pointer rounded-full px-4 text-sm font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]"
+          className="bg-primary text-primary-foreground h-9 cursor-pointer rounded-full px-4 text-sm font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]"
         >
           {t('saveEvent')}
         </button>
@@ -55,9 +114,9 @@ export function EventsPage({
           type="button"
           aria-label={t('newEvent')}
           onClick={() => openSave('anotherEvent')}
-          className="border-primary text-primary flex size-10 cursor-pointer items-center justify-center rounded-full border-[1.5px]"
+          className="border-primary text-primary flex size-9 cursor-pointer items-center justify-center rounded-full border-[1.5px]"
         >
-          <Plus className="size-[18px]" strokeWidth={2.2} />
+          <Plus className="size-4" strokeWidth={2.2} />
         </button>
       </>
     );
@@ -65,43 +124,56 @@ export function EventsPage({
     action = (
       <Link
         href="/login"
-        className="text-primary flex h-10 items-center px-1.5 text-[15px] font-bold"
+        className="text-primary flex h-9 items-center px-1.5 text-sm font-bold"
       >
         {t('signIn')}
       </Link>
     );
   } else if (!empty) {
     action = (
-      <Link
-        href="/app/new"
-        className="border-primary text-primary flex h-10 items-center gap-2 rounded-full border-[1.5px] px-4 text-[15px] font-bold"
+      <button
+        type="button"
+        onClick={sheet.openSheet}
+        className="border-primary text-primary flex h-9 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-4 text-sm font-bold"
       >
-        <Plus className="size-[18px]" strokeWidth={2.2} />
+        <Plus className="size-4" strokeWidth={2.2} />
         <span>{t('newEvent')}</span>
-      </Link>
+      </button>
     );
   }
 
   return (
-    <div className="mb-[calc(var(--app-bottom-nav-height)+env(safe-area-inset-bottom))] flex min-h-[calc(100svh-var(--app-bottom-nav-height))] flex-col md:mb-0 md:min-h-svh">
+    <>
+    <div
+      // Behind the sheet the page is scenery: no focus, no clicks.
+      inert={sheet.open}
+      aria-hidden={sheet.open || undefined}
+      className="mb-[calc(var(--app-bottom-nav-height)+env(safe-area-inset-bottom))] flex min-h-[calc(100svh-var(--app-bottom-nav-height))] flex-col md:mb-0 md:min-h-svh"
+    >
       <header className="flex min-h-[62px] items-center justify-between gap-4 px-4 pt-5 pb-0.5 md:min-h-11 md:px-6 md:pt-6">
-        <h1 className="truncate text-2xl leading-tight font-extrabold">{t('title')}</h1>
+        {/* PageCard's title: big and heavy on phones, 20px semibold from md. */}
+        <h1 className="truncate text-2xl leading-[1.15] font-extrabold md:text-xl md:leading-7 md:font-semibold">
+          {t('title')}
+        </h1>
         {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
       </header>
 
       <main className="flex flex-1 flex-col px-4 pt-4 pb-6 md:px-6">
         {empty ? (
-          <EmptyWelcome firstName={isVisitor ? undefined : firstName} />
+          <EmptyWelcome
+            firstName={isVisitor ? undefined : firstName}
+            onCreate={sheet.openSheet}
+          />
         ) : (
           <div className="flex flex-col gap-[18px] md:gap-7">
             {visitorHoldsEvent && (
-              <p className="text-muted-foreground flex items-center gap-1.5 text-[13px]">
+              <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
                 <Lock className="size-3.5" aria-hidden />
                 <span>{t('visitorLocked')}</span>
               </p>
             )}
             <CardGrid>
-              {draft && <DraftCard draft={draft} />}
+              {draft && <DraftCard draft={draft} onResume={sheet.openSheet} />}
               {upcoming.map((card) => (
                 <EventCard key={card.id} card={card} />
               ))}
@@ -120,6 +192,8 @@ export function EventsPage({
         )}
       </main>
     </div>
+    {sheet.open && <OnboardingSheet draft={draftResume} onClose={sheet.closeSheet} />}
+    </>
   );
 }
 
@@ -170,7 +244,7 @@ function EventCard({ card }: { card: EventsPageCard }) {
     >
       <EventArt eventType={card.eventType} className="size-[60px] rounded-[14px]" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="truncate text-[17px] font-bold">{card.title}</h3>
+        <h3 className="truncate text-base font-bold">{card.title}</h3>
         <div className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm">
           {card.date ? (
             <>
@@ -207,7 +281,7 @@ function EventCard({ card }: { card: EventsPageCard }) {
   );
 }
 
-function DraftCard({ draft }: { draft: EventsPageDraft }) {
+function DraftCard({ draft, onResume }: { draft: EventsPageDraft; onResume: () => void }) {
   const t = useTranslations('eventsPage.draft');
   const tTypes = useTranslations('eventDetails.types');
   const locale = useLocale();
@@ -223,14 +297,14 @@ function DraftCard({ draft }: { draft: EventsPageDraft }) {
         <EventArt eventType={draft.eventType} faded className="size-16 rounded-2xl" />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-[26px] items-center rounded-full border border-amber-300 bg-amber-100 px-2.5 text-[13px] font-semibold whitespace-nowrap text-amber-900 dark:border-amber-700/60 dark:bg-amber-950 dark:text-amber-200">
+            <span className="inline-flex items-center py-0.5 rounded-full border border-amber-300 bg-amber-100 px-2.5 text-xs font-semibold whitespace-nowrap text-amber-900 dark:border-amber-700/60 dark:bg-amber-950 dark:text-amber-200">
               {t('unfinished')}
             </span>
             {draft.eventType && (
-              <span className="text-muted-foreground text-[13px]">{tTypes(typeKey)}</span>
+              <span className="text-muted-foreground text-xs">{tTypes(typeKey)}</span>
             )}
           </div>
-          <h3 className="truncate text-lg font-bold">{title}</h3>
+          <h3 className="truncate text-base font-bold">{title}</h3>
         </div>
       </div>
       <div className="flex flex-col gap-1.5">
@@ -253,19 +327,20 @@ function DraftCard({ draft }: { draft: EventsPageDraft }) {
             />
           ))}
         </div>
-        <span className="text-muted-foreground text-[13px]">{t(`remaining.${remainingKey}`)}</span>
+        <span className="text-muted-foreground text-xs">{t(`remaining.${remainingKey}`)}</span>
       </div>
-      <Link
-        href="/app/new"
-        className="bg-primary text-primary-foreground flex h-12 w-full items-center justify-center rounded-full px-4 text-[15px] font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]"
+      <button
+        type="button"
+        onClick={onResume}
+        className="bg-primary text-primary-foreground flex h-9 w-full cursor-pointer items-center justify-center rounded-full px-4 text-sm font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]"
       >
         {t('resume')}
-      </Link>
+      </button>
     </div>
   );
 }
 
-function EmptyWelcome({ firstName }: { firstName?: string }) {
+function EmptyWelcome({ firstName, onCreate }: { firstName?: string; onCreate: () => void }) {
   const t = useTranslations('eventsPage');
   const perks = [
     { key: 'rsvp', Icon: MessageCircleHeart },
@@ -278,27 +353,28 @@ function EmptyWelcome({ firstName }: { firstName?: string }) {
       <div className="mx-auto flex max-w-md flex-col items-center gap-[22px] text-center">
         <div className="flex flex-col items-center gap-2">
           {firstName && (
-            <p className="text-primary -mb-1 text-[17px] font-semibold">
+            <p className="text-primary -mb-1 text-base font-semibold">
               {t('greeting', { name: firstName })}
             </p>
           )}
-          <h2 className="text-[28px] leading-tight font-extrabold text-balance">{t('emptyTitle')}</h2>
+          <h2 className="text-2xl leading-tight font-extrabold text-balance">{t('emptyTitle')}</h2>
           <p className="text-muted-foreground text-base">{t('emptySubtitle')}</p>
         </div>
-        <Link
-          href="/app/new"
-          className="bg-primary text-primary-foreground mt-1 flex h-14 items-center justify-center gap-2.5 rounded-full px-5 text-[17px] font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]"
+        <button
+          type="button"
+          onClick={onCreate}
+          className="bg-primary text-primary-foreground mt-1 flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]"
         >
-          <Plus className="size-5" strokeWidth={2.4} />
+          <Plus className="size-4" strokeWidth={2.4} />
           <span>{t('create')}</span>
-        </Link>
+        </button>
         <ul className="flex flex-wrap justify-center gap-2">
           {perks.map(({ key, Icon }) => (
             <li
               key={key}
-              className="text-muted-foreground inline-flex h-[26px] items-center gap-1.5 rounded-full border px-2.5 text-[13px] font-semibold whitespace-nowrap"
+              className="text-muted-foreground inline-flex items-center py-0.5 gap-1.5 rounded-full border px-2.5 text-xs font-semibold whitespace-nowrap"
             >
-              <Icon className="size-[15px]" aria-hidden />
+              <Icon className="size-3.5" aria-hidden />
               {t(`perks.${key}`)}
             </li>
           ))}

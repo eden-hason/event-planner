@@ -78,15 +78,15 @@ export function FlowCircleButton({
       onClick={onClick}
       aria-label={label}
       className={cn(
-        'flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--kt-border)] bg-[var(--kt-card)] text-[var(--kt-ink)] shadow-[var(--kt-button-shadow)] transition-colors hover:border-[var(--kt-border-strong)]',
+        'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--kt-border)] bg-[var(--kt-card)] text-[var(--kt-ink)] shadow-[var(--kt-button-shadow)] transition-colors hover:border-[var(--kt-border-strong)]',
         className,
       )}
     >
       {icon === 'back' ? (
         // Back in RTL points right; the glyph is mirrored for LTR.
-        <ChevronRight className="size-5 ltr:rotate-180" aria-hidden />
+        <ChevronRight className="size-4 ltr:rotate-180" aria-hidden />
       ) : (
-        <X className="size-5" aria-hidden />
+        <X className="size-4" aria-hidden />
       )}
     </button>
   );
@@ -100,7 +100,6 @@ type PillVariant = 'primary' | 'outline' | 'text';
  */
 export function FlowPill({
   variant = 'primary',
-  size = 'lg',
   pending = false,
   disabled = false,
   className,
@@ -109,7 +108,6 @@ export function FlowPill({
   ...props
 }: Omit<ComponentProps<'button'>, 'disabled'> & {
   variant?: PillVariant;
-  size?: 'lg' | 'md';
   /** Working on it: the action they just took, not one that went away. */
   pending?: boolean;
   disabled?: boolean;
@@ -121,8 +119,8 @@ export function FlowPill({
       disabled={disabled || pending}
       aria-busy={pending || undefined}
       className={cn(
-        'relative flex items-center justify-center gap-2.5 rounded-full px-5 font-bold transition-colors',
-        size === 'lg' ? 'h-14 text-[17px]' : 'h-12 text-[15px]',
+        // The app's default button size (`Button`'s `default`): h-9, text-sm.
+        'relative flex h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors [&_svg:not([class*=size-])]:size-4',
         variant === 'primary' &&
           (pending
             ? 'w-full cursor-wait bg-[var(--kt-brand-deep)] text-white'
@@ -153,7 +151,7 @@ export function FlowSkip({
     <button
       type="button"
       onClick={onClick}
-      className="h-11 cursor-pointer bg-transparent text-[15px] font-semibold text-[var(--kt-ink-muted)] underline decoration-[var(--kt-border-strong)] underline-offset-4 transition-colors hover:text-[var(--kt-ink)]"
+      className="h-9 cursor-pointer bg-transparent text-sm font-semibold text-[var(--kt-ink-muted)] underline decoration-[var(--kt-border-strong)] underline-offset-4 transition-colors hover:text-[var(--kt-ink)]"
     >
       {children}
     </button>
@@ -174,11 +172,11 @@ export function FlowHeading({
 }) {
   return (
     <div className={cn('flex flex-col gap-2', center && 'text-center', className)}>
-      <h1 className="text-[28px] leading-[1.2] font-extrabold tracking-[-0.01em] text-balance text-[var(--kt-ink)]">
+      <h1 className="text-2xl leading-tight font-extrabold tracking-[-0.01em] text-balance text-[var(--kt-ink)]">
         {title}
       </h1>
       {subtitle && (
-        <p className="text-base leading-[1.45] text-pretty text-[var(--kt-ink-muted)]">
+        <p className="text-sm leading-relaxed text-pretty text-[var(--kt-ink-muted)]">
           {subtitle}
         </p>
       )}
@@ -186,28 +184,57 @@ export function FlowHeading({
   );
 }
 
-/** The box every typed field shares; focus is the brand outline and its halo. */
+/**
+ * The box every typed field shares, at the app's `Input` size (h-9, 16px text
+ * on phones so iOS does not zoom, 14px from md); focus is the brand outline
+ * and its halo.
+ */
 export const FLOW_FIELD =
-  'flex h-[54px] w-full items-center overflow-hidden rounded-2xl border-[1.5px] border-[var(--kt-border-strong)] bg-[var(--kt-field)] transition-[border-color,box-shadow] focus-within:border-2 focus-within:border-[var(--kt-brand)] focus-within:shadow-[0_0_0_4px_var(--kt-brand-ring)]';
+  'flex h-9 w-full items-center overflow-hidden rounded-md border border-[var(--kt-border-strong)] bg-[var(--kt-field)] transition-[border-color,box-shadow] focus-within:border-[var(--kt-brand)] focus-within:shadow-[0_0_0_3px_var(--kt-brand-ring)]';
 
-/** A labelled text field. `prefix` sits inside the box, before the input. */
-export function FlowField({
-  id,
-  label,
-  hint,
-  optional,
+/** A text field without a label of its own. `prefix` sits inside the box, before the input. */
+export function FlowInput({
   invalid = false,
   prefix,
   className,
   ...props
 }: Omit<ComponentProps<'input'>, 'prefix'> & {
+  invalid?: boolean;
+  prefix?: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        FLOW_FIELD,
+        invalid && 'border-[var(--kt-danger)] focus-within:border-[var(--kt-danger)]',
+      )}
+    >
+      {prefix}
+      <input
+        {...props}
+        aria-invalid={invalid || undefined}
+        className={cn(
+          'h-full min-w-0 flex-1 border-none bg-transparent px-3 text-base text-[var(--kt-ink)] outline-none placeholder:text-[var(--kt-ink-ghost)] md:text-sm',
+          className,
+        )}
+      />
+    </div>
+  );
+}
+
+/** A labelled text field. */
+export function FlowField({
+  id,
+  label,
+  hint,
+  optional,
+  ...props
+}: ComponentProps<typeof FlowInput> & {
   id: string;
   label: string;
   hint?: ReactNode;
   /** Shown after the label, quieter: "(optional)". */
   optional?: string;
-  invalid?: boolean;
-  prefix?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -217,24 +244,25 @@ export function FlowField({
           <span className="font-medium text-[var(--kt-ink-faint)]"> {optional}</span>
         )}
       </label>
-      <div
-        className={cn(
-          FLOW_FIELD,
-          invalid && 'border-[var(--kt-danger)] focus-within:border-[var(--kt-danger)]',
-        )}
-      >
-        {prefix}
-        <input
-          id={id}
-          {...props}
-          aria-invalid={invalid || undefined}
-          className={cn(
-            'h-full min-w-0 flex-1 border-none bg-transparent px-3.5 text-[17px] text-[var(--kt-ink)] outline-none placeholder:text-[var(--kt-ink-ghost)]',
-            className,
-          )}
-        />
-      </div>
-      {hint && <div className="text-[13px] leading-[1.4] text-[var(--kt-ink-faint)]">{hint}</div>}
+      <FlowInput id={id} {...props} />
+      {hint && <div className="text-xs leading-normal text-[var(--kt-ink-faint)]">{hint}</div>}
+    </div>
+  );
+}
+
+/** A hairline either side of a word ("or") between two ways forward. */
+export function FlowDivider({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn('flex items-center gap-3 text-xs text-[var(--kt-ink-faint)]', className)}>
+      <div className="h-px flex-1 bg-[var(--kt-border)]" />
+      {children}
+      <div className="h-px flex-1 bg-[var(--kt-border)]" />
     </div>
   );
 }

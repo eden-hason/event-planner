@@ -10,6 +10,10 @@
     "cancel": "Cancel",
     "close": "Close",
     "loading": "Loading...",
+    "locationInput": {
+      "placeholder": "Search for a location...",
+      "noResults": "No locations found"
+    },
     "saveBar": {
       "pending": "{count, plural, one {One unsaved change} other {# unsaved changes}}",
       "pendingSingle": "One unsaved change · {field}",

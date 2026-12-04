@@ -98,7 +98,7 @@ export function SignInScreen({
 
   return (
     <FlowSurface>
-      <header className="flex h-[60px] shrink-0 items-center px-5 md:h-16 md:border-b md:border-[var(--kt-border)] md:px-8">
+      <header className="flex h-[60px] shrink-0 items-center px-5 md:h-16 md:px-8">
         <FlowLogo />
       </header>
 
@@ -270,7 +270,6 @@ function ChooseStep({
             <div className="flex flex-col items-center">
               <FlowPill
                 variant="text"
-                className="h-11"
                 onClick={handleTryWithout}
                 disabled={isTrying}
               >
@@ -424,7 +423,7 @@ function PhoneSteps({
                 prefix={
                   <span
                     dir="ltr"
-                    className="flex h-full items-center border-e border-[var(--kt-border)] px-3.5 text-base font-semibold text-[var(--kt-ink-muted)] rtl:order-last rtl:border-e-0 rtl:border-s"
+                    className="flex h-full items-center border-e border-[var(--kt-border)] px-3 text-sm font-semibold text-[var(--kt-ink-muted)] rtl:order-last rtl:border-e-0 rtl:border-s"
                   >
                     +972
                   </span>
@@ -463,7 +462,7 @@ function PhoneSteps({
                 {t('resendIn', { time: `${minutes}:${seconds}` })}
               </span>
             ) : null}
-            <FlowPill variant="text" size="md" onClick={backToPhone} className="h-10">
+            <FlowPill variant="text" onClick={backToPhone}>
               {t('changeNumber')}
             </FlowPill>
           </div>
