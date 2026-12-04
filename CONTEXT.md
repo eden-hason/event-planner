@@ -16,21 +16,30 @@ A wedding is the archetype and the core market, but the model is not wedding-spe
 
 An Event whose Owner or **Visitor** has started creating it but has not finished. It exists, and holds
 whatever has been answered so far, but it is not yet a workspace: it does not appear in
-the event switcher and it cannot be opened.
+the event switcher and it cannot be opened. On the **Events Page** it shows as unfinished,
+and choosing it resumes creating it.
 
-The Owner is always returned to where they left off, never to a half-empty workspace.
+Resuming always picks up where they left off, never in a half-empty workspace.
 A Draft Event becomes an Event proper the moment creation is completed - there is no
 other way out of the state, and no partial access along the way.
 
 ## Visitor
 
-Someone planning an Event without an account. A Visitor has one Event, which they can plan
-freely, but nothing they do reaches anyone outside Kululu until they **save** it.
+Someone using Kululu without an account, having chosen to try it without signing up. A
+Visitor may have no Event yet, and at most one, which they can plan freely, but nothing
+they do reaches anyone outside Kululu until they **save** it.
 
 **Saving** is a Visitor creating an account, which makes them the Event's Owner. A Visitor
 who signs in to an account that already exists, or who never saves, is forgotten along
 with their Event.
 _Avoid_: anonymous user, anonymous Owner, guest (a **Guest** is invited to an Event)
+
+## Events Page
+
+The page listing everything someone is planning: their Events, and any **Draft Event**
+waiting to be finished. Someone with nothing yet is welcomed here to create their first.
+It belongs to the person, not to an Event - unlike **Home**, which is one Event's page.
+_Avoid_: dashboard, my events list
 
 ## Sign-in Method
 

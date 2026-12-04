@@ -7,6 +7,8 @@ Date: 2026-08-14
 Accepted. Amended by ADR 0028: an Event, draft or published, may now belong to a
 **Visitor** with no account, and a Visitor who goes 30 days without activity is purged
 with their Event rather than kept as a record of interest. Owner drafts are unaffected.
+Amended by ADR 0058: a Draft Event waits as an unfinished card on the Events Page instead
+of sending its creator back into onboarding on arrival.
 
 ## Context
 
