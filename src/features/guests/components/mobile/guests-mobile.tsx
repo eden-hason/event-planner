@@ -256,7 +256,12 @@ export function GuestsMobile({
   if (allGuests.length === 0) {
     return (
       <>
-        <div className="flex min-h-[calc(100svh-15rem)] flex-col items-center justify-center gap-3 px-2 py-7 text-center">
+        {/* Fills what is left above the bottom nav - see `data-page-fill` in
+            `PageCard`. */}
+        <div
+          data-page-fill
+          className="flex flex-1 flex-col items-center justify-center gap-3 px-2 py-7 text-center"
+        >
           <span className="bg-primary/10 text-primary flex size-[60px] items-center justify-center rounded-[18px]">
             <IconUsers size={28} stroke={1.8} />
           </span>

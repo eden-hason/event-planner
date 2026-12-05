@@ -2,35 +2,25 @@ import React from 'react';
 import { redirect } from '@/i18n/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { createClient } from '@/lib/supabase/server';
-import { getAllUserEvents, getEventById } from '@/features/events/queries';
+import { getEventById } from '@/features/events/queries';
 import { getEffectiveUser } from '@/features/auth/queries';
-import { SidebarInset } from '@/components/ui/sidebar';
-import { AppShell, HiddenOnFullTakeoverRoute } from '@/components/layout/app-shell';
-import { AppSidebar } from '@/components/layout/app-sidebar';
-import { BottomNavProvider } from '@/components/layout/bottom-nav-context';
-import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
-import { LayoutContentWrapper } from '@/components/layout/layout-content-wrapper';
+import { HiddenOnFullTakeoverRoute } from '@/components/layout/app-shell';
 import { PageCard } from '@/components/layout/page-card';
-import { ImpersonationBanner } from '@/features/admin/components/impersonation-banner';
 import {
   FeatureLayoutProvider,
   CollaborationProvider,
 } from '@/components/feature-layout';
 import { AiAssistant } from '@/features/ai-chat';
-import { SaveEventProvider } from '@/features/auth';
 import {
   EventBillingStatusProvider,
   deriveHeaderStatus,
 } from '@/features/billing';
 
 /**
- * The app shell, and the guard that decides whether it should exist at all.
- *
- * The shell lives here rather than one level up at `/app` because `/app` may
- * redirect to an Event's Home before it renders: a layout there would stream
- * a frame of chrome on the way to somewhere else. The Events Page and the
- * onboarding sheet compose the same shell themselves, with no Event behind it
- * (`EventsShell`).
+ * The guard that decides whether an Event's pages render, and the Event-scoped
+ * providers around them. The shell itself - sidebar, bottom tabs - is the
+ * `/app` layout's, shared with the Events Page, so switching Events or going to
+ * "All events" keeps it on screen.
  */
 export default async function EventLayout({
   children,
@@ -45,13 +35,11 @@ export default async function EventLayout({
   const supabase = await createClient();
 
   // Fetched together: the event decides whether this layout renders, and the
-  // rest is what it renders with. Waiting for one before starting the others
-  // would make the shell arrive a round trip later than it used to.
-  const [{ data: auth }, event, effectiveUser, events] = await Promise.all([
+  // rest is what it renders with.
+  const [{ data: auth }, event, effectiveUser] = await Promise.all([
     supabase.auth.getUser(),
     getEventById(eventId),
     getEffectiveUser(),
-    getAllUserEvents(),
   ]);
 
   if (!auth.user) {
@@ -68,51 +56,19 @@ export default async function EventLayout({
   const userId = effectiveUser?.id ?? auth.user.id;
   const isCreator = event.userId === userId;
 
-  const user = {
-    id: userId,
-    name: effectiveUser?.displayName || '',
-    email: effectiveUser?.email,
-    phone: effectiveUser?.phone,
-    avatar: effectiveUser?.avatar,
-  };
-
   return (
-    <AppShell>
-      {/* A Visitor plans freely; anything that needs an account opens the
-          save page this leads to (ADR 0028). Above the sidebar too, whose
-          user menu is one of the ways in. */}
-      <SaveEventProvider isVisitor={!!effectiveUser?.isVisitor}>
-        <div className="flex min-h-0 w-full flex-1">
-          <AppSidebar
-            events={events}
-            currentUserId={userId}
-            user={user}
-          />
-          {/* `min-w-0`: a flex item never shrinks below its content by default,
-              so a page wider than the room left would slide under the sidebar. */}
-          <SidebarInset className="min-w-0 bg-transparent">
-            <ImpersonationBanner />
-            <BottomNavProvider>
-              <LayoutContentWrapper>
-                <CollaborationProvider isCreator={isCreator}>
-                  <FeatureLayoutProvider>
-                    <EventBillingStatusProvider
-                      value={deriveHeaderStatus(event.billingStatus)}
-                      eventName={event.title}
-                    >
-                      <PageCard>{children}</PageCard>
-                    </EventBillingStatusProvider>
-                    <HiddenOnFullTakeoverRoute>
-                      <AiAssistant eventId={eventId} />
-                    </HiddenOnFullTakeoverRoute>
-                  </FeatureLayoutProvider>
-                </CollaborationProvider>
-              </LayoutContentWrapper>
-              <MobileBottomNav />
-            </BottomNavProvider>
-          </SidebarInset>
-        </div>
-      </SaveEventProvider>
-    </AppShell>
+    <CollaborationProvider isCreator={isCreator}>
+      <FeatureLayoutProvider>
+        <EventBillingStatusProvider
+          value={deriveHeaderStatus(event.billingStatus)}
+          eventName={event.title}
+        >
+          <PageCard>{children}</PageCard>
+        </EventBillingStatusProvider>
+        <HiddenOnFullTakeoverRoute>
+          <AiAssistant eventId={eventId} />
+        </HiddenOnFullTakeoverRoute>
+      </FeatureLayoutProvider>
+    </CollaborationProvider>
   );
 }

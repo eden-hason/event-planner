@@ -16,12 +16,13 @@ import {
 import { isGuestImportRoute } from './app-shell';
 import { useBottomNavHidden } from './bottom-nav-context';
 import { useMoreNavItems } from './more-nav-items';
-import { buildNavUrl, getEventIdFromPathname } from './nav-urls';
+import { buildNavUrl } from './nav-urls';
+import { useNavEventId } from './use-nav-event-id';
 
-export function MobileBottomNav() {
+export function MobileBottomNav({ events }: { events: readonly { id: string }[] }) {
   const pathname = usePathname();
   const bottomNavHidden = useBottomNavHidden();
-  const eventId = getEventIdFromPathname(pathname);
+  const { eventId } = useNavEventId(events);
   const tNav = useTranslations('navigation');
   // Only to decide whether the tab has anywhere to lead - the "More" page owns
   // the rendering of the tools themselves.
@@ -38,8 +39,9 @@ export function MobileBottomNav() {
     return null;
   }
 
-  // Without an event there is nowhere for the tabs to lead, so they stay inert
-  // rather than linking back to a route that cannot resolve.
+  // Without any Event there is nowhere for the tabs to lead, so they stay inert
+  // rather than linking back to a route that cannot resolve. Above an Event
+  // they lead into the last one open - see `resolveNavEventId`.
   const disabled = !eventId;
 
   const primaryItems: MobileTabBarItem[] = [

@@ -26,3 +26,21 @@ export function buildNavUrl(basePath: string, eventId: string | null): NavHref {
   const url = eventId ? basePath.replace(/^\/app\//, `/app/${eventId}/`) : basePath;
   return url as NavHref;
 }
+
+/**
+ * The Event the sidebar and bottom tabs lead into.
+ *
+ * Inside an Event it is that Event. Above one - the Events Page, the
+ * onboarding sheet - the nav stays live as long as there is any Event to lead
+ * to: the one last open in this tab if it still exists, else the newest.
+ * Null only with no Event at all, which is when the nav goes inert.
+ */
+export function resolveNavEventId(
+  routeEventId: string | null,
+  lastEventId: string | null,
+  events: readonly { id: string }[],
+): string | null {
+  if (routeEventId) return routeEventId;
+  if (lastEventId && events.some((event) => event.id === lastEventId)) return lastEventId;
+  return events[0]?.id ?? null;
+}

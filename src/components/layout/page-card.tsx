@@ -116,6 +116,15 @@ export function PageCard({ children }: { children: React.ReactNode }) {
                 ? 'mb-0'
                 : 'mb-[calc(var(--app-bottom-nav-height)+env(safe-area-inset-bottom))] md:mb-0',
               'md:min-h-svh',
+              // A page that marks something `data-page-fill` - an empty state
+              // - has it stretch to the bottom of the viewport, so it never
+              // has to guess the room left with a `calc` that overshoots into
+              // a scrollbar. From `md` up `min-h-svh` already sets the height;
+              // below it the card stops short of the bottom nav, as its
+              // margin above does.
+              bottomNavHidden
+                ? 'max-md:has-[[data-page-fill]]:min-h-svh'
+                : 'max-md:has-[[data-page-fill]]:min-h-[calc(100svh-var(--app-bottom-nav-height)-env(safe-area-inset-bottom))]',
               pinned && 'md:pt-0',
             ),
       )}
@@ -251,7 +260,9 @@ export function PageCard({ children }: { children: React.ReactNode }) {
       <CardContent
         className={cn(
           'space-y-6',
-          seating ? 'flex min-h-0 flex-1 flex-col p-0' : 'px-4 md:px-6',
+          seating
+            ? 'flex min-h-0 flex-1 flex-col p-0'
+            : 'px-4 has-[[data-page-fill]]:flex has-[[data-page-fill]]:flex-1 has-[[data-page-fill]]:flex-col md:px-6',
         )}
       >
         {children}

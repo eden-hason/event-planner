@@ -3,7 +3,7 @@ import { getAllUserEvents, getDraftEvent } from '@/features/events/queries';
 import { toEventsPageCard } from '@/features/events';
 
 /**
- * Everything the Events Page and its shell render with - shared by `/app` and
+ * Everything the Events Page renders with - shared by `/app` and
  * `/app/new`, where the onboarding sheet sits over the same page.
  */
 export async function loadEventsPage() {
@@ -26,13 +26,6 @@ export async function loadEventsPage() {
     // An account from before the profile step moved to sign-in, still without
     // a name: it answers it once, from here rather than in onboarding.
     needsProfile: !isVisitor && !!profile && !profile.initialSetupComplete,
-    shellUser: {
-      id: user.id,
-      name: user.displayName || '',
-      email: user.email,
-      phone: user.phone,
-      avatar: user.avatar,
-    },
     cards: events.map((event) => toEventsPageCard(event, user.id, now)),
     firstName: (profile?.fullName || '').trim().split(/\s+/)[0] || undefined,
   };

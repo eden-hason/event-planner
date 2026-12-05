@@ -46,7 +46,8 @@ export const getUserProfile = cache(async function getUserProfile(): Promise<Pro
   }
 });
 
-export async function getEffectiveUser(): Promise<User | null> {
+// Cached for the same reason: the `/app` layout and the page under it both ask.
+export const getEffectiveUser = cache(async function getEffectiveUser(): Promise<User | null> {
   try {
     const impersonation = await getImpersonation();
     if (!impersonation) {
@@ -98,7 +99,7 @@ export async function getEffectiveUser(): Promise<User | null> {
     console.error('Get effective user error:', error);
     return null;
   }
-}
+});
 
 export const getCurrentUser = cache(async function getCurrentUser(): Promise<User | null> {
   try {
