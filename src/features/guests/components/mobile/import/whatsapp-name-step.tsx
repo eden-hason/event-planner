@@ -64,7 +64,7 @@ export function WhatsAppNameStep({
           <h2 className="text-xl font-bold">
             {t('title', { count: rows.length })}
           </h2>
-          <span className="text-primary shrink-0 text-[13px] font-semibold">
+          <span className="text-primary-strong shrink-0 text-[13px] font-semibold">
             {t('progress', { done: named, total: rows.length })}
           </span>
         </div>

@@ -69,7 +69,7 @@ export const AssignRow = memo(function AssignRow({
         'flex min-h-[62px] shrink-0 items-center gap-[9px] rounded-[14px] border px-2.5 py-[9px] transition-[background-color,box-shadow] duration-700',
         mark ? TINT[mark.tone] : on ? 'bg-primary/8' : 'bg-card',
         mark && !on && 'border-transparent',
-        on && 'border-primary ring-primary ring-1',
+        on && 'border-primary-strong ring-primary-strong ring-1',
         selectMode && 'cursor-pointer',
       )}
     >
@@ -78,7 +78,7 @@ export const AssignRow = memo(function AssignRow({
           className={cn(
             'flex size-[22px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px]',
             checked
-              ? 'border-primary bg-primary text-white'
+              ? 'border-primary-strong bg-primary text-primary-foreground'
               : 'border-muted-foreground/30 bg-card',
           )}
         >

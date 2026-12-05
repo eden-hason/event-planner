@@ -226,7 +226,7 @@ function LiveStrip({
     <div
       className={cn(
         'flex items-center gap-2.5 rounded-[14px] border px-3.5 py-[11px]',
-        isLive ? 'bg-primary/5 border-primary/20' : 'bg-muted/60',
+        isLive ? 'bg-primary/5 border-primary-strong/20' : 'bg-muted/60',
       )}
     >
       {/* Mounted with the Results tab, so polling stops on the overview */}
@@ -246,7 +246,7 @@ function LiveStrip({
         <span
           className={cn(
             'text-[13.5px] font-bold',
-            isLive ? 'text-primary' : 'text-foreground',
+            isLive ? 'text-primary-strong' : 'text-foreground',
           )}
         >
           {isLive ? t('liveTitle') : t('settledTitle')}
@@ -365,7 +365,7 @@ function ChannelsCard({
               'flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1 text-start transition-colors',
               // The guest table's applied-filter purple
               filter === row.filter
-                ? 'bg-primary/8 ring-primary/40 ring-1'
+                ? 'bg-primary/8 ring-primary-strong/40 ring-1'
                 : 'hover:bg-muted',
             )}
           >
@@ -444,7 +444,7 @@ function RsvpCard({
               'flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-1.5 py-[11px] transition-[filter,box-shadow] hover:brightness-95 dark:hover:brightness-110',
               tile.tone,
               // The same applied ring as the Sending status rows
-              filter === tile.key && 'ring-primary/60 ring-2',
+              filter === tile.key && 'ring-primary-strong/60 ring-2',
             )}
           >
             <span className="text-xl font-extrabold tabular-nums">

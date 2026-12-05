@@ -240,7 +240,7 @@ function PackageDetails({
               plan={view.topUpPlan}
               eventName={eventName}
               variant="outline"
-              className="text-primary h-11 rounded-xl font-bold"
+              className="text-primary-strong h-11 rounded-xl font-bold"
             />
           )}
         </Card>

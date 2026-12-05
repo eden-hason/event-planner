@@ -235,7 +235,7 @@ export function GroupsMobile({
               className={cn(
                 'flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] whitespace-nowrap',
                 on
-                  ? 'border-primary bg-primary/10 text-primary font-bold'
+                  ? 'border-primary-strong bg-primary/10 text-primary-strong font-bold'
                   : 'bg-card text-muted-foreground font-medium',
               )}
             >
@@ -323,7 +323,7 @@ export function GroupsMobile({
                 <button
                   type="button"
                   onClick={() => setAssignGuest(guest)}
-                  className="bg-primary/10 text-primary flex h-[34px] shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13.5px] font-bold"
+                  className="bg-primary/10 text-primary-strong flex h-[34px] shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13.5px] font-bold"
                 >
                   <IconFolder size={15} />
                   {t('groups.mobile.assignButton')}

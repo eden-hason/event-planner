@@ -93,7 +93,7 @@ function TransportationDetails() {
   const hintClasses = 'text-muted-foreground text-xs leading-snug';
 
   return (
-    <div className="border-primary/15 bg-primary/5 animate-in fade-in-0 slide-in-from-top-1 flex flex-col gap-3.5 rounded-xl border p-[11px] duration-200 lg:p-3">
+    <div className="border-primary-strong/15 bg-primary/5 animate-in fade-in-0 slide-in-from-top-1 flex flex-col gap-3.5 rounded-xl border p-[11px] duration-200 lg:p-3">
       <FormField
         control={form.control}
         name="guestExperience.transportationWording"
@@ -111,7 +111,7 @@ function TransportationDetails() {
                     onClick={() =>
                       field.onChange(KULULU_TRANSPORTATION_WORDING)
                     }
-                    className="text-primary focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded text-xs font-semibold outline-none focus-visible:ring-[3px]"
+                    className="text-primary-strong focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded text-xs font-semibold outline-none focus-visible:ring-[3px]"
                   >
                     <RotateCcw className="size-3" />
                     {t('transportationWordingReset')}
@@ -236,7 +236,7 @@ export function GuestExperienceSection() {
               };
 
               return (
-                <div className="border-primary/15 bg-primary/5 animate-in fade-in-0 slide-in-from-top-1 flex flex-col gap-2.5 rounded-xl border p-[11px] duration-200 lg:flex-row lg:items-center lg:gap-3 lg:p-3">
+                <div className="border-primary-strong/15 bg-primary/5 animate-in fade-in-0 slide-in-from-top-1 flex flex-col gap-2.5 rounded-xl border p-[11px] duration-200 lg:flex-row lg:items-center lg:gap-3 lg:p-3">
                   <span className="text-muted-foreground shrink-0 text-xs font-bold lg:text-[12.5px]">
                     {t('mealsLabel')}
                   </span>
@@ -255,7 +255,7 @@ export function GuestExperienceSection() {
                               // picking a meal recolours the chip without resizing it.
                               'focus-visible:ring-ring/50 inline-flex items-center rounded-full border px-2.5 py-1.5 text-[12.5px] font-semibold transition-colors outline-none focus-visible:ring-[3px] lg:px-[11px]',
                               on
-                                ? 'border-primary bg-primary text-primary-foreground'
+                                ? 'border-primary-strong bg-primary text-primary-foreground'
                                 : 'bg-card text-muted-foreground hover:text-foreground',
                             )}
                           >

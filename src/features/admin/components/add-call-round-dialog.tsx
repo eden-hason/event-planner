@@ -166,7 +166,7 @@ export function AddCallRoundDialog({
                   className={cn(
                     'flex-1 rounded-md border px-3 py-1.5 text-[13px] font-medium',
                     target === option.value
-                      ? 'border-primary bg-primary text-primary-foreground'
+                      ? 'border-primary-strong bg-primary text-primary-foreground'
                       : 'bg-card hover:bg-accent',
                   )}
                 >

@@ -167,7 +167,7 @@ export function GiftSheet({
                 <ToggleGroupItem
                   key={key}
                   value={key}
-                  className="data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary h-9 rounded-full px-4 data-[state=on]:font-semibold"
+                  className="data-[state=on]:border-primary-strong data-[state=on]:bg-primary/10 data-[state=on]:text-primary-strong h-9 rounded-full px-4 data-[state=on]:font-semibold"
                 >
                   {t(`paymentMethods.${key}`)}
                 </ToggleGroupItem>

@@ -112,7 +112,7 @@ export function SheetCalendar({
                 className={cn(
                   'flex size-8 cursor-pointer items-center justify-center rounded-full font-rubik text-sm transition-colors',
                   selected
-                    ? 'bg-[var(--kt-brand)] font-bold text-white'
+                    ? 'bg-[var(--kt-brand)] font-bold text-primary-foreground'
                     : 'text-[var(--kt-ink)] hover:bg-[var(--kt-brand-soft)]',
                   day === today && !selected && 'font-bold text-[var(--kt-brand-text)]',
                   past && 'cursor-default text-[var(--kt-ink-ghost)] hover:bg-transparent',

@@ -45,7 +45,7 @@ export function CountdownRing({ expiresAt }: { expiresAt: number }) {
           cy="13"
           r="10"
           fill="none"
-          className="stroke-primary"
+          className="stroke-primary-strong"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeDasharray={RING}

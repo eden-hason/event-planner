@@ -30,7 +30,7 @@ function StripRow({
         'border-border flex w-full min-w-0 items-center gap-3 border-t px-3.5 py-[13px] first:border-t-0',
         // Wide: three cells side by side, split by vertical dividers.
         'home-wide:border-t-0 home-wide:not-first:border-s',
-        'hover:bg-primary/[0.03] focus-visible:ring-primary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
+        'hover:bg-primary/[0.03] focus-visible:ring-primary-strong transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
       )}
     >
       <span
@@ -40,7 +40,7 @@ function StripRow({
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-muted-foreground text-xs">{label}</span>
-        <span className={cn('text-sm', started ? 'font-semibold' : 'text-primary font-bold')}>
+        <span className={cn('text-sm', started ? 'font-semibold' : 'text-primary-strong font-bold')}>
           {value}
         </span>
         {bar && (

@@ -57,14 +57,14 @@ export function AddGuestSourceSheet({
         <div className="flex flex-col gap-2 px-4 pb-6">
           <SourceOption
             icon={<IconUserPlus size={20} />}
-            iconClassName="bg-primary/10 text-primary"
+            iconClassName="bg-primary/10 text-primary-strong"
             title={t('singleGuest')}
             description={t('singleGuestDescription')}
             onSelect={select(onSelectSingleGuest)}
           />
           <SourceOption
             icon={<IconUpload size={20} />}
-            iconClassName="bg-primary/10 text-primary"
+            iconClassName="bg-primary/10 text-primary-strong"
             title={t('uploadFile')}
             description={t('uploadFileDescription')}
             onSelect={select(onSelectUploadFile)}

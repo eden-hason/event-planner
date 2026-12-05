@@ -90,7 +90,7 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
   return (
     <div className="bg-card flex min-w-0 flex-col gap-2 rounded-[14px] p-3">
       <span className="flex items-center gap-2">
-        <span className="bg-primary/10 text-primary flex size-7 shrink-0 items-center justify-center rounded-lg">
+        <span className="bg-primary/10 text-primary-strong flex size-7 shrink-0 items-center justify-center rounded-lg">
           {icon}
         </span>
         <span className="text-muted-foreground truncate text-sm font-semibold">{label}</span>
@@ -118,7 +118,7 @@ function DesktopHero({ summary, confirmedGuestCount, onAddGift }: GiftsHeroProps
       {hasData ? (
         <>
           <div className="flex min-w-0 flex-col justify-center gap-3.5">
-            <span className="text-primary text-sm font-semibold">{t('label')}</span>
+            <span className="text-primary-strong text-sm font-semibold">{t('label')}</span>
             <span
               dir="ltr"
               className="self-start text-[56px] leading-none font-extrabold tracking-[-0.03em] tabular-nums"
@@ -171,7 +171,7 @@ function DesktopHero({ summary, confirmedGuestCount, onAddGift }: GiftsHeroProps
       ) : (
         <>
           <div className="flex min-w-0 flex-col items-start justify-center gap-3">
-            <span className="text-primary text-sm font-semibold">{t('emptyLabel')}</span>
+            <span className="text-primary-strong text-sm font-semibold">{t('emptyLabel')}</span>
             <h2 className="text-[32px] leading-[1.15] font-extrabold tracking-[-0.02em] text-balance">
               {t('emptyTitle')}
             </h2>
@@ -183,7 +183,7 @@ function DesktopHero({ summary, confirmedGuestCount, onAddGift }: GiftsHeroProps
             </Button>
           </div>
 
-          <div className="bg-card border-primary/30 flex min-w-0 flex-col justify-center gap-4 rounded-[18px] border border-dashed p-5">
+          <div className="bg-card border-primary-strong/30 flex min-w-0 flex-col justify-center gap-4 rounded-[18px] border border-dashed p-5">
             <span className="text-[15px] font-bold">{t('byMethod')}</span>
             <div className="bg-primary/20 h-3.5 rounded-full" />
             <span className="text-muted-foreground text-sm">{t('emptyMethodHint')}</span>
@@ -208,7 +208,7 @@ function MobileHero({ summary, confirmedGuestCount, onAddGift }: GiftsHeroProps)
       {hasData ? (
         <>
           <div className="flex flex-col gap-1.5">
-            <span className="text-primary text-[13px] font-semibold">{t('label')}</span>
+            <span className="text-primary-strong text-[13px] font-semibold">{t('label')}</span>
             <span
               dir="ltr"
               className="self-start text-[40px] leading-[1.05] font-extrabold tracking-[-0.03em] tabular-nums"
@@ -226,7 +226,7 @@ function MobileHero({ summary, confirmedGuestCount, onAddGift }: GiftsHeroProps)
               className="flex h-12 items-center justify-between gap-2 px-3.5 text-sm font-bold"
             >
               <span>{t('byMethod')}</span>
-              <span className="text-primary flex items-center gap-1.5 text-[13px] font-semibold">
+              <span className="text-primary-strong flex items-center gap-1.5 text-[13px] font-semibold">
                 {open ? t('hide') : t('show')}
                 <IconChevronDown
                   size={14}
@@ -262,7 +262,7 @@ function MobileHero({ summary, confirmedGuestCount, onAddGift }: GiftsHeroProps)
         </>
       ) : (
         <>
-          <span className="text-primary text-[13px] font-semibold">{t('emptyLabel')}</span>
+          <span className="text-primary-strong text-[13px] font-semibold">{t('emptyLabel')}</span>
           <h2 className="text-2xl leading-[1.2] font-extrabold">{t('emptyTitle')}</h2>
           <p className="text-muted-foreground text-sm leading-normal">
             {t('emptyBody', { count: confirmedGuestCount })}

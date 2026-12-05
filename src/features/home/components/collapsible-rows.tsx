@@ -38,7 +38,7 @@ export function CollapsibleRows({
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
-          className={cn('text-primary text-[13px] font-semibold', buttonClassName)}
+          className={cn('text-primary-strong text-[13px] font-semibold', buttonClassName)}
         >
           {expanded ? t('groupsShowLess') : t('groupsShowAll', { count: rows.length })}
         </button>

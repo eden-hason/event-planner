@@ -12,7 +12,7 @@ export function CheckList({ items }: { items: readonly string[] }) {
         <li key={item} className="flex items-start gap-2">
           <span
             aria-hidden
-            className="bg-primary/10 text-primary mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full"
+            className="bg-primary/10 text-primary-strong mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full"
           >
             <IconCheck size={11} stroke={2.6} />
           </span>

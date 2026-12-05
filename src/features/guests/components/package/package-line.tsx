@@ -44,7 +44,7 @@ export function PackageLine({ onShowOutside }: { onShowOutside: () => void }) {
       onClick={() => openSheet({ onShowOutside })}
       className="bg-muted/40 hover:bg-muted/70 flex min-h-10 w-full flex-wrap items-center gap-x-2 gap-y-0.5 border-t py-2 ps-4 pe-3 text-start text-[13px] transition-colors"
     >
-      <IconPackage size={16} stroke={1.8} className="text-primary shrink-0" />
+      <IconPackage size={16} stroke={1.8} className="text-primary-strong shrink-0" />
       <span className="text-muted-foreground whitespace-nowrap">
         {t('card.title')}{' '}
         <b className="text-foreground font-bold tabular-nums">

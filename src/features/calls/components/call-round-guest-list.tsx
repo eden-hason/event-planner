@@ -326,7 +326,7 @@ export function CallRoundGuestList({ guests }: { guests: CallRoundGuestRow[] }) 
                   className={cn(
                     'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium whitespace-nowrap transition-colors',
                     active
-                      ? 'border-primary bg-primary text-primary-foreground'
+                      ? 'border-primary-strong bg-primary text-primary-foreground'
                       : 'bg-card text-foreground hover:bg-accent',
                   )}
                 >

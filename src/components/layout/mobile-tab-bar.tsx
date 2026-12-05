@@ -86,7 +86,7 @@ function tabClassName(isActive: boolean, disabled?: boolean) {
     'text-muted-foreground transition-colors outline-none',
     'focus-visible:ring-ring focus-visible:ring-2',
     'active:opacity-70',
-    isActive && 'text-primary',
+    isActive && 'text-primary-strong',
     disabled && 'pointer-events-none opacity-50',
   );
 }

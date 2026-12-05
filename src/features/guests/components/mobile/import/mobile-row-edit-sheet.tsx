@@ -161,7 +161,7 @@ export function MobileRowEditSheet({
                     onClick={() =>
                       setDraft((d) => ({ ...d, phone: phoneSuggestion }))
                     }
-                    className="text-primary shrink-0 text-xs font-semibold"
+                    className="text-primary-strong shrink-0 text-xs font-semibold"
                   >
                     {t('phoneSuggestion', { value: phoneSuggestion })}
                   </button>
@@ -210,7 +210,7 @@ export function MobileRowEditSheet({
                       className={cn(
                         'flex-1 rounded-md text-xs font-semibold transition-colors',
                         active
-                          ? 'bg-card text-primary shadow-sm'
+                          ? 'bg-card text-primary-strong shadow-sm'
                           : 'text-muted-foreground',
                       )}
                     >

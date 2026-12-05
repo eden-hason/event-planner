@@ -114,7 +114,7 @@ export function PersonalInfoStep({ profile, onComplete }: PersonalInfoStepProps)
                 >
                   <Avatar className="size-20">
                     {avatarUrl && <AvatarImage src={avatarUrl} alt={fullName || ''} />}
-                    <AvatarFallback className="bg-primary/10 text-primary text-lg font-semibold">
+                    <AvatarFallback className="bg-primary/10 text-primary-strong text-lg font-semibold">
                       {avatarUrl ? initials : <IconUser size={28} />}
                     </AvatarFallback>
                   </Avatar>

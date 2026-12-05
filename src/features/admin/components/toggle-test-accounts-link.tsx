@@ -24,7 +24,7 @@ export function ToggleTestAccountsLink({ visible }: { visible: boolean }) {
           router.refresh();
         })
       }
-      className="text-primary decoration-primary/35 underline decoration-1 underline-offset-[3px] disabled:opacity-60"
+      className="text-primary-strong decoration-primary-strong/35 underline decoration-1 underline-offset-[3px] disabled:opacity-60"
     >
       {visible ? 'להסתיר אותם' : 'להציג אותם'}
     </button>

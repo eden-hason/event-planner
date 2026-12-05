@@ -811,7 +811,7 @@ function FileUploadDropzone(props: FileUploadDropzoneProps) {
       tabIndex={context.disabled ? undefined : 0}
       {...dropzoneProps}
       className={cn(
-        'relative flex select-none flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 outline-none transition-colors hover:bg-accent/30 focus-visible:border-ring/50 data-[disabled]:pointer-events-none data-[dragging]:border-primary/30 data-[invalid]:border-destructive data-[dragging]:bg-accent/30 data-[invalid]:ring-destructive/20',
+        'relative flex select-none flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 outline-none transition-colors hover:bg-accent/30 focus-visible:border-ring/50 data-[disabled]:pointer-events-none data-[dragging]:border-primary-strong/30 data-[invalid]:border-destructive data-[dragging]:bg-accent/30 data-[invalid]:ring-destructive/20',
         className,
       )}
       onClick={onClick}
@@ -1237,14 +1237,14 @@ function FileUploadItemProgress(props: FileUploadItemProgressProps) {
             stroke="currentColor"
           >
             <circle
-              className="text-primary/20"
+              className="text-primary-strong/20"
               strokeWidth="2"
               cx={size / 2}
               cy={size / 2}
               r={(size - 4) / 2}
             />
             <circle
-              className="text-primary transition-[stroke-dashoffset] duration-300 ease-linear"
+              className="text-primary-strong transition-[stroke-dashoffset] duration-300 ease-linear"
               strokeWidth="2"
               strokeLinecap="round"
               strokeDasharray={circumference}

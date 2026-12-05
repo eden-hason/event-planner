@@ -9,7 +9,7 @@ import type { GroupSide } from '@/features/guests/schemas';
  * falls back to muted.
  */
 export function sideTintClass(side: GroupSide | null | undefined): string {
-  if (side === 'bride') return 'bg-primary/10 text-primary';
+  if (side === 'bride') return 'bg-primary/10 text-primary-strong';
   if (side === 'groom') return 'bg-violet-tint text-violet-strong';
   return 'bg-muted text-muted-foreground';
 }
@@ -21,7 +21,7 @@ export function sideTintClass(side: GroupSide | null | undefined): string {
 export function sideIconClass(side: GroupSide | null | undefined): string {
   const edge =
     side === 'bride'
-      ? 'border-primary/35'
+      ? 'border-primary-strong/35'
       : side === 'groom'
         ? 'border-violet-strong/30'
         : 'border-muted-foreground/25';

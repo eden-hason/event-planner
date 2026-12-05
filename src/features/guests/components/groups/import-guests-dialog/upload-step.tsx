@@ -69,7 +69,7 @@ export function UploadStep({ files, onFilesChange }: UploadStepProps) {
         )}
       >
         <div className="flex flex-col items-center gap-3">
-          <div className="bg-primary/10 text-primary rounded-full p-4">
+          <div className="bg-primary/10 text-primary-strong rounded-full p-4">
             <IconUpload size={32} />
           </div>
           <div className="text-center">

@@ -484,7 +484,7 @@ function InvitationLink({ token }: { token: string }) {
   return (
     <Item variant="outline" size="sm" className="rounded-xl">
       <ItemMedia variant="icon">
-        <IconLink className="text-primary" />
+        <IconLink className="text-primary-strong" />
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{t('list.drawer.link')}</ItemTitle>

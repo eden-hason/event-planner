@@ -124,7 +124,7 @@ export function MediaSection() {
   return (
     <SectionCard
       id={SECTION_IDS.invitation}
-      icon={<IconPhoto className="text-primary" stroke={2} />}
+      icon={<IconPhoto className="text-primary-strong" stroke={2} />}
       title={t('title')}
       description={t('description')}
       contentClassName="flex flex-col gap-5"
@@ -203,7 +203,7 @@ export function MediaSection() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imageUrl} alt={t('imageName')} className="size-11 shrink-0 rounded-lg object-cover" />
                   ) : (
-                    <span className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-lg">
+                    <span className="bg-primary/10 text-primary-strong flex size-11 shrink-0 items-center justify-center rounded-lg">
                       <IconPhoto size={20} />
                     </span>
                   )}
@@ -265,12 +265,12 @@ function Step({
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-[10px]"
+          className="bg-primary/10 text-primary-strong flex size-9 shrink-0 items-center justify-center rounded-[10px]"
         >
           {icon}
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-primary text-xs font-bold">{eyebrow}</span>
+          <span className="text-primary-strong text-xs font-bold">{eyebrow}</span>
           <strong className="text-base leading-tight">{title}</strong>
         </div>
         {chip}
@@ -348,14 +348,14 @@ function MediaFile({
       ) : (
         <FileUploadDropzone
           className={cn(
-            'border-primary/40 bg-primary/5 cursor-pointer rounded-[14px] border-[1.5px] border-dashed',
+            'border-primary-strong/40 bg-primary/5 cursor-pointer rounded-[14px] border-[1.5px] border-dashed',
             'hover:bg-primary/10 transition-colors duration-200',
-            'data-[dragging]:border-primary data-[dragging]:bg-primary/10',
+            'data-[dragging]:border-primary-strong data-[dragging]:bg-primary/10',
             row ? 'px-4 py-4' : 'px-4 py-[22px]',
           )}
         >
           <div className={cn('flex items-center gap-3', row ? 'text-start' : 'flex-col gap-2 text-center')}>
-            <span className="bg-primary/10 text-primary flex size-12 shrink-0 items-center justify-center rounded-xl">
+            <span className="bg-primary/10 text-primary-strong flex size-12 shrink-0 items-center justify-center rounded-xl">
               <IconUpload size={22} />
             </span>
             <div className={cn('flex min-w-0 flex-col', row ? 'gap-0.5' : 'gap-2')}>
@@ -484,7 +484,7 @@ function Segmented<V extends InvitationMedia>({
             'flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[9px] border px-3.5 text-sm font-semibold transition-colors',
             'disabled:cursor-not-allowed disabled:opacity-60',
             value === option.value
-              ? 'bg-background text-primary border-primary/30 shadow-xs'
+              ? 'bg-background text-primary-strong border-primary-strong/30 shadow-xs'
               : 'text-muted-foreground hover:text-foreground border-transparent',
           )}
         >
@@ -508,7 +508,7 @@ function FileLabel({ name, meta }: { name: string; meta: string }) {
 function ReplaceButton({ label }: { label: string }) {
   return (
     <FileUploadTrigger asChild>
-      <Button type="button" variant="ghost" className="text-primary hover:text-primary min-h-11 px-3 font-bold">
+      <Button type="button" variant="ghost" className="text-primary-strong hover:text-primary-strong min-h-11 px-3 font-bold">
         {label}
       </Button>
     </FileUploadTrigger>
@@ -539,7 +539,7 @@ function Rejected({ rejected, video, max }: { rejected: RejectedFile; video: boo
         </div>
       </div>
       <FileUploadTrigger asChild>
-        <Button type="button" variant="outline" className="text-primary hover:text-primary h-9 rounded-[10px] font-bold">
+        <Button type="button" variant="outline" className="text-primary-strong hover:text-primary-strong h-9 rounded-[10px] font-bold">
           {t('pickAnother')}
         </Button>
       </FileUploadTrigger>

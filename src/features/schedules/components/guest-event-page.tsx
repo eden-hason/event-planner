@@ -10,7 +10,7 @@ import { Calendar, Clock, MapPin } from 'lucide-react';
 
 /** Shared shape of the page's action buttons - navigate, add to calendar, gift. */
 export const ACTION_CLASS =
-  'border-border box-border flex w-full items-center justify-center gap-3 rounded-xl border bg-white px-5 transition-colors hover:border-primary hover:bg-[#FFFCFD]';
+  'border-border box-border flex w-full items-center justify-center gap-3 rounded-xl border bg-white px-5 transition-colors hover:border-primary-strong hover:bg-[#FFFCFD]';
 
 /**
  * The event date as the pages print it. UTC keeps the rendered day stable
@@ -125,7 +125,7 @@ export function EventTitle({
         {hosts.map((host, index) => (
           <span key={host}>
             {index > 0 ? (
-              <span className="text-primary font-normal"> &amp; </span>
+              <span className="text-primary-strong font-normal"> &amp; </span>
             ) : null}
             {host}
           </span>
@@ -180,7 +180,7 @@ export function EventDetails({
     >
       {dateLabel ? (
         <DetailRow
-          icon={<Calendar className="text-primary size-[19px] shrink-0" />}
+          icon={<Calendar className="text-primary-strong size-[19px] shrink-0" />}
           label="תאריך"
         >
           {dateLabel}
@@ -189,7 +189,7 @@ export function EventDetails({
 
       {receptionTime ? (
         <DetailRow
-          icon={<Clock className="text-primary size-[19px] shrink-0" />}
+          icon={<Clock className="text-primary-strong size-[19px] shrink-0" />}
           label="קבלת פנים"
         >
           <span dir="ltr">{receptionTime}</span>
@@ -198,7 +198,7 @@ export function EventDetails({
 
       {venueName ? (
         <DetailRow
-          icon={<MapPin className="text-primary size-[19px] shrink-0" />}
+          icon={<MapPin className="text-primary-strong size-[19px] shrink-0" />}
           label="מקום"
         >
           {venueName}

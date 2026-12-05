@@ -206,7 +206,7 @@ function Chip({
       className={cn(
         'flex h-9 max-w-full items-center gap-1.5 rounded-full border px-[13px] text-[13.5px]',
         on
-          ? 'border-primary bg-primary/10 text-primary font-bold'
+          ? 'border-primary-strong bg-primary/10 text-primary-strong font-bold'
           : 'bg-card font-medium',
       )}
     >

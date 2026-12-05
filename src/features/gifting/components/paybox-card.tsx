@@ -143,7 +143,7 @@ export function PayboxCard({
                 </p>
               )}
               <p className="flex gap-1.5 rounded-md bg-primary/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-                <Info className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                <Info className="mt-0.5 size-3.5 shrink-0 text-primary-strong" />
                 {t('help')}
               </p>
             </div>

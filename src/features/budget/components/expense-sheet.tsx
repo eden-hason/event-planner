@@ -210,10 +210,10 @@ export function ExpenseSheet({ open, onOpenChange, expense, eventId, existingExp
                       className={cn(
                         'flex shrink-0 flex-col items-center gap-1 rounded-xl border px-3 py-2 transition-colors',
                         selected
-                          ? 'border-primary/40 bg-primary/5 text-primary'
+                          ? 'border-primary-strong/40 bg-primary/5 text-primary-strong'
                           : alreadyAdded
                           ? 'cursor-default border-border bg-muted/20 opacity-40'
-                          : 'border-border bg-muted/30 hover:border-primary/30 hover:bg-primary/5 cursor-pointer',
+                          : 'border-border bg-muted/30 hover:border-primary-strong/30 hover:bg-primary/5 cursor-pointer',
                       )}
                       disabled={alreadyAdded}
                       title={name}
@@ -297,7 +297,7 @@ export function ExpenseSheet({ open, onOpenChange, expense, eventId, existingExp
             <div className={cn(
               'rounded-xl border transition-colors',
               form.hasAdvance
-                ? 'border-primary/30 bg-primary/5'
+                ? 'border-primary-strong/30 bg-primary/5'
                 : 'border-border bg-muted/30 hover:bg-muted/40',
             )}>
               <Toggle
@@ -306,13 +306,13 @@ export function ExpenseSheet({ open, onOpenChange, expense, eventId, existingExp
                 className="flex h-auto w-full items-center justify-between rounded-xl bg-transparent p-3.5 text-start hover:bg-transparent data-[state=on]:bg-transparent"
               >
                 <div>
-                  <p className={cn('text-sm font-medium', form.hasAdvance ? 'text-primary' : 'text-foreground')}>
+                  <p className={cn('text-sm font-medium', form.hasAdvance ? 'text-primary-strong' : 'text-foreground')}>
                     {t('expenseSheet.advanceToggle')}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{t('expenseSheet.advanceHint')}</p>
                 </div>
                 {form.hasAdvance
-                  ? <IconCircleCheckFilled size={20} className="shrink-0 text-primary" />
+                  ? <IconCircleCheckFilled size={20} className="shrink-0 text-primary-strong" />
                   : <IconCircleDashed size={20} className="shrink-0 text-muted-foreground" />}
               </Toggle>
               <div className={cn('grid transition-all duration-300 ease-in-out', form.hasAdvance ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>

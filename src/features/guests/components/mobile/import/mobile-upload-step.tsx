@@ -82,9 +82,9 @@ export function MobileUploadStep({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="border-primary/40 bg-primary/5 flex flex-col items-center gap-2.5 rounded-2xl border-2 border-dashed px-5 py-8 text-center"
+        className="border-primary-strong/40 bg-primary/5 flex flex-col items-center gap-2.5 rounded-2xl border-2 border-dashed px-5 py-8 text-center"
       >
-        <span className="bg-primary/10 text-primary flex size-14 items-center justify-center rounded-2xl">
+        <span className="bg-primary/10 text-primary-strong flex size-14 items-center justify-center rounded-2xl">
           <IconUpload size={26} />
         </span>
         <span className="text-[16px] font-bold">{tm('chooseFile')}</span>
@@ -137,7 +137,7 @@ export function MobileUploadStep({
             {t('template.description')}
           </div>
         </div>
-        <span className="text-primary flex shrink-0 items-center gap-1 text-xs font-semibold">
+        <span className="text-primary-strong flex shrink-0 items-center gap-1 text-xs font-semibold">
           <IconDownload size={14} />
           {template.isDownloading
             ? t('template.downloading')
@@ -155,7 +155,7 @@ export function MobileUploadStep({
               key={key}
               className={
                 required
-                  ? 'bg-primary/10 text-primary rounded-full px-2.5 py-1 text-xs font-semibold'
+                  ? 'bg-primary/10 text-primary-strong rounded-full px-2.5 py-1 text-xs font-semibold'
                   : 'bg-muted text-muted-foreground rounded-full px-2.5 py-1 text-xs'
               }
             >

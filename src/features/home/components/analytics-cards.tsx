@@ -237,7 +237,7 @@ export async function RecentActivityCard({ eventId }: { eventId: string }) {
         {activity.length > 0 && (
           <Link
             href={`/app/${eventId}/guests`}
-            className="text-primary text-xs font-semibold underline-offset-[3px] outline-none hover:underline focus-visible:underline"
+            className="text-primary-strong text-xs font-semibold underline-offset-[3px] outline-none hover:underline focus-visible:underline"
           >
             {t('activityViewAll')}
           </Link>

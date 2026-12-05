@@ -116,7 +116,7 @@ export function WhatsAppGroupsTab({
               key={group.id}
               className={cn(
                 'flex flex-col gap-2.5 rounded-xl border p-3',
-                state !== 'none' && 'border-primary/40 bg-primary/5',
+                state !== 'none' && 'border-primary-strong/40 bg-primary/5',
               )}
             >
               <div className="flex items-center gap-3">

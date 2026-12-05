@@ -22,7 +22,7 @@ export const alertVariants = cva(
           'border-success/20 bg-success/10 text-success *:data-[slot=alert-description]:text-success/90 *:[svg]:text-current',
         warning:
           'border-warning/20 bg-warning/10 text-warning *:data-[slot=alert-description]:text-warning/90 *:[svg]:text-current',
-        info: 'border-primary/20 bg-primary/5 text-primary *:data-[slot=alert-description]:text-primary/90 *:[svg]:text-current',
+        info: 'border-primary-strong/20 bg-primary/5 text-primary-strong *:data-[slot=alert-description]:text-primary-strong/90 *:[svg]:text-current',
       },
     },
     defaultVariants: {

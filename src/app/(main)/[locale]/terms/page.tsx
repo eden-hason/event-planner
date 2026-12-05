@@ -293,7 +293,7 @@ export default function TermsPage() {
         </div>
 
         {/* Intro */}
-        <p className="text-base leading-relaxed text-muted-foreground mb-10 border-s-4 border-primary ps-4">
+        <p className="text-base leading-relaxed text-muted-foreground mb-10 border-s-4 border-primary-strong ps-4">
           {c.intro}
         </p>
 

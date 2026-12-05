@@ -62,7 +62,7 @@ export function TableSeatDiagram({
             className={cn(
               'transition-colors',
               isDropTarget
-                ? 'fill-primary/10 stroke-primary'
+                ? 'fill-primary/10 stroke-primary-strong'
                 : 'fill-card stroke-border',
             )}
           />
@@ -77,7 +77,7 @@ export function TableSeatDiagram({
             className={cn(
               'transition-colors',
               isDropTarget
-                ? 'fill-primary/10 stroke-primary'
+                ? 'fill-primary/10 stroke-primary-strong'
                 : 'fill-card stroke-border',
             )}
           />

@@ -52,7 +52,7 @@ export function UnassignedGuestRow({
       {...(draggable ? { ...listeners, ...attributes } : {})}
       className={cn(
         'flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors',
-        selected ? 'border-primary bg-primary/5' : 'border-border bg-card hover:bg-muted/60',
+        selected ? 'border-primary-strong bg-primary/5' : 'border-border bg-card hover:bg-muted/60',
         isDragging && 'opacity-50',
         draggable && 'cursor-grab active:cursor-grabbing',
       )}
@@ -64,7 +64,7 @@ export function UnassignedGuestRow({
         aria-pressed={selected}
         className={cn(
           'flex size-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors',
-          selected ? 'border-primary bg-primary' : 'border-border bg-card',
+          selected ? 'border-primary-strong bg-primary' : 'border-border bg-card',
         )}
       >
         <Check

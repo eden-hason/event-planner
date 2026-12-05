@@ -205,7 +205,7 @@ export function FeaturedActionList({
         <button
           type="button"
           onClick={() => openSave()}
-          className="bg-primary text-primary-foreground border-primary focus-visible:ring-primary focus-visible:ring-offset-background relative isolate flex w-full items-center gap-3 overflow-hidden rounded-2xl border p-3.5 shadow-md transition-[filter] outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="bg-primary text-primary-foreground border-primary-strong focus-visible:ring-primary-strong focus-visible:ring-offset-background relative isolate flex w-full items-center gap-3 overflow-hidden rounded-2xl border p-3.5 shadow-md transition-[filter] outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-offset-2"
         >
           {/* Pinned to the button's edge at a fixed scale and faded toward the
               text, so a wider card only adds plain fill. The art is drawn as
@@ -223,7 +223,7 @@ export function FeaturedActionList({
               {t('actions.save.why')}
             </span>
           </div>
-          <span className="text-primary flex h-9 shrink-0 items-center gap-1 rounded-full bg-white px-3.5 text-[13.5px] font-bold">
+          <span className="text-primary-strong flex h-9 shrink-0 items-center gap-1 rounded-full bg-white px-3.5 text-[13.5px] font-bold">
             {t('actions.save.cta')}
             <IconChevronRight className="size-4 rtl:rotate-180" />
           </span>
@@ -249,7 +249,7 @@ export function FeaturedActionList({
             <span
               className={cn(
                 'flex size-[42px] shrink-0 items-center justify-center rounded-xl',
-                urgent ? 'bg-warning-tint text-warning-strong' : 'bg-primary/15 text-primary',
+                urgent ? 'bg-warning-tint text-warning-strong' : 'bg-primary/15 text-primary-strong',
               )}
             >
               <IconComponent className="size-[21px]" strokeWidth={1.9} />
@@ -279,7 +279,7 @@ export function FeaturedActionList({
         );
 
         const rowClass =
-          'focus-visible:ring-primary flex w-full items-center gap-3 rounded-2xl p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-inset';
+          'focus-visible:ring-primary-strong flex w-full items-center gap-3 rounded-2xl p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-inset';
 
         return (
           <div
@@ -290,8 +290,8 @@ export function FeaturedActionList({
               urgent
                 ? 'border-warning hover:border-warning-strong'
                 : open
-                  ? 'border-primary'
-                  : 'border-border hover:border-primary/40',
+                  ? 'border-primary-strong'
+                  : 'border-border hover:border-primary-strong/40',
             )}
           >
             {href ? (
@@ -405,7 +405,7 @@ export function FeaturedActionList({
                 </div>
                 <Link
                   href={`${listHref}?issue=all`}
-                  className="border-border bg-card text-primary hover:border-primary/40 focus-visible:ring-primary flex h-[42px] items-center justify-center gap-1 rounded-[10px] border text-[13.5px] font-semibold transition-colors outline-none focus-visible:ring-2"
+                  className="border-border bg-card text-primary-strong hover:border-primary-strong/40 focus-visible:ring-primary-strong flex h-[42px] items-center justify-center gap-1 rounded-[10px] border text-[13.5px] font-semibold transition-colors outline-none focus-visible:ring-2"
                 >
                   {t('healthCheck.openList')}
                   <IconChevronRight className="size-4 rtl:rotate-180" />
