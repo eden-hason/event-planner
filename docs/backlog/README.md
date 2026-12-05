@@ -65,7 +65,7 @@ in the diff, not here.
 | [0031](0031-a-test-message-that-never-arrives-still-counts.md) | A Test Message that never arrives still counts against the caps and leaves Home | schedules / home | open |
 | [0033](0033-the-owner-cannot-stop-kululu-messaging-one-guest.md) | The Owner cannot stop Kululu messaging one guest | guests / outreach | open |
 | [0034](0034-a-co-owner-sees-less-than-the-creator.md) | A co-owner sees less than the Event's creator, and the gap breaks package reads | collaborate / billing | open |
-| [0035](0035-guest-phone-reachability.md) | The Owner cannot tell which guest numbers WhatsApp or SMS can reach | guests / outreach | open |
+| [0035](0035-guest-phone-reachability.md) | The Owner cannot tell which guest numbers WhatsApp or SMS can reach | guests / outreach | in progress |
 | [0036](0036-an-rsvp-keeps-no-history.md) | An RSVP keeps no history, so a changed answer can only be guessed from snapshots | guests / confirmation | open |
 | [0037](0037-supabase-cli-v3.md) | The repo is pinned to Supabase CLI v2, and v3 needs more than a config rename | database / tooling | open |
 | [0038](0038-an-existing-event-cannot-move-to-the-new-plan.md) | An existing Event cannot move onto the new message plan | schedules / outreach | in progress |

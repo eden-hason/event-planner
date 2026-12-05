@@ -1,8 +1,10 @@
 # The Owner cannot tell which guest numbers WhatsApp or SMS can reach
 
-Status: open
+Status: in progress - options 1 and 3 are decided in ADR 0061 (Number Problems) and planned
+in `docs/bad-numbers-plan.md`; option 2 (kosher prefixes) is still open, deferred on purpose
 Area: guests / outreach
-Related: `docs/backlog/0001-sms-delivery-visibility.md`,
+Related: `docs/adr/0061-a-number-problem-is-proved-not-guessed.md`,
+`docs/backlog/0001-sms-delivery-visibility.md`,
 `docs/backlog/0017-import-guests-from-whatsapp.md`,
 `docs/backlog/0025-guests-abroad-are-whatsapp-only.md`,
 `docs/adr/0016-sms-fallback-runs-by-itself-unless-too-much-failed.md`
@@ -138,6 +140,25 @@ Per Event, it would be added to the flat per-record price (ADR 0002).
 3. Only if dead numbers remain a real share of failures, trial an HLR vendor on a sample of
    the 62 known-unreachable numbers to see whether it would have caught them before paying
    for it at scale.
+
+## Decided, 2026-12-05 (ADR 0061)
+
+A grilling session turned options 1 and 3 into **Number Problems**: Dead Number, Wrong Person
+and Unreachable by Message. What changed against the suggested order above:
+
+- **"131026 + SMS failed" is named Unreachable by Message, not "dead".** An SMS failure has no
+  reason (0001), so a kosher line, a switched-off phone and a disconnected one look the same.
+  Sending carries on; Call Rounds list these Guests first.
+- **HLR runs on those suspects only**, to tell a Dead Number from a live line, and only after a
+  trial on known numbers passes. Its answer is the one fact shared across Events (30-day cache).
+  The privacy question above is settled that way: send history stays per Event.
+- **Calls add the case no lookup can see.** Two Call Outcomes, `not_connected` and
+  `wrong_person`. In production 36 guests were noted as "doesn't know us", and 33 of them got
+  the WhatsApp delivered: the number is live, just someone else's.
+- **Kosher prefixes (option 2) stay here.** The Owner chose to leave them out of the first
+  version: 26% of in-range numbers have WhatsApp, and the list is unverified. If it is picked
+  up, the kosher marker should sit beside the Number Problem states, not become a fourth one,
+  because it is a guess made before any send.
 
 ## Still unknown
 

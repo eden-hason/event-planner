@@ -465,8 +465,9 @@ Schedule, and it is what the Owner sees.
 
 A Delivery is in exactly one of five states:
 
-- **Not sent** - the Guest was in the audience but no attempt was possible (no usable phone
-  number). Recorded, not merely counted.
+- **Not sent** - the Guest was in the audience but no attempt was made (no usable phone
+  number, outside the package, or a **Dead Number** or **Wrong Person**). Recorded, not
+  merely counted.
 - **Sent** - an attempt was accepted by the provider and has not yet been confirmed.
 - **Delivered** - an attempt reached the Guest's phone.
 - **Read** - a WhatsApp attempt was opened. SMS cannot reach this state.
@@ -610,6 +611,50 @@ A failed Delivery Attempt caused by the Guest's own number - it is not on WhatsA
 invalid, WhatsApp is withholding messages from it, or the Guest has stopped WhatsApp
 messages from Kululu. Another channel is the right remedy in every one of these cases.
 
+## Number Problem
+
+What is proved wrong with a Guest's current phone number (ADR 0061). It is one of three
+states - **Dead Number**, **Wrong Person** or **Unreachable by Message** - or none. Only
+evidence gathered since the number was last saved counts, and editing the number, even
+saving the same one again, is the only way to clear it. Derived when read, never stored,
+and never dismissed.
+
+A Number Problem is about the number, not about one message: a single **Guest-level
+Failure** is not one. Temporary failures never make one - no answer, voicemail, a phone
+switched off, Meta's marketing cap.
+
+On Home, the Owner sees them counted as "numbers that need attention".
+
+_Avoid_: bad number, invalid number (that is a number that fails validation and cannot be
+saved at all)
+
+## Dead Number
+
+A Guest's number that is not connected: a call ended `not_connected`, or (once HLR lookups
+are in) the network reports the number absent. Kululu stops sending to it and leaves it out
+of Call Rounds until the number is edited.
+
+## Wrong Person
+
+A Guest's number that works but belongs to someone else: a call ended `wrong_person`. Only a
+human finds this - the message is delivered, and the line is live. Kululu stops sending to it
+and leaves it out of Call Rounds until the number is edited.
+
+## Unreachable by Message
+
+A Guest's number that neither WhatsApp nor SMS reaches: WhatsApp failed `131026` and the SMS
+failed too, or `131026` alone on an Event that cannot send SMS. It says messages do not
+arrive, not that the line is dead - a kosher line or a switched-off phone looks the same.
+Sending carries on, and Call Rounds list these Guests first: a call is how to reach them.
+
+## Phone Lookup
+
+An HLR query asking the mobile network whether a number is live, absent or ported. Made only
+for a number that is already **Unreachable by Message**, to tell a **Dead Number** from a live
+line. The one fact about a number shared across Events, kept for 30 days.
+
+_Avoid_: HLR check, number validation
+
 ## System-level Failure
 
 A failed Delivery Attempt caused by Kululu's side - a template no longer usable, a
@@ -643,8 +688,9 @@ The Owner watches a Call Round; they never run one.
 
 ## Call Outcome
 
-How one Guest's call ended: no answer, confirmed, or declined. Confirmed and declined
-carry straight through to the Guest's RSVP.
+How one Guest's call ended: no answer, confirmed, declined, not connected, or wrong person.
+Confirmed and declined carry straight through to the Guest's RSVP. Not connected and wrong
+person leave the RSVP alone and make the number a **Dead Number** or a **Wrong Person**.
 
 Distinct from the RSVP itself: a Guest can be confirmed without any Call Outcome - by
 answering on their own, by the Owner recording it, or by an Operator setting it directly
@@ -796,7 +842,9 @@ only because its eligibility rule turned false, never because the Owner hid it. 
 no per-Owner "seen" or "snoozed" state to track.
 
 Up to four are shown. The **Test Message** comes first whenever it is offered, ahead of
-everything else. The rest are drawn from three tiers in priority order - every unfinished setup
+everything else. Next come the warnings that Guests are missing messages - a list over its
+**Record Package**, no **Ask** planned, numbers with a **Number Problem** - ahead of setup.
+The rest are drawn from three tiers in priority order - every unfinished setup
 step first, then the **Guest List Health Check**, then discovery (seating, digital gifting,
 **Live Invite Preview Link**, budget). After setup, each tier
 contributes its top eligible action before the rest fill in tier order, with "add a
