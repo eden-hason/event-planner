@@ -34,7 +34,7 @@ from a different feature's design, so changing a hue means finding all of them.
    - `home-violet`, `home-violet-tint`, `home-wash` (Home)
    - `app-shell`, `app-nav*`, and the `.app-sidebar` override (Guests Desktop)
 4. **`.theme-locked-light`**: a hand-made copy of the light `:root` block for guest-facing and
-   marketing pages (used on 26 roots). It has already drifted: it has no `--app-nav*`.
+   marketing pages (used on 8 page roots). It has already drifted: it has no `--app-nav*`.
 5. **Flow palette `--kt-*`** (`[data-kt-flow]`, sign-in, onboarding sheet, Save Event page):
    brand derived from `--primary`, but its own purple-tinted ink, surfaces, borders, shadows
    and wash, as hex / rgba, light and dark.
@@ -169,18 +169,61 @@ re-points it.
    properties in `:root`, `.dark`, `.app-sidebar`, `.theme-locked-light` and
    `[data-kt-flow]`: none changed. Gradients (`--home-wash`, `--kt-wash`), the unused
    `chart-*` and the `--kt-*` hex values still hold their own values.
-2. Collapse `.theme-locked-light` into the shared light block. No visual change.
-3. Re-point `--kt-*` at the semantic layer and delete unused tokens. No visual change
-   only where a `--kt-*` value equals a semantic one; the purple ink does not.
-4. Replace literals and palette classes file by file (hot spots above), skipping the
-   third-party ones. Most can map to an existing token exactly; the rest need a call.
+2. **Done.** Collapse `.theme-locked-light` into the shared light block: the light block's
+   selector is now `:root, .theme-locked-light`, and the class keeps only
+   `color-scheme: light`. Same before/after check, now also resolving a locked page under
+   `.dark`: the only change is `--app-nav*`, which the old copy lacked, so a locked page in
+   dark mode used to inherit the dark nav colors. None of the 8 locked pages renders the
+   app nav, so nothing visible moves.
+3. **Done.** The `--kt-*` hex and rgba values moved into the palette as a new
+   `--palette-ink-*` ramp (the onboarding design's purple ink, with its translucent steps)
+   plus `magenta-250` and `black-a25/a30/a60`; `#fafafa` is `zinc-50` and `#ffffff` is
+   `white`. They stay a scoped set of their own rather than aliases of the app tokens,
+   because the ink is not zinc and pointing them at app tokens would change the flow
+   screens. Only `--kt-wash` keeps raw values. Deleted the 8 unused tokens (`chart-1/3/4/5`,
+   `info-solid`, `sidebar-primary`, `sidebar-primary-foreground`, `warning-foreground`) and
+   the palette steps only they used. Checked as before, comparing as 8-bit sRGB plus 8-bit
+   alpha (the minifier writes `rgba(26,11,46,.1)` as `#1a0b2e1a`): only the deleted tokens
+   differ.
+4. Replace literals and palette classes file by file. The survey found very few literals
+   that equal an existing token, so this step changes what people see; see below.
 5. Change the palette: replace the ramps with regular ones and re-point semantic tokens.
    Collapsing families onto one shape (`rsvp-confirmed → success`, and so on) belongs
    here, not earlier: the families are different colors today (`success` is hue 150 at
    L 0.6, `rsvp-confirmed` is emerald at L 0.696), so aliasing them changes what people see.
 
-Steps 2-4 change no colors except where a literal or `--kt-*` value was off from its token
-(the two magentas, zinc vs ink), and each of those needs a decision first.
+### What step 4 actually involves
+
+Outside the marketing homepage and third-party colors, the literals fall into:
+
+- **Shadows that never render.** The flat-design rule in `globals.css` sets `--tw-shadow`
+  on `*` outside any layer, which beats every `shadow-*` utility (they live in
+  `@layer utilities`), so no `shadow-*` class draws anything: about 100 of them in 60
+  files, including the ~15 `shadow-[…rgba(26,11,46,x)…]` ones. That includes design intent
+  that was presumably meant to show: the sign-in and onboarding card shadows
+  (`shadow-[var(--kt-card-shadow)]`), the brand button shadow, and the 3px brand halo on
+  focused flow fields (`focus-within:shadow-[0_0_0_3px_var(--kt-brand-ring)]`; the border
+  still turns brand, so focus is visible). Only `[box-shadow:…]`, `ring-*`, text-shadow
+  and drop-shadow escape it. Whether the app is flat or has a small shadow scale is a
+  design-system decision; the classes were left in place until it is made.
+- **Guest pages locked to light** (`confirmation-experience.tsx`, `guest-event-page.tsx`,
+  `invitation-image-viewer.tsx`): zinc text written as `oklch(0.21_0.006_285.9)` etc. and a
+  cream/pink set (`#FFF3F8`, `#FDF0F7`, `#FBF4EC`, `#FBF8F5`, `#FFFCFD`). One of them equals a
+  token (`0.21…` is `zinc-900`); the rest are their own values. A "guest page" token set is
+  the natural home.
+- **Per-item color maps**: `seating/utils/group-color.ts` (Tailwind 500 hex), `lib/avatar-tint.ts`,
+  `budget/components/payment-method-styles.ts`, `layout/more-nav-items.tsx`,
+  `admin/utils/avatar.ts`, `budget/components/expenses-hero.tsx` (light/dark hex pairs).
+  Each map uses different hues, so one shared categorical set changes some of them.
+- **Brand and marketing**: `pricing-simulator.tsx`, `home-hero.tsx`, `onboarding-sheet.tsx`'s
+  gradient, `billing/utils/tone-class.ts`, `ai-assistant.tsx`'s glow, `confetti.tsx`. These
+  use the `#D23CC2` magenta and its violet/peach friends: the open brand decision.
+- **Amber classes where `warning-*` exists** (`events-page.tsx`, `collaborators-list.tsx`,
+  `tone-class.ts`): Tailwind amber differs from the Schedules amber.
+
+Since most of this changes pixels anyway, and step 5 re-points everything again, the
+cheaper order is to do step 4 against the new palette rather than snapping to today's
+values and reviewing twice.
 
 ## Open decisions
 - Which magenta is the brand: `#CC20BB` (app) or `#D23CC2` (marketing and flow)?
