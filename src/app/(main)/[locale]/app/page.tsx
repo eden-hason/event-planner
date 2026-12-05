@@ -3,7 +3,6 @@ import { setRequestLocale } from 'next-intl/server';
 import { VisitorDroppedDialog } from '@/features/auth';
 import { EventsPage } from '@/features/events/components';
 import { profileStepHref } from '@/features/auth/utils/profile-step';
-import { EventsShell } from './_components/events-shell';
 import { loadEventsPage } from './_components/load-events-page';
 
 // Every lookup reads the session cookie, so this route can never be static.
@@ -40,7 +39,7 @@ export default async function AppPage({
   if (data.needsProfile) redirect({ href: profileStepHref('/app'), locale });
 
   return (
-    <EventsShell events={data.events} user={data.shellUser} isVisitor={data.isVisitor}>
+    <>
       <EventsPage
         cards={data.cards}
         draft={data.draft}
@@ -50,6 +49,6 @@ export default async function AppPage({
       {/* An account with no Event to land on lands here after a sign-in that
           dropped a Visitor's draft; it is told so once (ADR 0028). */}
       <VisitorDroppedDialog place="events" />
-    </EventsShell>
+    </>
   );
 }

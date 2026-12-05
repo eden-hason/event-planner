@@ -33,7 +33,7 @@ import {
 import { type EventApp } from '@/features/events/schemas';
 import { useCollaboration } from '@/components/feature-layout';
 import { cn } from '@/lib/utils';
-import { getEventIdFromPathname } from './nav-urls';
+import { useNavEventId } from './use-nav-event-id';
 
 
 // Helper function to build navigation URLs with eventId
@@ -58,7 +58,7 @@ export function AppSidebar({
   ...props
 }: AppSidebarProps) {
   const pathname = usePathname();
-  const eventId = getEventIdFromPathname(pathname);
+  const { eventId } = useNavEventId(events);
   const { canSeePayments } = useCollaboration();
   const tNav = useTranslations('navigation');
   const tSidebar = useTranslations('sidebar');
@@ -196,9 +196,10 @@ export function AppSidebar({
             <NavEvents
               events={events}
               currentUserId={currentUserId}
-              // On the Events Page there is no Event to name, but the switcher
-              // still leads to the ones there are (ADR 0060).
-              disabled={!eventId && events.length === 0}
+              eventId={eventId}
+              // Above an Event, the switcher names the one the nav leads into;
+              // with no Event at all there is nothing to switch to (ADR 0060).
+              disabled={!eventId}
             />
           </div>
           <SidebarToggleButton className="md:hidden" />

@@ -326,7 +326,10 @@ export function GuestsPage({
 
   return (
     <RecordPackageProvider view={recordPackage} eventName={eventName}>
+      {/* Passes the page's height down to an empty list - see `data-page-fill`
+          in `PageCard`. */}
       <Tabs
+        className="has-[[data-page-fill]]:flex-1"
         value={activeTab}
         onValueChange={(value) => setActiveTab(value as 'guests' | 'groups')}
         dir={locale === 'he' ? 'rtl' : 'ltr'}
@@ -356,7 +359,10 @@ export function GuestsPage({
             <div className="flex justify-end">{headerAction}</div>
           )}
         </div>
-        <TabsContent value="guests" className="mt-0">
+        <TabsContent
+          value="guests"
+          className="mt-0 has-[[data-page-fill]]:flex has-[[data-page-fill]]:flex-1 has-[[data-page-fill]]:flex-col"
+        >
           {isMobile ? (
             <GuestsMobile
               guests={guests}

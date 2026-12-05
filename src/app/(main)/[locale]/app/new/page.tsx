@@ -3,7 +3,6 @@ import { setRequestLocale } from 'next-intl/server';
 import { savePageHref } from '@/features/auth';
 import { profileStepHref } from '@/features/auth/utils/profile-step';
 import { EventsPage } from '@/features/events/components';
-import { EventsShell } from '../_components/events-shell';
 import { loadEventsPage } from '../_components/load-events-page';
 
 export const dynamic = 'force-dynamic';
@@ -35,14 +34,12 @@ export default async function NewEventPage({
   if (data.needsProfile) redirect({ href: profileStepHref('/app/new'), locale });
 
   return (
-    <EventsShell events={data.events} user={data.shellUser} isVisitor={isVisitor}>
-      {/* The same page as `/app`: at this address it opens with the sheet up. */}
-      <EventsPage
-        cards={data.cards}
-        draft={data.draft}
-        isVisitor={isVisitor}
-        firstName={data.firstName}
-      />
-    </EventsShell>
+    // The same page as `/app`: at this address it opens with the sheet up.
+    <EventsPage
+      cards={data.cards}
+      draft={data.draft}
+      isVisitor={isVisitor}
+      firstName={data.firstName}
+    />
   );
 }

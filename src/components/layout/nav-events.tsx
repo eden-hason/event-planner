@@ -43,10 +43,12 @@ import { useTranslations, useLocale } from 'next-intl';
 interface NavEventsProps {
   events: EventApp[];
   currentUserId?: string;
+  /** The Event the nav leads into - the open one, or the last one open. */
+  eventId: string | null;
   disabled?: boolean;
 }
 
-export function NavEvents({ events, currentUserId, disabled }: NavEventsProps) {
+export function NavEvents({ events, currentUserId, eventId, disabled }: NavEventsProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [eventToDelete, setEventToDelete] = useState<EventApp | null>(null);
@@ -88,10 +90,13 @@ export function NavEvents({ events, currentUserId, disabled }: NavEventsProps) {
       : event.title;
   };
 
-  const currentEventId = getEventIdFromPathname(pathname);
-
-  // Find the current event
-  const currentEvent = events.find((event) => event.id === currentEventId);
+  // The Event whose page is open, as opposed to the one the switcher names:
+  // above an Event, the switcher still names the last one open.
+  const routeEventId = getEventIdFromPathname(pathname);
+  const currentEvent = events.find((event) => event.id === eventId);
+  // Deleting is offered only from inside the Event itself, where leaving it
+  // afterwards is expected.
+  const canDeleteCurrent = !!currentEvent && currentEvent.id === routeEventId;
 
   const handleNewEventClick = () => {
     setDropdownOpen(false);
@@ -118,9 +123,9 @@ export function NavEvents({ events, currentUserId, disabled }: NavEventsProps) {
     if (!eventToDelete) return;
 
     const eventTitle = eventToDelete.title;
-    const eventId = eventToDelete.id;
+    const deletedId = eventToDelete.id;
 
-    const promise = deleteEvent(eventId).then((result) => {
+    const promise = deleteEvent(deletedId).then((result) => {
       if (!result.success) {
         throw new Error(result.message || t('toast.deleteFailed'));
       }
@@ -133,10 +138,10 @@ export function NavEvents({ events, currentUserId, disabled }: NavEventsProps) {
         setDeleteDialogOpen(false);
         setEventToDelete(null);
 
-        const remainingEvents = events.filter((e) => e.id !== eventId);
+        const remainingEvents = events.filter((e) => e.id !== deletedId);
         if (remainingEvents.length === 0) {
           router.push('/app');
-        } else if (currentEventId === eventId) {
+        } else if (routeEventId === deletedId) {
           router.push(`/app/${remainingEvents[0].id}/home`);
         }
 
@@ -199,7 +204,7 @@ export function NavEvents({ events, currentUserId, disabled }: NavEventsProps) {
               </DropdownMenuGroup>
             ) : (
               <DropdownMenuRadioGroup
-                value={currentEventId ?? ''}
+                value={eventId ?? ''}
                 onValueChange={handleEventSelect}
               >
                 {events.map((event) => {
@@ -246,7 +251,7 @@ export function NavEvents({ events, currentUserId, disabled }: NavEventsProps) {
                 <Plus />
                 {t('newEvent')}
               </DropdownMenuItem>
-              {currentEvent && !currentEventIsShared && (
+              {canDeleteCurrent && !currentEventIsShared && (
                 <DropdownMenuItem
                   variant="destructive"
                   onSelect={() => {

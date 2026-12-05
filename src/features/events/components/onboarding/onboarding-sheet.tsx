@@ -303,11 +303,28 @@ export function OnboardingSheet({
   );
 }
 
-/** A step's scrolling body and its actions, pinned under it. */
-function StepLayout({ children, actions }: { children: ReactNode; actions: ReactNode }) {
+/**
+ * A step's body and its actions, pinned under it. The body scrolls unless the
+ * step says otherwise: the payoff's confetti flies past its edges, and in a
+ * scroll container that overflow turns into a scrollbar.
+ */
+function StepLayout({
+  children,
+  actions,
+  scroll = true,
+}: {
+  children: ReactNode;
+  actions: ReactNode;
+  scroll?: boolean;
+}) {
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pt-[18px] pb-4 md:px-8">
+      <div
+        className={cn(
+          'flex min-h-0 flex-1 flex-col gap-5 px-6 pt-[18px] pb-4 md:px-8',
+          scroll ? 'overflow-y-auto' : 'overflow-hidden',
+        )}
+      >
         {children}
       </div>
       <div className="flex shrink-0 flex-col items-stretch gap-1.5 bg-[linear-gradient(to_top,var(--background)_70%,transparent)] px-5 pt-5 pb-7 md:px-8 md:pb-8">
@@ -653,6 +670,7 @@ function PayoffStep({
 
   return (
     <StepLayout
+      scroll={false}
       actions={
         <>
           {error && (
