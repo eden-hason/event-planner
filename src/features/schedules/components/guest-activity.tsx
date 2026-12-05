@@ -9,7 +9,9 @@ import {
   IconMinus,
   IconPackage,
   IconPhoneOff,
+  IconPhoneX,
   IconUserCheck,
+  IconUserQuestion,
   IconUserX,
   IconX,
   type Icon,
@@ -85,6 +87,8 @@ const MESSAGE_LOOK: Record<MessageState, StateLook> = {
   failed: { icon: IconAlertTriangle, look: 'failed' },
   no_phone: { icon: IconPhoneOff, look: 'neutral' },
   outside_package: { icon: IconPackage, look: 'neutral' },
+  dead_number: { icon: IconPhoneX, look: 'neutral' },
+  wrong_person: { icon: IconUserQuestion, look: 'neutral' },
   none: { icon: IconMinus, look: 'neutral' },
 };
 
@@ -279,6 +283,8 @@ const STEP_STATE: Record<
   on_its_way: 'pending',
   no_phone: 'no_phone',
   outside_package: 'outside_package',
+  dead_number: 'dead_number',
+  wrong_person: 'wrong_person',
 };
 
 type ActivityStep = StateLook & { key: string; label: string; at?: string };

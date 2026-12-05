@@ -32,11 +32,16 @@ import { usePublishedHeight } from '@/hooks/use-published-height';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { RecordPackageProvider, type GuestPackageView } from '@/features/billing';
+import { NumberProblemsProvider } from './number-problems';
+import type { NumberProblem } from '../types';
 import {
   DEFAULT_GUEST_LIST_PARAMS,
   writeGuestListParams,
 } from '../utils/guest-list-params';
 import { rsvpHeadcounts } from '../utils/rsvp-headcounts';
+
+/** Stable, so the provider's map is not rebuilt on every render. */
+const NO_NUMBER_PROBLEMS: Record<string, NumberProblem> = {};
 
 /** The query parameter that addresses the open guest drawer. */
 const GUEST_PARAM = 'guest';
@@ -64,6 +69,8 @@ interface GuestsPageProps {
   changedAnswerIds?: string[];
   /** The Record Package, counts only; null when the event has none. */
   recordPackage?: GuestPackageView | null;
+  /** Number Problems by Guest Record (ADR 0061) */
+  numberProblems?: Record<string, NumberProblem>;
 }
 
 export function GuestsPage({
@@ -79,6 +86,7 @@ export function GuestsPage({
   missedCatchUpIds = [],
   changedAnswerIds = [],
   recordPackage = null,
+  numberProblems = NO_NUMBER_PROBLEMS,
 }: GuestsPageProps) {
   const t = useTranslations('guests');
   const locale = useLocale();
@@ -326,6 +334,7 @@ export function GuestsPage({
 
   return (
     <RecordPackageProvider view={recordPackage} eventName={eventName}>
+    <NumberProblemsProvider problems={numberProblems}>
       {/* Passes the page's height down to an empty list - see `data-page-fill`
           in `PageCard`. */}
       <Tabs
@@ -474,6 +483,7 @@ export function GuestsPage({
         />
       )}
 
+    </NumberProblemsProvider>
     </RecordPackageProvider>
   );
 }

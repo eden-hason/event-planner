@@ -14,6 +14,7 @@ import { pruneSelection } from '@/features/guests/utils/guest-selection';
 import { rsvpHeadcounts } from '@/features/guests/utils/rsvp-headcounts';
 import { useRecordPackage } from '@/features/billing';
 import { useGuestListParams } from './use-guest-list-params';
+import { useNumberProblems } from '../components/number-problems';
 import { useDeferredDelete } from './use-deferred-delete';
 
 const filterOf = (
@@ -79,12 +80,18 @@ export function useGuestListView(
   );
   const outsideOnly = params.outside && outsideCount > 0;
 
+  // Number Problems (ADR 0061), for the `?issue=numbers` scope from Home.
+  const numberProblems = useNumberProblems();
+  const numberProblemIds = useMemo(() => new Set(numberProblems.keys()), [numberProblems]);
+
   const scoped = useMemo(() => {
-    const issueScoped = params.issue ? scopeToGuestIssue(guests, params.issue) : guests;
+    const issueScoped = params.issue
+      ? scopeToGuestIssue(guests, params.issue, numberProblemIds)
+      : guests;
     return outsideOnly
       ? issueScoped.filter((guest) => outsideIds.has(guest.id))
       : issueScoped;
-  }, [guests, params.issue, outsideOnly, outsideIds]);
+  }, [guests, params.issue, numberProblemIds, outsideOnly, outsideIds]);
 
   // The server's record sets, kept to the records still on the list.
   const liveIds = useMemo(

@@ -27,6 +27,9 @@ import type { MarketingCapHold } from './marketing-cap-retry';
  *   happened. Listed in the table and excluded from the audience total.
  * - `outside_package`: targeted, but the Guest Record was outside the Record
  *   Package when the Schedule sent (ADR 0027). Listed and excluded the same way.
+ * - `dead_number` / `wrong_person`: targeted, but a call had proved the number
+ *   dead or someone else's, so nothing was sent (ADR 0061). Listed and excluded
+ *   the same way.
  */
 export type GuestDeliveryOutcome =
   | 'whatsapp'
@@ -35,7 +38,17 @@ export type GuestDeliveryOutcome =
   | 'sms_on_its_way'
   | 'not_delivered'
   | 'no_phone'
-  | 'outside_package';
+  | 'outside_package'
+  | 'dead_number'
+  | 'wrong_person';
+
+/** The outcomes of a Delivery nothing was sent for, each with its own reason. */
+export const NOT_SENT_OUTCOMES = ['no_phone', 'outside_package', 'dead_number', 'wrong_person'] as const;
+export type NotSentOutcome = (typeof NOT_SENT_OUTCOMES)[number];
+
+export function isNotSentOutcome(outcome: string | null | undefined): outcome is NotSentOutcome {
+  return NOT_SENT_OUTCOMES.includes(outcome as NotSentOutcome);
+}
 
 /**
  * One message on one channel, as the Owner may see it: which channel, and how
@@ -144,7 +157,7 @@ export function toDeliveryOutcome(
     case 'failed':
       return 'not_delivered';
     case 'not_sent':
-      return notSentReason === 'outside_package' ? 'outside_package' : 'no_phone';
+      return isNotSentOutcome(notSentReason) ? notSentReason : 'no_phone';
     default:
       // pending: reserved just before sending, the attempt not recorded yet
       return 'on_its_way';

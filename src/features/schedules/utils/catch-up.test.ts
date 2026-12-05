@@ -151,6 +151,23 @@ describe('splitCatchUp', () => {
     assert.equal(split.excluded[0].reason, 'sms_abroad');
   });
 
+  it('excludes a Dead Number and a Wrong Person, but offers Unreachable by Message', () => {
+    const split = splitCatchUp({
+      ...base,
+      numberProblems: new Map([
+        ['dead', 'dead_number'],
+        ['wrong', 'wrong_person'],
+        ['unreachable', 'unreachable_by_message'],
+      ] as const),
+      guests: [guest('dead'), guest('wrong'), guest('unreachable')],
+    });
+    assert.deepEqual(split.eligible.map((g) => g.id), ['unreachable']);
+    assert.deepEqual(split.excluded.map((g) => [g.id, g.reason]).sort(), [
+      ['dead', 'dead_number'],
+      ['wrong', 'wrong_person'],
+    ]);
+  });
+
   it('lists the late additions first, newest first', () => {
     const split = splitCatchUp({
       ...base,

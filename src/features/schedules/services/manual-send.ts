@@ -125,7 +125,9 @@ export async function sendSelectedDeliveries(
   // Records the sending gate left out (ADR 0027) are skipped too, and named in the
   // message so an Operator is not left guessing why a picked guest got nothing.
   const outsidePackage = render.outsidePackage;
-  const skippedCount = inFlight + outsidePackage;
+  // A Dead Number or a Wrong Person is skipped the same way (ADR 0061).
+  const numberProblems = render.numberProblems;
+  const skippedCount = inFlight + outsidePackage + numberProblems;
 
   for (const row of rows) {
     const payload = parseSendPayload(row.send_payload);
@@ -172,7 +174,8 @@ export async function sendSelectedDeliveries(
         ? `נשלח ל-${sentCount === 1 ? 'רשומת אורח אחת' : `${sentCount} רשומות אורחים`}` +
           (failedCount ? `, ${failedCount} נכשלו` : '') +
           (inFlight ? `, ${inFlight} כבר בדרך` : '') +
-          (outsidePackage ? `, ${outsidePackage} מחוץ לחבילת הרשומות` : '')
+          (outsidePackage ? `, ${outsidePackage} מחוץ לחבילת הרשומות` : '') +
+          (numberProblems ? `, ${numberProblems} עם מספר לא מחובר או לא נכון` : '')
         : 'שום דבר לא נשלח',
     sentCount,
     failedCount,

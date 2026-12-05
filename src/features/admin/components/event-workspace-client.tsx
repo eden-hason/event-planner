@@ -243,7 +243,7 @@ function TimelineRow({ row, eventId, sendingEnabled }: { row: EventTimelineRow; 
             <CollapsibleContent className="flex flex-col gap-1 border-t px-3.5 py-2.5 text-[12px]">
               {successful.map((delivery) => (
                 <div key={delivery.id} className="flex items-center justify-between gap-3">
-                  <p>{delivery.guestName} · {deliveryStatusLabel(delivery.status)}{delivery.handDelivered ? ' ידנית' : ''}</p>
+                  <p>{delivery.guestName} · {deliveryStatusLabel(delivery.status, delivery.notSentReason)}{delivery.handDelivered ? ' ידנית' : ''}</p>
                   <HandDeliveryActions delivery={delivery} />
                 </div>
               ))}
@@ -363,7 +363,7 @@ function DeliveryChoice({ delivery, selected, onToggle }: {
         <span className="min-w-0 flex-1">
           <span className="font-medium">{delivery.guestName}</span>
           <span className="text-muted-foreground ms-2">
-            {delivery.guestPhone ?? 'אין טלפון'} · {deliveryStatusLabel(delivery.status)}
+            {delivery.guestPhone ?? 'אין טלפון'} · {deliveryStatusLabel(delivery.status, delivery.notSentReason)}
             {delivery.handDelivered ? ' ידנית' : delivery.channel === 'sms' ? ' ב-SMS' : ''}
             {delivery.status === 'failed' && delivery.hasSmsAttempt ? ' · נוסה גם ב-SMS' : ''}
           </span>

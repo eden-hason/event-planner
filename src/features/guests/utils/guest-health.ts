@@ -11,9 +11,11 @@
 
 /**
  * The `?issue=` values that scope the guest list. `no-phone` is not one of
- * them: it hands off to the list's own no-phone filter.
+ * them: it hands off to the list's own no-phone filter. `numbers` is the records
+ * whose number has a Number Problem (ADR 0061), from Home's "numbers need
+ * attention" action.
  */
-const GUEST_ISSUES = ['duplicates', 'all'] as const;
+const GUEST_ISSUES = ['duplicates', 'all', 'numbers'] as const;
 export type GuestIssue = (typeof GUEST_ISSUES)[number];
 export const NO_PHONE_ISSUE = 'no-phone';
 
@@ -58,11 +60,17 @@ export function findGuestIssues(
   return { duplicateIds, noPhoneIds };
 }
 
-/** The guests `issue` flags: likely duplicates, or those plus Guest Records with no phone. */
+/**
+ * The guests `issue` flags: likely duplicates, those plus Guest Records with no
+ * phone, or the records whose number has a Number Problem - which the database
+ * works out, so the caller passes them in.
+ */
 export function scopeToGuestIssue<T extends { id: string; name: string; phone?: string | null }>(
   guests: T[],
   issue: GuestIssue,
+  numberProblemIds: ReadonlySet<string> = new Set(),
 ): T[] {
+  if (issue === 'numbers') return guests.filter((guest) => numberProblemIds.has(guest.id));
   const { duplicateIds, noPhoneIds } = findGuestIssues(guests);
   return guests.filter(
     (guest) => duplicateIds.has(guest.id) || (issue === 'all' && noPhoneIds.has(guest.id)),

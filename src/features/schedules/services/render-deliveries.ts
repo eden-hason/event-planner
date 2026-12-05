@@ -15,6 +15,8 @@ import { MAPPED_EVENT_COLUMNS, mapEventRow, type MappedEvent } from './map-event
 import { loadIsFollowUpConfirmation } from './confirmation-round';
 import { recordNotSent, reserveDeliveries } from './deliveries';
 import { loadOutsidePackageIds } from '@/features/billing/services';
+import { loadNumberProblems } from '@/features/guests/services/number-problems';
+import { stopsSending } from '@/features/guests/utils/number-problems';
 import { canReceiveSms, toE164 } from '@/lib/phone';
 import {
   includesGiftButton,
@@ -68,6 +70,8 @@ export type RenderDeliveriesResult =
       schedule: ScheduleApp;
       /** Targeted Guest Records skipped because they are outside the Record Package */
       outsidePackage: number;
+      /** Targeted Guest Records skipped as a Dead Number or a Wrong Person (ADR 0061) */
+      numberProblems: number;
     }
   | { ok: false; reason: string };
 
@@ -117,6 +121,7 @@ type PreparedAudience =
       groups: Map<string, GroupApp>;
       tables: Map<string, { tableNumber: number; label: string | null }>;
       outsideCount: number;
+      stoppedCount: number;
     }
   | { ok: false; reason: string };
 
@@ -165,7 +170,15 @@ async function prepareAudience(
   const outside = targeted.filter((guest) => outsideIds.has(guest.id));
   const inside = targeted.filter((guest) => !outsideIds.has(guest.id));
 
-  const reachable = inside.filter((guest) => usablePhone(guest.phone));
+  // A Dead Number or a Wrong Person gets nothing until the Owner edits the number
+  // (ADR 0061): a dead line wastes a WhatsApp and an SMS on every Schedule, and a
+  // stranger keeps getting the invitation and can answer for the Guest. Hand-picked
+  // sends too - there is no override, editing the number is the way back.
+  const problems = await loadNumberProblems(supabase, schedule.eventId);
+  if (!problems) return { ok: false, reason: 'Could not check guest numbers' };
+  const withPhone = inside.filter((guest) => usablePhone(guest.phone));
+  const stopped = withPhone.filter((guest) => stopsSending(problems.get(guest.id)));
+  const reachable = withPhone.filter((guest) => !stopsSending(problems.get(guest.id)));
 
   // Skipped guests are a fact the Owner needs to see ("never got it - no phone
   // number", "outside the package"), not just a number in a summary. Only
@@ -180,6 +193,10 @@ async function prepareAudience(
       if (unreachable.length > 0) {
         await recordNotSent(supabase, scheduleId, unreachable.map((g) => g.id), 'scheduled', 'no_phone');
       }
+      for (const reason of ['dead_number', 'wrong_person'] as const) {
+        const ids = stopped.filter((g) => problems.get(g.id) === reason).map((g) => g.id);
+        if (ids.length > 0) await recordNotSent(supabase, scheduleId, ids, 'scheduled', reason);
+      }
     } catch (error) {
       console.error('[render] Could not record not-sent deliveries:', error);
     }
@@ -188,7 +205,15 @@ async function prepareAudience(
   if (inside.length === 0) {
     return { ok: false, reason: 'Every targeted guest record is outside the record package' };
   }
-  if (reachable.length === 0) return { ok: false, reason: 'No guests with valid phone numbers' };
+  if (reachable.length === 0) {
+    return {
+      ok: false,
+      reason:
+        stopped.length > 0
+          ? 'Every targeted guest with a phone has a dead or wrong number'
+          : 'No guests with valid phone numbers',
+    };
+  }
 
   // Reserve before rendering: the RSVP token is part of the message, and a
   // guest who already has a Delivery for this Schedule keeps theirs (ADR 0011).
@@ -204,7 +229,15 @@ async function prepareAudience(
     groups: rules.needGroups,
   });
 
-  return { ok: true, reachable, reserved, groups, tables, outsideCount: outside.length };
+  return {
+    ok: true,
+    reachable,
+    reserved,
+    groups,
+    tables,
+    outsideCount: outside.length,
+    stoppedCount: stopped.length,
+  };
 }
 
 export async function renderScheduleDeliveries(
@@ -301,7 +334,7 @@ export async function renderScheduleDeliveries(
     needGroups: true,
   });
   if (!audience.ok) return audience;
-  const { reachable, reserved, groups, tables, outsideCount } = audience;
+  const { reachable, reserved, groups, tables, outsideCount, stoppedCount } = audience;
 
   // Render every message in full before the caller queues any of them. A
   // content error is the whole Schedule's problem, so it fails here as one
@@ -336,7 +369,7 @@ export async function renderScheduleDeliveries(
   }
 
   if (rendered.length === 0) return { ok: false, reason: 'No deliveries could be prepared' };
-  return { ok: true, rendered, schedule, outsidePackage: outsideCount };
+  return { ok: true, rendered, schedule, outsidePackage: outsideCount, numberProblems: stoppedCount };
 }
 
 /**
@@ -362,7 +395,7 @@ async function renderMessagePlanDeliveries(
     needGroups: false,
   });
   if (!audience.ok) return audience;
-  const { reachable, reserved, tables, outsideCount } = audience;
+  const { reachable, reserved, tables, outsideCount, stoppedCount } = audience;
 
   const siteUrl = publicSiteUrl();
   const rendered: RenderedDelivery[] = [];
@@ -388,5 +421,5 @@ async function renderMessagePlanDeliveries(
   }
 
   if (rendered.length === 0) return { ok: false, reason: 'No deliveries could be prepared' };
-  return { ok: true, rendered, schedule, outsidePackage: outsideCount };
+  return { ok: true, rendered, schedule, outsidePackage: outsideCount, numberProblems: stoppedCount };
 }

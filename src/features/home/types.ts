@@ -20,6 +20,7 @@ export type GuestStats = {
 export type RankedActionKey =
   | 'package'
   | 'planAsk'
+  | 'numbers'
   | 'details'
   | 'groups'
   | 'invitationImage'
@@ -60,6 +61,11 @@ export type FeaturedActionFacts = {
    * dated, so nothing will ever ask its Guests anything (ADR 0029).
    */
   noAskPlanned: boolean;
+  /**
+   * Guest Records whose number has a Number Problem (ADR 0061): a Dead Number or a
+   * Wrong Person, which get no messages, or Unreachable by Message.
+   */
+  numberProblems: number;
 };
 
 export type StatusStripData = {

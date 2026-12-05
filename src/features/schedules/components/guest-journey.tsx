@@ -10,8 +10,10 @@ import {
   IconMessage,
   IconPackage,
   IconPhoneOff,
+  IconPhoneX,
   IconSend,
   IconUserCheck,
+  IconUserQuestion,
   IconX,
   type Icon,
 } from '@tabler/icons-react';
@@ -56,6 +58,10 @@ function stepLook(step: JourneyStep): { icon: Icon; tone: ResultTone } {
       return { icon: IconPhoneOff, tone: 'neutral' };
     case 'outside_package':
       return { icon: IconPackage, tone: 'pending' };
+    case 'dead_number':
+      return { icon: IconPhoneX, tone: 'pending' };
+    case 'wrong_person':
+      return { icon: IconUserQuestion, tone: 'pending' };
   }
 }
 
@@ -138,6 +144,10 @@ export function GuestJourneySteps({
           label: t('journey.outsidePackage'),
           meta: t('journey.outsidePackageMeta'),
         };
+      case 'dead_number':
+        return { label: t('journey.deadNumber'), meta: t('journey.deadNumberMeta') };
+      case 'wrong_person':
+        return { label: t('journey.wrongPerson'), meta: t('journey.wrongPersonMeta') };
       case 'confirmed':
         return {
           label: t('journey.confirmed'),

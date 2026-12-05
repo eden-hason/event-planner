@@ -79,6 +79,8 @@ const STATE_TONE: Record<CommunicationState, ResultTone> = {
   not_delivered: 'bad',
   no_phone: 'pending',
   outside_package: 'pending',
+  dead_number: 'pending',
+  wrong_person: 'pending',
   added_after: 'pending',
   not_in_audience: 'neutral',
   will_get: 'info',

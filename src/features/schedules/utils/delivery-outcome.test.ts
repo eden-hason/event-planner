@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 // prettier-ignore
 // @ts-expect-error Node's type-stripping test runner requires the source extension
-import { toDeliverySteps } from './delivery-outcome.ts';
+import { toDeliveryOutcome, toDeliverySteps } from './delivery-outcome.ts';
 // prettier-ignore
 // @ts-expect-error Node's type-stripping test runner requires the source extension
 import { buildJourney } from './schedule-results.ts';
@@ -66,4 +66,12 @@ test("the Owner's activity for a guest who replied: sent, delivered by reply, th
       ['confirmed', false],
     ],
   );
+});
+
+test('a send held back for a Number Problem reads as that, and its journey is one step', () => {
+  assert.equal(toDeliveryOutcome('not_sent', null, 'dead_number'), 'dead_number');
+  assert.equal(toDeliveryOutcome('not_sent', null, 'wrong_person'), 'wrong_person');
+  assert.equal(toDeliveryOutcome('not_sent', null, 'something_else'), 'no_phone');
+  const journey = buildJourney({ delivery: 'wrong_person', steps: [] } as never);
+  assert.deepEqual(journey, [{ kind: 'wrong_person' }]);
 });

@@ -1,6 +1,8 @@
 import { canReceiveSms, isValidPhone } from '@/lib/phone';
 import type { MessagePlan } from './message-plan-kind';
 import { inAudience } from './audience';
+import type { NumberProblem } from '@/features/guests/types';
+import { stopsSending } from '@/features/guests/utils/number-problems';
 
 /**
  * Sending a Schedule that already went out to the Guest Records it never
@@ -34,14 +36,17 @@ export type CatchUpDeliveryRow = {
 };
 
 /** Why an older record never got it, when it was in the audience at the time */
-export type CatchUpNote = 'no_phone' | 'outside_package' | 'other';
+export type CatchUpNote = 'no_phone' | 'outside_package' | 'dead_number' | 'wrong_person' | 'other';
 
 /** Why a guest who never got it cannot be caught up */
 export type CatchUpExclusion =
   | 'failed'
   | 'outside_package'
   | 'no_phone'
-  | 'sms_abroad';
+  | 'sms_abroad'
+  /** A Dead Number or a Wrong Person: nothing goes to it until the number is edited (ADR 0061) */
+  | 'dead_number'
+  | 'wrong_person';
 
 /** Why a Schedule cannot be caught up on at all */
 export type CatchUpRejection =
@@ -102,7 +107,10 @@ export function phoneProblemFor(channel: string | null) {
 const REACHED = new Set(['sent', 'delivered', 'read']);
 
 function noteFor(notSentReason: string | null): CatchUpNote {
-  return notSentReason === 'no_phone' || notSentReason === 'outside_package'
+  return notSentReason === 'no_phone' ||
+    notSentReason === 'outside_package' ||
+    notSentReason === 'dead_number' ||
+    notSentReason === 'wrong_person'
     ? notSentReason
     : 'other';
 }
@@ -139,6 +147,8 @@ export function classifyCatchUp(
     outside: boolean;
     /** Why this phone cannot receive the Schedule, or null - see phoneProblemFor */
     phoneProblem: (phone: string | null) => CatchUpExclusion | null;
+    /** The current number's Number Problem, if any (ADR 0061) */
+    numberProblem?: NumberProblem | null;
     /** When the Schedule went out, to mark who joined after it */
     sentAt: string | null;
   },
@@ -165,6 +175,10 @@ export function classifyCatchUp(
   if (context.outside) return { kind: 'excluded', reason: 'outside_package' };
   const problem = context.phoneProblem(guest.phone);
   if (problem) return { kind: 'excluded', reason: problem };
+  // The send would skip it anyway (prepareAudience), so it is not offered.
+  if (stopsSending(context.numberProblem)) {
+    return { kind: 'excluded', reason: context.numberProblem };
+  }
 
   return {
     kind: 'eligible',
@@ -180,9 +194,11 @@ export function splitCatchUp(params: {
   /** Records outside the Record Package (ADR 0027) - never sent to */
   outsideIds: ReadonlySet<string>;
   phoneProblem: (phone: string | null) => CatchUpExclusion | null;
+  /** Number Problems by Guest (ADR 0061) */
+  numberProblems?: ReadonlyMap<string, NumberProblem>;
   sentAt: string | null;
 }): CatchUpSplit {
-  const { guests, targetStatus, outsideIds, phoneProblem, sentAt } = params;
+  const { guests, targetStatus, outsideIds, phoneProblem, numberProblems, sentAt } = params;
   const byGuest = new Map(params.deliveries.map((row) => [row.guestId, row]));
 
   let audienceCount = 0;
@@ -196,6 +212,7 @@ export function splitCatchUp(params: {
       targetStatus,
       outside: outsideIds.has(guest.id),
       phoneProblem,
+      numberProblem: numberProblems?.get(guest.id) ?? null,
       sentAt,
     });
     if (standing.kind === 'not_in_audience') continue;

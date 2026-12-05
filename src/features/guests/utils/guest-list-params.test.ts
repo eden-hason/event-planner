@@ -67,6 +67,12 @@ test('a health-check issue sorts by name so duplicates sit together', () => {
   assert.equal(params.sort, 'name_asc');
 });
 
+test('the numbers issue scopes the list to Number Problems, sorted by name', () => {
+  const params = parse('issue=numbers');
+  assert.equal(params.issue, 'numbers');
+  assert.equal(params.sort, 'name_asc');
+});
+
 test('an explicit sort wins over the issue default', () => {
   assert.equal(parse('issue=duplicates&sort=rsvp').sort, 'rsvp');
 });

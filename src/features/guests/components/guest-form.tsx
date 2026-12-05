@@ -241,6 +241,7 @@ export function GuestForm({
 
     if (isEditMode && guest?.id) {
       formData.append('id', guest.id);
+      if (phoneEdited.current) formData.append('phoneEdited', '1');
     }
 
     Object.entries(values).forEach(([key, value]) => {
@@ -339,6 +340,10 @@ export function GuestForm({
     />
   );
 
+  // Any edit of the phone field, even one that ends on the same number, is the
+  // Owner checking it: the save tells the server so (ADR 0061).
+  const phoneEdited = React.useRef(false);
+
   const phoneField = (
     <FormField
       control={form.control}
@@ -354,6 +359,10 @@ export function GuestForm({
               className="rtl:text-right"
               {...field}
               value={field.value || ''}
+              onChange={(event) => {
+                phoneEdited.current = true;
+                field.onChange(event);
+              }}
             />
           </FormControl>
           <FormMessage />

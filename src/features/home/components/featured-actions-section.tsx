@@ -55,7 +55,9 @@ export async function FeaturedActionsSection({ eventId }: { eventId: string }) {
     label:
       key === 'package'
         ? t('package.label', { count: facts.recordsOverPackage })
-        : t(`${key}.label`),
+        : key === 'numbers'
+          ? t('numbers.label', { count: facts.numberProblems })
+          : t(`${key}.label`),
     why: why(key),
   }));
 

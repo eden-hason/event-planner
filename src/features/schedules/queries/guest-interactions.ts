@@ -303,12 +303,15 @@ export async function getScheduleInteractionData(
 
   const noPhone = count('no_phone');
   const outsidePackage = count('outside_package');
+  // A Dead Number or Wrong Person was never sent to (ADR 0061): listed, and left out
+  // of the audience like a record outside the package.
+  const numberProblems = count('dead_number') + count('wrong_person');
   const asked = withDelivery.filter((g) => !g.notAsked);
   const askedCount = (outcome: GuestDeliveryOutcome) =>
     asked.filter((g) => g.delivery === outcome).length;
 
   const summary = {
-    audience: withDelivery.length - noPhone - outsidePackage,
+    audience: withDelivery.length - noPhone - outsidePackage - numberProblems,
     reached: count('whatsapp') + count('sms'),
     reachedWhatsapp: count('whatsapp'),
     reachedSms: count('sms'),
@@ -321,7 +324,12 @@ export async function getScheduleInteractionData(
     excludedOutsidePackage: outsidePackage,
     seen: guests.filter((g) => g.seen).length,
     seenCapable,
-    askedAudience: asked.length - askedCount('no_phone') - askedCount('outside_package'),
+    askedAudience:
+      asked.length -
+      askedCount('no_phone') -
+      askedCount('outside_package') -
+      askedCount('dead_number') -
+      askedCount('wrong_person'),
     askedReached: askedCount('whatsapp') + askedCount('sms'),
     confirmed: confirmedGuestRecords.length,
     confirmedGuests: confirmedGuestRecords.reduce(

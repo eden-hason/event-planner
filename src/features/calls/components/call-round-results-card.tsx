@@ -9,7 +9,7 @@ import { roundProgress } from '../utils/round-results';
 import { CallProgressBar } from './call-progress-bar';
 
 type Tile = {
-  key: 'confirmed' | 'declined' | 'noAnswer';
+  key: 'confirmed' | 'declined' | 'noAnswer' | 'wrongNumber';
   records: number;
   people: number;
   className: string;
@@ -63,6 +63,18 @@ export async function CallRoundResultsCard({
       className: 'bg-muted text-muted-foreground',
       dot: 'bg-muted-foreground/60',
     },
+    // Only once a call has found one: a fourth tile of zeros on every round says nothing.
+    ...(summary.wrongNumber > 0
+      ? [
+          {
+            key: 'wrongNumber' as const,
+            records: summary.wrongNumber,
+            people: people.wrongNumber,
+            className: 'bg-warning-tint text-warning-strong',
+            dot: 'bg-warning',
+          },
+        ]
+      : []),
   ];
 
   const time = results.lastUpdatedAt

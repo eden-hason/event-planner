@@ -43,3 +43,5 @@ export {
   scopeToGuestIssue,
   type GuestIssue,
 } from './guest-health';
+
+export { isNumberProblem, stopsSending, toNumberProblemMap } from './number-problems';

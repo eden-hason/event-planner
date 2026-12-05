@@ -25,6 +25,7 @@ import { amountDisplay } from '@/features/guests/utils/guest-amount';
 import { formatPhone } from '@/lib/phone';
 import { cn } from '@/lib/utils';
 import { OutsidePackageTag } from '../package';
+import { NumberProblemTag } from '../number-problems';
 
 /**
  * Fixed row height: the list is virtualized, so rows must never grow. Set
@@ -153,6 +154,7 @@ export function GuestMobileCard({
         <ItemTitle className="w-full min-w-0 text-[15px] font-semibold">
           <span className="truncate">{guest.name}</span>
           {outside && <OutsidePackageTag />}
+          <NumberProblemTag guestId={guest.id} />
         </ItemTitle>
         <ItemDescription className="truncate text-[13px] leading-[18px]">
           {guest.phone ? (

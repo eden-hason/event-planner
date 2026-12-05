@@ -14,6 +14,7 @@ import {
   IconGift,
   IconList,
   IconMessage,
+  IconPhoneX,
   IconPhoto,
   IconPlus,
   IconSettings,
@@ -48,6 +49,7 @@ const ACTION_UI: Record<
 > = {
   package: { icon: IconAlertTriangle, urgent: true },
   planAsk: { icon: IconCalendarPlus, path: 'schedules', urgent: true },
+  numbers: { icon: IconPhoneX, path: 'guests?issue=numbers', urgent: true },
   details: { icon: IconSettings, path: 'details' },
   groups: { icon: IconList, path: 'guests?tab=groups' },
   invitationImage: { icon: IconPhoto, path: 'details' },

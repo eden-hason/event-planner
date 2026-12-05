@@ -93,3 +93,10 @@ export type WhatsAppImportState = {
  * as saved, or moving on Save.
  */
 export type MembershipStanding = 'in' | 'out' | 'joining' | 'leaving';
+
+/**
+ * What is proved wrong with a Guest's current phone number (CONTEXT.md: Number
+ * Problem, ADR 0061). Derived by `public.event_number_problems`, never stored.
+ */
+export const NUMBER_PROBLEMS = ['wrong_person', 'dead_number', 'unreachable_by_message'] as const;
+export type NumberProblem = (typeof NUMBER_PROBLEMS)[number];

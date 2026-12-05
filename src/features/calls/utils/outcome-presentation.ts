@@ -29,6 +29,13 @@ const NEUTRAL: CallOutcomePresentation = {
   text: 'text-muted-foreground',
 };
 
+const WRONG_NUMBER: CallOutcomePresentation = {
+  chip: 'bg-warning-tint text-warning-strong',
+  filled: 'bg-warning-strong text-background',
+  accent: 'text-warning',
+  text: 'text-warning-strong',
+};
+
 const PRESENTATION: Record<CallOutcome, CallOutcomePresentation> = {
   confirmed: {
     chip: rsvpPresentation('confirmed').chip,
@@ -48,6 +55,13 @@ const PRESENTATION: Record<CallOutcome, CallOutcomePresentation> = {
    * still pending - the two sit side by side in the Owner's results list.
    */
   no_answer: NEUTRAL,
+  /*
+   * Not connected and wrong person say nothing about the Guest, only that the
+   * number is wrong (ADR 0061): the Owner has something to fix, so they take
+   * the warning hue rather than an RSVP one.
+   */
+  not_connected: WRONG_NUMBER,
+  wrong_person: WRONG_NUMBER,
 };
 
 export function callOutcomePresentation(

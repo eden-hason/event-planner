@@ -20,6 +20,7 @@ const settled: FeaturedActionFacts = {
   expenseCount: 1,
   recordsOverPackage: 0,
   noAskPlanned: false,
+  numberProblems: 0,
 };
 
 describe('no ask planned', () => {
@@ -77,5 +78,30 @@ describe('test message', () => {
       collaboratorCount: 1,
     });
     assert.deepEqual(ranked, ['test', 'package', 'planAsk', 'details']);
+  });
+});
+
+describe('number problems', () => {
+  it('is not offered while every number is fine', () => {
+    assert.ok(!rankFeaturedActions(settled).includes('numbers'));
+  });
+
+  it('is offered for a single problem, on a list of any size', () => {
+    assert.equal(
+      rankFeaturedActions({ ...settled, guestRecords: 3, numberProblems: 1 })[0],
+      'numbers',
+    );
+  });
+
+  it('follows the package and the ask warnings, ahead of every setup step', () => {
+    const ranked = rankFeaturedActions({
+      ...settled,
+      numberProblems: 4,
+      recordsOverPackage: 2,
+      noAskPlanned: true,
+      detailsComplete: false,
+      collaboratorCount: 1,
+    });
+    assert.deepEqual(ranked.slice(0, 3), ['package', 'planAsk', 'numbers']);
   });
 });

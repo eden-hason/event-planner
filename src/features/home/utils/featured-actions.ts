@@ -25,8 +25,12 @@ const FIRST_TIER: readonly RankedActionKey[] = ['test'];
  *
  * An Event with no ask dated is the same failure at its widest: no Guest is ever
  * invited or asked for an answer until the Owner picks a date (ADR 0029).
+ *
+ * Numbers with a Number Problem are the same failure one Guest at a time: a dead or
+ * wrong number gets nothing until the Owner fixes it (ADR 0061). No minimum list
+ * size, unlike the Health Check - one wrong number is already a Guest missing out.
  */
-const BLOCKING_TIER: readonly RankedActionKey[] = ['package', 'planAsk'];
+const BLOCKING_TIER: readonly RankedActionKey[] = ['package', 'planAsk', 'numbers'];
 
 /** Tier 1, in priority order: every unfinished setup step outranks everything else. */
 const SETUP_TIER: readonly RankedActionKey[] = [
@@ -49,6 +53,7 @@ const FALLBACK: readonly FallbackActionKey[] = ['addGuest', 'ai', 'viewList'];
 const ELIGIBLE: Record<RankedActionKey, (f: FeaturedActionFacts) => boolean> = {
   package: (f) => f.recordsOverPackage > 0,
   planAsk: (f) => f.noAskPlanned,
+  numbers: (f) => f.numberProblems > 0,
   details: (f) => !f.detailsComplete,
   groups: (f) => f.guestRecords > 0 && f.groupCount === 0,
   invitationImage: (f) => !f.hasInvitationImage,

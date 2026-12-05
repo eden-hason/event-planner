@@ -1,5 +1,7 @@
 import { getEffectiveClient } from '@/lib/supabase/admin';
 import { phoneComparisonKey } from '@/lib/phone';
+import { loadNumberProblems } from '../services/number-problems';
+import type { NumberProblem } from '../types';
 import {
   DbToAppTransformerSchema,
   GuestApp,
@@ -190,3 +192,17 @@ export const getGuestCountsByEvent = async (
     return {};
   }
 };
+
+/**
+ * The Event's Number Problems (ADR 0061), by Guest Record, for the guest list's
+ * badges, its `?issue=numbers` scope and the drawer. A plain object so it crosses
+ * to the client; empty when the lookup fails, which hides the badges rather than
+ * the list.
+ */
+export async function getEventNumberProblems(
+  eventId: string,
+): Promise<Record<string, NumberProblem>> {
+  const { supabase } = await getEffectiveClient();
+  const problems = await loadNumberProblems(supabase, eventId);
+  return problems ? Object.fromEntries(problems) : {};
+}

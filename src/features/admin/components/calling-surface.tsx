@@ -4,7 +4,7 @@ import { useMemo, useOptimistic, useState, useTransition } from 'react';
 import { Surface } from './band';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Search, Info, Minus, Plus, Bus } from 'lucide-react';
+import { Search, Info, Minus, Plus, Bus, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -33,6 +33,15 @@ const OUTCOME_LABELS: Record<CallOutcome, string> = {
   no_answer: 'לא ענו',
   confirmed: 'אישרו',
   declined: 'לא מגיעים',
+  not_connected: 'המספר לא מחובר',
+  wrong_person: 'לא האדם הנכון',
+};
+
+/** Why a record left the worklist, and the marker on one that messages cannot reach (ADR 0061). */
+const NUMBER_PROBLEM_LABELS: Record<NonNullable<RoundGuestRow['numberProblem']>, string> = {
+  dead_number: 'המספר לא מחובר',
+  wrong_person: 'המספר שייך למישהו אחר',
+  unreachable_by_message: 'הודעות לא מגיעות',
 };
 
 /** The filter chips, and the label each one shows - the label is the identifier. */
@@ -43,6 +52,8 @@ const FILTERS = [
   OUTCOME_LABELS.no_answer,
   OUTCOME_LABELS.confirmed,
   OUTCOME_LABELS.declined,
+  OUTCOME_LABELS.not_connected,
+  OUTCOME_LABELS.wrong_person,
 ] as const;
 type Filter = (typeof FILTERS)[number];
 
@@ -51,6 +62,8 @@ const FILTER_OUTCOME: Record<Exclude<Filter, typeof ALL>, CallOutcome | null> = 
   [OUTCOME_LABELS.no_answer]: 'no_answer',
   [OUTCOME_LABELS.confirmed]: 'confirmed',
   [OUTCOME_LABELS.declined]: 'declined',
+  [OUTCOME_LABELS.not_connected]: 'not_connected',
+  [OUTCOME_LABELS.wrong_person]: 'wrong_person',
 };
 
 /*
@@ -86,6 +99,18 @@ const OUTCOME_STYLES: Record<CallOutcome, { idle: string; active: string }> = {
   declined: {
     idle: callOutcomePresentation('declined').chip,
     active: callOutcomePresentation('declined').filled,
+  },
+  /*
+   * The number is wrong, not the Guest's answer (ADR 0061): the RSVP stays as it
+   * is, and the Guest leaves later rounds until the Owner edits the number.
+   */
+  not_connected: {
+    idle: callOutcomePresentation('not_connected').chip,
+    active: callOutcomePresentation('not_connected').filled,
+  },
+  wrong_person: {
+    idle: callOutcomePresentation('wrong_person').chip,
+    active: callOutcomePresentation('wrong_person').filled,
   },
 };
 
@@ -161,7 +186,7 @@ function OutcomeCell({
                   type="button"
                   disabled={disabled}
                   className={cn(
-                    'rounded-md border px-2 py-1 text-[12.5px] font-medium disabled:opacity-60',
+                    'rounded-md border px-2 py-1 text-[12.5px] font-medium whitespace-nowrap disabled:opacity-60',
                     confirmed || open
                       ? OUTCOME_STYLES.confirmed.active
                       : OUTCOME_STYLES.confirmed.idle,
@@ -228,6 +253,20 @@ function OutcomeCell({
           );
         }
 
+        // The two number outcomes share one button and its menu, so a row keeps
+        // to one line. Rendered once, in the first one's place.
+        if (outcome === 'wrong_person') return null;
+        if (outcome === 'not_connected') {
+          return (
+            <WrongNumberButton
+              key={outcome}
+              outcome={guest.outcome}
+              disabled={disabled}
+              onPick={clickOtherOutcome}
+            />
+          );
+        }
+
         return (
           <button
             key={outcome}
@@ -235,7 +274,7 @@ function OutcomeCell({
             disabled={disabled}
             onClick={() => clickOtherOutcome(outcome)}
             className={cn(
-              'rounded-md border px-2 py-1 text-[12.5px] font-medium disabled:opacity-60',
+              'rounded-md border px-2 py-1 text-[12.5px] font-medium whitespace-nowrap disabled:opacity-60',
               guest.outcome === outcome
                 ? OUTCOME_STYLES[outcome].active
                 : OUTCOME_STYLES[outcome].idle,
@@ -246,6 +285,63 @@ function OutcomeCell({
         );
       })}
     </div>
+  );
+}
+
+const WRONG_NUMBER_OUTCOMES = ['not_connected', 'wrong_person'] as const;
+type WrongNumberOutcome = (typeof WRONG_NUMBER_OUTCOMES)[number];
+
+/**
+ * "מספר שגוי": the two outcomes that say the number is wrong rather than what
+ * the Guest answered (ADR 0061). Once one is recorded the button shows which,
+ * filled; picking it again in the menu clears it, as with every outcome.
+ */
+function WrongNumberButton({
+  outcome,
+  disabled,
+  onPick,
+}: {
+  outcome: CallOutcome | null;
+  disabled: boolean;
+  onPick: (outcome: WrongNumberOutcome) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const picked = WRONG_NUMBER_OUTCOMES.find((value) => value === outcome) ?? null;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          disabled={disabled}
+          className={cn(
+            'inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[12.5px] font-medium whitespace-nowrap disabled:opacity-60',
+            picked || open ? OUTCOME_STYLES.not_connected.active : OUTCOME_STYLES.not_connected.idle,
+          )}
+        >
+          {picked ? OUTCOME_LABELS[picked] : 'מספר שגוי'}
+          <ChevronDown className="size-3.5 opacity-70" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="flex w-auto flex-col gap-1 p-1.5">
+        {WRONG_NUMBER_OUTCOMES.map((value) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => {
+              onPick(value);
+              setOpen(false);
+            }}
+            className={cn(
+              'rounded-md px-2.5 py-1.5 text-start text-[13px] font-medium whitespace-nowrap',
+              picked === value ? OUTCOME_STYLES[value].active : 'hover:bg-accent',
+            )}
+          >
+            {OUTCOME_LABELS[value]}
+          </button>
+        ))}
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -280,7 +376,7 @@ function TransportationCell({
             aria-pressed={active}
             onClick={() => onSave(active ? null : option)}
             className={cn(
-              'rounded-md border px-2 py-1 text-[12.5px] font-medium disabled:opacity-60',
+              'rounded-md border px-2 py-1 text-[12.5px] font-medium whitespace-nowrap disabled:opacity-60',
               active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
             )}
           >
@@ -289,6 +385,43 @@ function TransportationCell({
         );
       })}
     </div>
+  );
+}
+
+/**
+ * Records left out of the worklist because a call already proved the number dead
+ * or someone else's (ADR 0061). Collapsed: there is nothing to do with them here -
+ * the Owner edits the number, and the record comes back on its own.
+ */
+function SkippedRecords({ rows }: { rows: RoundGuestRow[] }) {
+  return (
+    <details className="group bg-card rounded-lg border">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[13px] font-medium">
+        <ChevronDown className="text-muted-foreground size-3.5 transition-transform group-open:rotate-180" />
+        דולגו: <span className="tabular-nums">{rows.length}</span>
+        <span className="text-muted-foreground text-[12px] font-normal">
+          מספר לא מחובר או של מישהו אחר - חוזרים לסבב כשבעלי האירוע מעדכנים מספר
+        </span>
+      </summary>
+      <ul className="border-t">
+        {rows.map((row) => (
+          <li
+            key={row.guestId}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2 text-[13px] last:border-b-0"
+          >
+            <span className="font-medium">{row.name}</span>
+            <span dir="ltr" className="text-muted-foreground font-mono text-[12.5px] tabular-nums">
+              {row.phone ? formatPhone(row.phone) : 'אין מספר טלפון'}
+            </span>
+            {row.numberProblem && (
+              <span className="bg-warning-tint text-warning-strong inline-flex h-5 items-center rounded-md px-1.5 text-[11px] font-bold">
+                {NUMBER_PROBLEM_LABELS[row.numberProblem]}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -333,7 +466,16 @@ export function CallingSurface({ round }: { round: RoundDetail }) {
       }
       return counts;
     },
-    { confirmed: 0, declined: 0, no_answer: 0, confirmedGuests: 0, transport: 0, transportGuests: 0 },
+    {
+      confirmed: 0,
+      declined: 0,
+      no_answer: 0,
+      not_connected: 0,
+      wrong_person: 0,
+      confirmedGuests: 0,
+      transport: 0,
+      transportGuests: 0,
+    },
   );
 
   const visible = useMemo(() => {
@@ -508,6 +650,14 @@ export function CallingSurface({ round }: { round: RoundDetail }) {
             value={tally.no_answer}
             className={callOutcomePresentation('no_answer').text}
           />
+          {tally.not_connected + tally.wrong_person > 0 && (
+            <Tally
+              label="מספר שגוי"
+              value={tally.not_connected + tally.wrong_person}
+              hint={`${tally.not_connected} לא מחוברים, ${tally.wrong_person} לא האדם הנכון`}
+              className={callOutcomePresentation('not_connected').text}
+            />
+          )}
           <Tally label="לא התקשרנו" value={total - called} className="text-muted-foreground" />
           {askTransportation && (
             <Tally
@@ -563,7 +713,7 @@ export function CallingSurface({ round }: { round: RoundDetail }) {
         <table
           className={cn(
             'w-full border-collapse text-[13px]',
-            askTransportation ? 'min-w-[900px]' : 'min-w-[760px]',
+            askTransportation ? 'min-w-[1020px]' : 'min-w-[880px]',
           )}
         >
           <thead>
@@ -571,7 +721,7 @@ export function CallingSurface({ round }: { round: RoundDetail }) {
               <th className="px-3 py-2 font-semibold">רשומת אורח</th>
               <th className="w-[150px] px-3 py-2 font-semibold">טלפון</th>
               <th className="w-[110px] px-3 py-2 font-semibold">סטטוס עכשיו</th>
-              <th className="w-[280px] px-3 py-2 font-semibold">תוצאת השיחה</th>
+              <th className="w-[400px] px-3 py-2 font-semibold">תוצאת השיחה</th>
               {askTransportation && (
                 <th className="w-[140px] px-3 py-2 font-semibold">
                   <span className="inline-flex items-center gap-1.5">
@@ -594,6 +744,12 @@ export function CallingSurface({ round }: { round: RoundDetail }) {
                   >
                     (x{guest.amount})
                   </span>
+                  {guest.numberProblem === 'unreachable_by_message' && (
+                    // Listed first for this: messages do not reach the number, so a call is the way.
+                    <span className="bg-warning-tint text-warning-strong ms-1.5 inline-flex h-5 items-center rounded-md px-1.5 text-[11px] font-bold whitespace-nowrap">
+                      {NUMBER_PROBLEM_LABELS.unreachable_by_message}
+                    </span>
+                  )}
                 </td>
                 <td className="px-3 py-2 font-mono text-[12.5px] tabular-nums">
                   {guest.phone ? (
@@ -653,6 +809,8 @@ export function CallingSurface({ round }: { round: RoundDetail }) {
         </table>
       </Surface>
 
+      {round.skipped.length > 0 && <SkippedRecords rows={round.skipped} />}
+
       <p className="text-muted-foreground flex items-start gap-2 text-[12.5px]">
         <Info className="mt-px size-3.5 shrink-0" />
         <span>
@@ -660,6 +818,8 @@ export function CallingSurface({ round }: { round: RoundDetail }) {
           והתוצאה היא מה שקרה בשיחה
           {askTransportation &&
             '. האירוע שואל על הסעה, ותשובה שמסמנים כאן נשמרת ברשומת האורח כמו תשובה שהאורח נתן בעצמו'}
+          . &quot;המספר לא מחובר&quot; ו&quot;לא האדם הנכון&quot; לא משנים את אישור ההגעה, והרשומה
+          יוצאת מסבבים הבאים עד שבעלי האירוע יעדכנו את המספר
         </span>
       </p>
     </div>

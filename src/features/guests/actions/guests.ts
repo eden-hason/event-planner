@@ -54,6 +54,11 @@ export async function upsertGuest(
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const parsedData: Record<string, any> = { ...rawData };
+    // The Owner touched the phone field (ADR 0061). Saving a number, even the
+    // same one, starts it over: what calls and sends proved about it before no
+    // longer counts. The trigger stamps the server's clock either way.
+    const phoneEdited = parsedData.phoneEdited === '1';
+    delete parsedData.phoneEdited;
     if (parsedData.amount && typeof parsedData.amount === 'string') {
       parsedData.amount = Number(parsedData.amount);
     }
@@ -165,7 +170,9 @@ export async function upsertGuest(
     const { error } = validatedData.id
       ? await supabase
           .from('guests')
-          .update(dbData)
+          .update(
+            phoneEdited ? { ...dbData, phone_set_at: new Date().toISOString() } : dbData,
+          )
           .eq('id', validatedData.id)
           .eq('event_id', eventId)
       : await supabase.from('guests').insert({
