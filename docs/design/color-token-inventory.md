@@ -34,7 +34,7 @@ from a different feature's design, so changing a hue means finding all of them.
    - `home-violet`, `home-violet-tint`, `home-wash` (Home)
    - `app-shell`, `app-nav*`, and the `.app-sidebar` override (Guests Desktop)
 4. **`.theme-locked-light`**: a hand-made copy of the light `:root` block for guest-facing and
-   marketing pages (used on 26 roots). It has already drifted: it has no `--app-nav*`.
+   marketing pages (used on 8 page roots). It has already drifted: it has no `--app-nav*`.
 5. **Flow palette `--kt-*`** (`[data-kt-flow]`, sign-in, onboarding sheet, Save Event page):
    brand derived from `--primary`, but its own purple-tinted ink, surfaces, borders, shadows
    and wash, as hex / rgba, light and dark.
@@ -169,7 +169,12 @@ re-points it.
    properties in `:root`, `.dark`, `.app-sidebar`, `.theme-locked-light` and
    `[data-kt-flow]`: none changed. Gradients (`--home-wash`, `--kt-wash`), the unused
    `chart-*` and the `--kt-*` hex values still hold their own values.
-2. Collapse `.theme-locked-light` into the shared light block. No visual change.
+2. **Done.** Collapse `.theme-locked-light` into the shared light block: the light block's
+   selector is now `:root, .theme-locked-light`, and the class keeps only
+   `color-scheme: light`. Same before/after check, now also resolving a locked page under
+   `.dark`: the only change is `--app-nav*`, which the old copy lacked, so a locked page in
+   dark mode used to inherit the dark nav colors. None of the 8 locked pages renders the
+   app nav, so nothing visible moves.
 3. Re-point `--kt-*` at the semantic layer and delete unused tokens. No visual change
    only where a `--kt-*` value equals a semantic one; the purple ink does not.
 4. Replace literals and palette classes file by file (hot spots above), skipping the

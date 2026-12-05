@@ -99,8 +99,13 @@
  * Semantic tokens. Each points at a step of the palette (`./palette.css`);
  * `.dark` points at other steps. Gradients and the unused chart colors still
  * hold their own values (see docs/design/color-token-inventory.md).
+ *
+ * The light values are declared on `.theme-locked-light` too, from this same
+ * block, so a page locked to light can never drift from the light theme (see
+ * the comment above `.theme-locked-light` below).
  */
-:root {
+:root,
+.theme-locked-light {
   --radius: 0.65rem;
   --background: var(--palette-white);
   --foreground: var(--palette-zinc-950);
@@ -328,99 +333,11 @@
  * across a client-side navigation, should never change them. `.theme-locked
  * -light` reasserts the light values directly on those pages' own root
  * element, which wins over the inherited `.dark` values regardless of
- * ancestry - see each usage for why that page needs it.
+ * ancestry - see each usage for why that page needs it. The values come from
+ * the light block above, which names `.theme-locked-light` beside `:root`;
+ * only the color scheme is set here.
  */
 .theme-locked-light {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.592 0.249 333);
-  --primary-foreground: oklch(0.98 0.01 333);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.6 0.15 150);
-  --success-foreground: oklch(0.98 0.01 150);
-  --warning: oklch(0.65 0.19 70);
-  --warning-foreground: oklch(0.98 0.01 70);
-  --rsvp-confirmed: oklch(0.696 0.17 162.48);
-  --rsvp-declined: oklch(0.704 0.191 22.216);
-  --rsvp-pending: oklch(0.828 0.189 84.429);
-  /*
-   * The 500-level tokens above are for dots, bars and seat fills, where the
-   * colour sits on its own. Text on a tinted chip needs a pair instead: a
-   * tint light enough to read as a surface, and a strong enough to clear 4.5:1
-   * on it. Never pair `text-rsvp-confirmed` with a tint - that lands at ~2.8:1.
-   */
-  --rsvp-confirmed-tint: oklch(0.95 0.052 163.051);
-  --rsvp-confirmed-strong: oklch(0.432 0.095 166.913);
-  --rsvp-declined-tint: oklch(0.936 0.032 17.717);
-  --rsvp-declined-strong: oklch(0.444 0.177 26.899);
-  --rsvp-pending-tint: oklch(0.962 0.059 95.617);
-  --rsvp-pending-strong: oklch(0.473 0.137 46.201);
-  /*
-   * The amber of a locked Schedule, lifted from the Schedules design so a plan
-   * that is written but not yet enabled reads the same everywhere it appears:
-   * tint and border for the surface, solid for the icon chip, strong for text
-   * on the tint, ink for the smaller chip text (tint #FBF0CF, border #F2D889,
-   * solid #F2B21B, ink #A8730A, strong #7A5306).
-   */
-  --warning-tint: oklch(0.955 0.045 92);
-  --warning-tint-border: oklch(0.887 0.103 92);
-  --warning-solid: oklch(0.802 0.161 82);
-  --warning-ink: oklch(0.596 0.123 76);
-  --warning-strong: oklch(0.473 0.097 77);
-  /*
-   * The violet of a Schedule that is timed and waiting, lifted from the
-   * Schedules design (tint #E8E4F9, strong #5B47B8). A tint and a strong to
-   * pair, like the RSVP tokens: strong clears 4.5:1 on the tint.
-   */
-  --violet-tint: oklch(0.928 0.029 295);
-  --violet-strong: oklch(0.483 0.171 286);
-  /*
-   * The blue of a call round being worked and of the notes that explain the
-   * service, lifted from the Call Rounds design (tint #E8F1FB, border
-   * #CFE0F2, solid #3B82C4, strong #1C5FA0). Strong clears 4.5:1 on the tint.
-   */
-  --info-tint: oklch(0.954 0.017 251);
-  --info-tint-border: oklch(0.899 0.031 250);
-  --info-solid: oklch(0.592 0.124 249);
-  --info-strong: oklch(0.479 0.123 252);
-  /*
-   * The two message channels, lifted from the Schedule Results design (WhatsApp
-   * #25D366, SMS #2F80ED). Channel is an attribute of a Delivery, never a state,
-   * so these only ever mark a bar segment or a swatch, not a status chip.
-   */
-  --channel-whatsapp: oklch(0.766 0.2 149);
-  --channel-sms: oklch(0.614 0.168 257);
-  --home-violet: oklch(0.58 0.2 288);
-  --home-violet-tint: oklch(0.58 0.2 288 / 10%);
-  --home-wash: linear-gradient(135deg, oklch(0.95 0.04 340) 0%, oklch(0.95 0.03 300) 55%, oklch(0.95 0.035 40) 100%);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.592 0.249 333);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.592 0.249 333);
-  --sidebar-primary-foreground: oklch(0.98 0.01 333);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.592 0.249 333);
-  --app-shell: oklch(98.3% 0.006 317.8);
   color-scheme: light;
 }
 
