@@ -54,6 +54,8 @@ export type PackageSplit = {
   used: number;
   /** Live records with no phone that were never Reached: in the list, not in the count. */
   uncounted: number;
+  /** Live records with a Dead Number or a Wrong Person (ADR 0061): not in the count either. */
+  badNumbers: number;
   left: number;
   over: number;
 };
@@ -100,6 +102,8 @@ export type GuestPackageView = {
   used: number;
   /** Guest Records with no phone, which the package does not count. */
   uncounted: number;
+  /** Guest Records with a Dead Number or a Wrong Person, which it does not count either. */
+  badNumbers: number;
   left: number;
   over: number;
   state: PackageState;

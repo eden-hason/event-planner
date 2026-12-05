@@ -491,6 +491,8 @@ export type EventRecordPackageView = {
   used: number;
   /** Guest Records with no phone, which the package does not count (ADR 0033). */
   uncounted: number;
+  /** Guest Records with a Dead Number or a Wrong Person, not counted either (ADR 0061). */
+  badNumbers: number;
   left: number;
   over: number;
   /** The Plan of the latest records payment: what the Owner sees as their package's channel. */
