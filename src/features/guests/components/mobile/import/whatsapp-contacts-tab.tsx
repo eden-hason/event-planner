@@ -139,7 +139,7 @@ export function WhatsAppContactsTab({
               type="button"
               onClick={() => setExpanded((e) => ({ ...e, [key]: !e[key] }))}
               aria-expanded={open}
-              className="text-primary flex h-9 items-center gap-1 px-1 text-[13px] font-semibold"
+              className="text-primary-strong flex h-9 items-center gap-1 px-1 text-[13px] font-semibold"
             >
               {open ? t('showLess') : t('showAll')}
               <IconChevronDown

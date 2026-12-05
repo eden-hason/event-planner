@@ -777,7 +777,7 @@ export function GuestForm({
               </span>
             ))}
             {isConfirmed && (
-              <span className="text-primary ms-auto inline-flex h-[26px] items-center gap-1 rounded-[7px] px-2 text-[12.5px] font-semibold">
+              <span className="text-primary-strong ms-auto inline-flex h-[26px] items-center gap-1 rounded-[7px] px-2 text-[12.5px] font-semibold">
                 <IconPlus size={13} stroke={2.4} />
                 {t('list.drawer.addMeal')}
               </span>

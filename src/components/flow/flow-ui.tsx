@@ -129,14 +129,14 @@ export function FlowPill({
         variant === 'text' && 'h-11',
         variant === 'primary' &&
           (pending
-            ? 'w-full cursor-wait bg-[var(--kt-brand-deep)] text-white'
+            ? 'w-full cursor-wait bg-[var(--kt-brand-deep)] text-primary-foreground'
             : disabled
               ? 'w-full cursor-default bg-[var(--kt-disabled)] text-[var(--kt-on-disabled)]'
-              : 'w-full cursor-pointer bg-[var(--kt-brand)] text-white shadow-[var(--kt-brand-shadow)] hover:bg-[var(--kt-brand-deep)]'),
+              : 'w-full cursor-pointer bg-[var(--kt-brand)] text-primary-foreground shadow-[var(--kt-brand-shadow)] hover:bg-[var(--kt-brand-deep)]'),
         variant === 'outline' &&
           'w-full cursor-pointer border-[1.5px] border-[var(--kt-border-strong)] bg-[var(--kt-card)] text-[var(--kt-ink)] hover:border-[var(--kt-ink-ghost)] disabled:cursor-default disabled:opacity-60',
         variant === 'text' &&
-          'cursor-pointer bg-transparent text-[var(--kt-brand-text)] hover:text-[var(--kt-brand)] disabled:cursor-default disabled:opacity-60',
+          'cursor-pointer bg-transparent text-[var(--kt-brand-text)] hover:underline hover:underline-offset-4 disabled:cursor-default disabled:opacity-60',
         className,
       )}
     >
@@ -197,7 +197,7 @@ export function FlowHeading({
  * with a 4px halo on focus; from md, the app's `Input` size (h-9, 14px text).
  */
 export const FLOW_FIELD = cn(
-  'flex h-[54px] w-full items-center overflow-hidden rounded-2xl border-[1.5px] border-[var(--kt-border-strong)] bg-[var(--kt-field)] transition-[border-color,box-shadow] focus-within:border-2 focus-within:border-[var(--kt-brand)] focus-within:shadow-[0_0_0_4px_var(--kt-brand-ring)]',
+  'flex h-[54px] w-full items-center overflow-hidden rounded-2xl border-[1.5px] border-[var(--kt-border-strong)] bg-[var(--kt-field)] transition-[border-color,box-shadow] focus-within:border-2 focus-within:border-primary-strong focus-within:shadow-[0_0_0_4px_var(--kt-brand-ring)]',
   'md:h-9 md:rounded-md md:border md:focus-within:border md:focus-within:shadow-[0_0_0_3px_var(--kt-brand-ring)]',
 );
 

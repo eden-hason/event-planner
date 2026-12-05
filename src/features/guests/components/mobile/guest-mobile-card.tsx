@@ -124,7 +124,7 @@ export function GuestMobileCard({
           className={cn(
             'flex size-5 items-center justify-center rounded-[5px] border-[1.5px] transition-colors',
             checked
-              ? 'border-primary bg-primary text-primary-foreground'
+              ? 'border-primary-strong bg-primary text-primary-foreground'
               : 'border-muted-foreground/45 bg-card',
           )}
         >

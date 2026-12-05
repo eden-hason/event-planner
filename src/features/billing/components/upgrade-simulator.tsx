@@ -189,7 +189,7 @@ export function UpgradeSimulator({ eventName }: { eventName?: string }) {
                   className={cn(
                     'flex min-h-[60px] flex-col gap-2 rounded-[14px] border-2 p-3 text-start transition-colors md:px-4 md:py-3.5',
                     'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
-                    on ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40',
+                    on ? 'border-primary-strong bg-primary/5' : 'border-border hover:border-primary-strong/40',
                   )}
                 >
                   <span className="flex items-center gap-2.5">
@@ -294,7 +294,7 @@ export function UpgradeSimulator({ eventName }: { eventName?: string }) {
               value={records}
               onChange={(e) => setRecords(clampRecords(Number(e.target.value)))}
               aria-valuetext={t('recordsValue', { count: fmt(records) })}
-              className="accent-primary h-2 w-full cursor-pointer"
+              className="accent-primary-strong h-2 w-full cursor-pointer"
             />
             <div className="text-muted-foreground relative h-[18px] text-xs" aria-hidden>
               {TICKS.map((v, i) => (
@@ -440,10 +440,10 @@ function GiftTimeline({ records, bonus }: { records: number; bonus: number }) {
   const pct = trackPct(records, GIFT_TRACK_END);
 
   return (
-    <div className="border-primary/25 bg-primary/5 flex flex-col gap-1.5 rounded-2xl border px-4 pt-3.5 pb-3 md:px-[18px] md:pt-4">
+    <div className="border-primary-strong/25 bg-primary/5 flex flex-col gap-1.5 rounded-2xl border px-4 pt-3.5 pb-3 md:px-[18px] md:pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <span className="flex items-center gap-2 text-[15px] font-bold md:text-base">
-          <IconGift className="text-primary size-[18px] shrink-0" aria-hidden />
+          <IconGift className="text-primary-strong size-[18px] shrink-0" aria-hidden />
           {!bonus && next
             ? t('giftToNext', {
                 missing: (next.minPaid - records).toLocaleString(locale),
@@ -469,7 +469,7 @@ function GiftTimeline({ records, bonus }: { records: number; bonus: number }) {
           />
         </div>
         <span
-          className="border-primary bg-background absolute top-1 -ms-[7px] size-3.5 rounded-full border-[3px] transition-[inset-inline-start] duration-200 ease-out motion-reduce:transition-none"
+          className="border-primary-strong bg-background absolute top-1 -ms-[7px] size-3.5 rounded-full border-[3px] transition-[inset-inline-start] duration-200 ease-out motion-reduce:transition-none"
           style={{ insetInlineStart: `${pct}%` }}
         />
         {BONUS_STEPS.map((step) => {
@@ -483,7 +483,7 @@ function GiftTimeline({ records, bonus }: { records: number; bonus: number }) {
               <span
                 className={cn(
                   'text-primary-foreground flex size-[22px] items-center justify-center rounded-full border-[1.5px] transition-colors',
-                  on ? 'bg-primary border-transparent' : 'border-primary bg-background border-dashed',
+                  on ? 'bg-primary border-transparent' : 'border-primary-strong bg-background border-dashed',
                 )}
               >
                 <IconCheck size={12} stroke={3.2} />
@@ -492,7 +492,7 @@ function GiftTimeline({ records, bonus }: { records: number; bonus: number }) {
                 dir="ltr"
                 className={cn(
                   'text-sm leading-none font-extrabold transition-colors',
-                  on ? 'text-primary' : 'text-muted-foreground',
+                  on ? 'text-primary-strong' : 'text-muted-foreground',
                 )}
               >
                 +{step.records}

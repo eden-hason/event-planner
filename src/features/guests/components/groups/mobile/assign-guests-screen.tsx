@@ -267,7 +267,7 @@ export function AssignGuestsScreen({
             className={cn(
               'flex h-9 shrink-0 items-center gap-[5px] rounded-[10px] border px-[11px] text-sm font-semibold',
               selectMode
-                ? 'border-primary bg-primary/10 text-primary'
+                ? 'border-primary-strong bg-primary/10 text-primary-strong'
                 : 'bg-card text-foreground',
             )}
             onClick={() => {
@@ -310,7 +310,7 @@ export function AssignGuestsScreen({
                 <span
                   className={cn(
                     'font-bold tabular-nums',
-                    active ? 'text-primary' : 'text-muted-foreground',
+                    active ? 'text-primary-strong' : 'text-muted-foreground',
                   )}
                 >
                   {count}
@@ -341,7 +341,7 @@ export function AssignGuestsScreen({
             onClick={() =>
               setSelected((prev) => toggleAllVisible(prev, visibleIds))
             }
-            className="text-primary text-[13.5px] font-bold"
+            className="text-primary-strong text-[13.5px] font-bold"
           >
             {allVisibleSelected
               ? t('groups.mobile.clearSelection')

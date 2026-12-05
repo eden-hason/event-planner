@@ -27,7 +27,7 @@ export function GhostEmpty({
       {children}
       <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-transparent to-card to-66% p-4">
         <div className="flex max-w-[300px] flex-col items-center gap-1.5 text-center" style={{ marginTop: overlayOffset }}>
-          <span className="bg-primary/10 text-primary flex size-9 items-center justify-center rounded-full">
+          <span className="bg-primary/10 text-primary-strong flex size-9 items-center justify-center rounded-full">
             {icon}
           </span>
           <span className="text-muted-foreground text-[13px] leading-normal text-pretty">{message}</span>

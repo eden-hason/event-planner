@@ -46,7 +46,7 @@ export function TestAccountsToggle({ visible }: { visible: boolean }) {
       )}
     >
       <FlaskConical
-        className={cn('size-4', optimistic ? 'text-primary' : 'text-muted-foreground')}
+        className={cn('size-4', optimistic ? 'text-primary-strong' : 'text-muted-foreground')}
       />
       {/* The flask and the switch carry it on a phone; `aria-label` names it. */}
       <span className="hidden text-[13px] font-medium sm:inline">חשבונות בדיקה</span>
@@ -58,7 +58,7 @@ export function TestAccountsToggle({ visible }: { visible: boolean }) {
       <span
         className={cn(
           'relative block h-[18px] w-8 rounded-full transition-colors',
-          optimistic ? 'bg-primary' : 'bg-muted-foreground/20',
+          optimistic ? 'bg-primary-strong' : 'bg-muted-foreground/20',
         )}
       >
         <span

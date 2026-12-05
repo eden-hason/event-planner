@@ -22,7 +22,7 @@ export function GiftingHero({ connectedCount }: { connectedCount: number }) {
           {t('body')}
         </p>
         {connectedCount > 0 && (
-          <span className="mt-1 text-xs text-primary/80">
+          <span className="mt-1 text-xs text-primary-strong/80">
             {t('summaryConnected', { count: connectedCount })}
           </span>
         )}

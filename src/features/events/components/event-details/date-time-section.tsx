@@ -87,14 +87,14 @@ function DateField({
                   FIELD_BOX_CLASSES,
                   'focus-visible:ring-ring/50 text-start outline-none focus-visible:ring-[3px] lg:text-sm',
                   'text-[14.5px]',
-                  changed && 'border-primary border-[1.5px] font-bold',
+                  changed && 'border-primary-strong border-[1.5px] font-bold',
                 )}
               >
                 <span className="truncate">{dateText}</span>
                 <CalendarDays
                   className={cn(
                     'size-4 shrink-0',
-                    changed ? 'text-primary' : 'text-muted-foreground',
+                    changed ? 'text-primary-strong' : 'text-muted-foreground',
                   )}
                 />
               </button>
@@ -102,7 +102,7 @@ function DateField({
           </PopoverTrigger>
         </div>
       ) : (
-        <div className="border-primary/40 bg-primary/5 flex flex-col items-start gap-2.5 rounded-[14px] border-[1.5px] border-dashed px-3.5 py-4">
+        <div className="border-primary-strong/40 bg-primary/5 flex flex-col items-start gap-2.5 rounded-[14px] border-[1.5px] border-dashed px-3.5 py-4">
           <div className="flex flex-col gap-0.5">
             <p className="text-[15px] font-extrabold">{t('noDateTitle')}</p>
             <p className="text-muted-foreground text-[12.5px] leading-relaxed">
@@ -177,7 +177,7 @@ function TimeField({
               type="button"
               className={cn(
                 FIELD_BOX_CLASSES,
-                'border-primary/40 bg-primary/5 text-primary justify-start border-dashed text-[13.5px] font-bold',
+                'border-primary-strong/40 bg-primary/5 text-primary-strong justify-start border-dashed text-[13.5px] font-bold',
                 'hover:bg-primary/10 focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]',
               )}
               onClick={() => setEditing(true)}
@@ -261,7 +261,7 @@ export function DateTimeSection() {
   return (
     <SectionCard
       id={SECTION_IDS.when}
-      icon={<CalendarDays className="text-primary" />}
+      icon={<CalendarDays className="text-primary-strong" />}
       title={t('title')}
     >
       <div className="flex flex-col gap-3">
@@ -320,7 +320,7 @@ export function DateTimeSection() {
               <Button
                 asChild
                 variant="outline"
-                className="text-primary hover:text-primary h-9 rounded-[10px] text-[12.5px] font-bold lg:self-start"
+                className="text-primary-strong hover:text-primary-strong h-9 rounded-[10px] text-[12.5px] font-bold lg:self-start"
               >
                 <Link href={schedulesHref}>{t('dateChange.link')}</Link>
               </Button>

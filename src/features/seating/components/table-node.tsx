@@ -123,7 +123,7 @@ export function TableNode({ view, isOpen, scale, onOpen }: TableNodeProps) {
           <span
             className={cn(
               'text-lg leading-none font-semibold tabular-nums transition-colors',
-              isGuestOver ? 'text-primary' : 'text-foreground',
+              isGuestOver ? 'text-primary-strong' : 'text-foreground',
             )}
           >
             {table.tableNumber}

@@ -99,10 +99,10 @@ export function WhatsAppPickStep({
           <TabsTrigger
             key={key}
             value={key}
-            className="group text-muted-foreground data-[state=active]:border-b-primary data-[state=active]:text-primary h-full rounded-none border-0 border-b-2 border-transparent font-semibold data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+            className="group text-muted-foreground data-[state=active]:border-b-primary data-[state=active]:text-primary-strong h-full rounded-none border-0 border-b-2 border-transparent font-semibold data-[state=active]:bg-transparent data-[state=active]:shadow-none"
           >
             {label}
-            <span className="bg-muted text-muted-foreground group-data-[state=active]:bg-primary/15 group-data-[state=active]:text-primary rounded-full px-1.5 py-0.5 text-[11px] font-bold">
+            <span className="bg-muted text-muted-foreground group-data-[state=active]:bg-primary/15 group-data-[state=active]:text-primary-strong rounded-full px-1.5 py-0.5 text-[11px] font-bold">
               {count}
             </span>
           </TabsTrigger>

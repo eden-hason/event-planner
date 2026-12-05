@@ -127,7 +127,7 @@ export function WhatsAppMembersView({
                 className={cn(
                   'flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold',
                   chip === key
-                    ? 'border-primary bg-primary/10 text-primary'
+                    ? 'border-primary-strong bg-primary/10 text-primary-strong'
                     : 'text-foreground/80 bg-background',
                 )}
               >
@@ -162,7 +162,7 @@ export function WhatsAppMembersView({
                 ? t('selectUnnamed')
                 : t('selectAll')}
           </span>
-          <span className="text-primary text-[13px] font-semibold">
+          <span className="text-primary-strong text-[13px] font-semibold">
             {t('pickedOf', {
               picked: pickedCount,
               total: pickablePhones.length,

@@ -27,12 +27,12 @@ function HeroRow({
   const className = cn(
     'flex min-w-0 flex-1 items-center gap-3 rounded-2xl border px-3 py-2.5',
     dashed
-      ? 'border-primary/50 bg-primary/5 hover:bg-primary/15 border-dashed'
+      ? 'border-primary-strong/50 bg-primary/5 hover:bg-primary/15 border-dashed'
       : // Wide, the three rows are cells of one card split by dividers, so
         // each loses its own box.
         'bg-primary/[0.03] border-border home-wide:border-transparent home-wide:bg-transparent',
     href &&
-      'focus-visible:ring-primary focus-visible:ring-offset-card transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+      'focus-visible:ring-primary-strong focus-visible:ring-offset-card transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
   );
   const content = (
     <>
@@ -46,7 +46,7 @@ function HeroRow({
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-px">{children}</div>
       {href && (
-        <IconChevronRight className="text-primary size-[18px] shrink-0 rtl:rotate-180" />
+        <IconChevronRight className="text-primary-strong size-[18px] shrink-0 rtl:rotate-180" />
       )}
     </>
   );
@@ -202,7 +202,7 @@ export async function HomeHero({ eventId }: { eventId: string }) {
           >
             <path
               d="M-20 34 C60 4 90 84 150 54 S230 24 260 84"
-              className="stroke-primary"
+              className="stroke-primary-strong"
               strokeOpacity=".2"
               strokeWidth="1.4"
             />
@@ -225,7 +225,7 @@ export async function HomeHero({ eventId }: { eventId: string }) {
             <path
               // Ends high on the right so it clears the type label and title (RTL start side).
               d="M-20 60 C140 20 300 130 520 100 S880 10 1140 40"
-              className="stroke-primary"
+              className="stroke-primary-strong"
               strokeOpacity=".2"
               strokeWidth="1.4"
               vectorEffect="non-scaling-stroke"
@@ -259,7 +259,7 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {typeKey && (
             <span
-              className={cn('text-primary text-[13px] font-semibold', scene && 'text-[#ffd3f1]')}
+              className={cn('text-primary-strong text-[13px] font-semibold', scene && 'text-[#ffd3f1]')}
             >
               {t(`typeLabel.${typeKey}`)}
             </span>
@@ -282,7 +282,7 @@ export async function HomeHero({ eventId }: { eventId: string }) {
                 // On the shade the brand gradient goes muddy, so it lightens.
                 scene
                   ? 'from-white to-[#ffc4ee] drop-shadow-[0_2px_10px_rgb(40_10_40/0.3)]'
-                  : 'from-primary to-home-violet',
+                  : 'from-primary-strong to-home-violet',
                 days === 0
                   ? 'home-wide:text-[54px] text-[44px] tracking-[-0.03em]'
                   : 'home-wide:text-[80px] text-[64px]',
@@ -327,7 +327,7 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         {dateText ? (
           <HeroRow
             icon={<IconCalendar className="size-[17px]" />}
-            iconClassName="bg-primary/15 text-primary"
+            iconClassName="bg-primary/15 text-primary-strong"
           >
             <span className="text-muted-foreground text-[11.5px]">{t('hero.dateLabel')}</span>
             <span className="truncate text-[15px] font-semibold">{dateText}</span>
@@ -335,11 +335,11 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         ) : (
           <HeroRow
             icon={<IconCalendar className="size-[17px]" />}
-            iconClassName="bg-primary/15 text-primary"
+            iconClassName="bg-primary/15 text-primary-strong"
             dashed
             href={`/app/${eventId}/details`}
           >
-            <span className="text-primary text-[15px] font-bold">{t('hero.noDateTitle')}</span>
+            <span className="text-primary-strong text-[15px] font-bold">{t('hero.noDateTitle')}</span>
             <span className="text-muted-foreground text-xs">{t('hero.noDateDescription')}</span>
           </HeroRow>
         )}
@@ -355,11 +355,11 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         ) : (
           <HeroRow
             icon={<IconMapPin className="size-[17px]" />}
-            iconClassName="bg-primary/15 text-primary"
+            iconClassName="bg-primary/15 text-primary-strong"
             dashed
             href={`/app/${eventId}/details`}
           >
-            <span className="text-primary text-[15px] font-bold">{t('hero.noVenueTitle')}</span>
+            <span className="text-primary-strong text-[15px] font-bold">{t('hero.noVenueTitle')}</span>
             <span className="text-muted-foreground text-xs">{t('hero.venueMissing')}</span>
           </HeroRow>
         )}
@@ -387,11 +387,11 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         ) : (
           <HeroRow
             icon={<IconUsers className="size-[17px]" />}
-            iconClassName="bg-primary/15 text-primary"
+            iconClassName="bg-primary/15 text-primary-strong"
             dashed
             href={`/app/${eventId}/guests`}
           >
-            <span className="text-primary text-[15px] font-bold">{t('hero.zeroGuestsTitle')}</span>
+            <span className="text-primary-strong text-[15px] font-bold">{t('hero.zeroGuestsTitle')}</span>
             <span className="text-muted-foreground text-xs">{t('hero.zeroGuestsDescription')}</span>
           </HeroRow>
         )}

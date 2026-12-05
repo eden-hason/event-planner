@@ -162,7 +162,7 @@ export function GuestsOverview({
               <Divider />
               <OverviewCard
                 on={transportOn}
-                leading={<IconBus size={15} className="text-primary" />}
+                leading={<IconBus size={15} className="text-primary-strong" />}
                 label={t('list.overview.transport')}
                 people={needTransport}
                 detail={t('list.overview.transportOf', {
@@ -216,14 +216,14 @@ function OverviewCard({
       className={cn(
         'flex min-w-[128px] flex-col items-start gap-0.5 rounded-[10px] border px-3 py-1.5 text-start transition-colors',
         on
-          ? 'border-primary bg-primary/8'
+          ? 'border-primary-strong bg-primary/8'
           : 'hover:bg-muted/60 border-transparent',
       )}
     >
       <span
         className={cn(
           'flex items-center gap-1.5 text-[13px] font-semibold',
-          on ? 'text-primary' : 'text-muted-foreground',
+          on ? 'text-primary-strong' : 'text-muted-foreground',
         )}
       >
         <span aria-hidden className="flex">
@@ -244,7 +244,7 @@ function OverviewCard({
 }
 
 const MENU_TRIGGER_CLASS =
-  'data-[state=open]:border-primary h-9 gap-[7px] rounded-[10px] px-3 text-[13.5px] font-semibold';
+  'data-[state=open]:border-primary-strong h-9 gap-[7px] rounded-[10px] px-3 text-[13.5px] font-semibold';
 const MENU_CONTENT_CLASS = 'w-[300px] rounded-[14px] p-2';
 const MENU_HEADING_CLASS =
   'text-muted-foreground px-2.5 pt-1.5 pb-1 text-xs font-semibold';
@@ -346,7 +346,7 @@ function ImportMenu({
         <DropdownMenuItem
           onClick={template.download}
           disabled={template.isDownloading}
-          className="text-primary focus:text-primary px-2.5 py-1.5 text-[12.5px] font-semibold"
+          className="text-primary-strong focus:text-primary-strong px-2.5 py-1.5 text-[12.5px] font-semibold"
         >
           {t('sample')}
         </DropdownMenuItem>
@@ -393,7 +393,7 @@ function ExportMenu({
             className={MENU_ITEM_CLASS}
           >
             <MenuRow
-              tile="bg-muted text-primary"
+              tile="bg-muted text-primary-strong"
               icon={<IconTable />}
               title={option.label}
               hint={option.hint}

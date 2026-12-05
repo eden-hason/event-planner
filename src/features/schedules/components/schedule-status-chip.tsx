@@ -41,7 +41,7 @@ export const STATUS_TONE: Record<OutreachItemStatus, string> = {
   pending: 'bg-violet-tint text-violet-strong',
   in_progress: 'bg-info-tint text-info-strong',
   locked: 'bg-warning-tint text-warning-ink',
-  undated: 'bg-primary/10 text-primary',
+  undated: 'bg-primary/10 text-primary-strong',
   cancelled: 'bg-muted text-muted-foreground',
   expired: 'bg-muted text-muted-foreground',
 };

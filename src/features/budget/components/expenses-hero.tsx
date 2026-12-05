@@ -112,7 +112,7 @@ function BudgetProgress({
             <button
               type="button"
               onClick={onEditBudget}
-              className="bg-card text-primary hover:bg-card/70 flex h-7 items-center gap-1 rounded-lg px-2 text-[13px] font-semibold transition-colors"
+              className="bg-card text-primary-strong hover:bg-card/70 flex h-7 items-center gap-1 rounded-lg px-2 text-[13px] font-semibold transition-colors"
             >
               <IconPencil size={12} stroke={1.8} />
               {t('editBudget')}
@@ -125,7 +125,7 @@ function BudgetProgress({
               type="button"
               onClick={onEditBudget}
               aria-label={t('editBudgetAria')}
-              className="text-primary flex size-8 items-center justify-center rounded-lg"
+              className="text-primary-strong flex size-8 items-center justify-center rounded-lg"
             >
               <IconPencil size={14} stroke={1.6} />
             </button>
@@ -233,7 +233,7 @@ function DesktopHero({ summary, onEditBudget, onAddExpense }: ExpensesHeroProps)
       {summary.count > 0 ? (
         <>
           <div className="flex min-w-0 flex-col justify-center gap-3.5">
-            <span className="text-primary text-sm font-semibold">{t('label')}</span>
+            <span className="text-primary-strong text-sm font-semibold">{t('label')}</span>
             <span
               dir="ltr"
               className="self-start text-[56px] leading-none font-extrabold tracking-[-0.03em] tabular-nums"
@@ -245,7 +245,7 @@ function DesktopHero({ summary, onEditBudget, onAddExpense }: ExpensesHeroProps)
                 <BudgetProgress summary={summary} size="lg" onEditBudget={onEditBudget} />
               </div>
             ) : (
-              <div className="bg-card border-primary/30 mt-1 flex items-center gap-3 rounded-xl border border-dashed px-3 py-2.5">
+              <div className="bg-card border-primary-strong/30 mt-1 flex items-center gap-3 rounded-xl border border-dashed px-3 py-2.5">
                 <span className="text-muted-foreground flex-1 text-sm leading-snug">
                   {t('setBudgetHint')}
                 </span>
@@ -286,7 +286,7 @@ function DesktopHero({ summary, onEditBudget, onAddExpense }: ExpensesHeroProps)
       ) : (
         <>
           <div className="flex min-w-0 flex-col items-start justify-center gap-3">
-            <span className="text-primary text-sm font-semibold">{t('emptyLabel')}</span>
+            <span className="text-primary-strong text-sm font-semibold">{t('emptyLabel')}</span>
             <h2 className="text-[32px] leading-[1.15] font-extrabold tracking-[-0.02em] text-balance">
               {t('emptyTitle')}
             </h2>
@@ -298,7 +298,7 @@ function DesktopHero({ summary, onEditBudget, onAddExpense }: ExpensesHeroProps)
             </Button>
           </div>
 
-          <div className="bg-card border-primary/30 flex min-w-0 flex-col justify-center gap-4 rounded-[18px] border border-dashed p-5">
+          <div className="bg-card border-primary-strong/30 flex min-w-0 flex-col justify-center gap-4 rounded-[18px] border border-dashed p-5">
             <span className="text-[15px] font-bold">{t('byExpense')}</span>
             <div className="bg-primary/20 h-3.5 rounded-full" />
             <span className="text-muted-foreground text-sm">{t('emptySplitHint')}</span>
@@ -323,7 +323,7 @@ function MobileHero({ summary, onEditBudget, onAddExpense }: ExpensesHeroProps) 
       {summary.count > 0 ? (
         <>
           <div className="flex flex-col gap-1.5">
-            <span className="text-primary text-[13px] font-semibold">{t('label')}</span>
+            <span className="text-primary-strong text-[13px] font-semibold">{t('label')}</span>
             <span
               dir="ltr"
               className="self-start text-[40px] leading-[1.05] font-extrabold tracking-[-0.03em] tabular-nums"
@@ -337,7 +337,7 @@ function MobileHero({ summary, onEditBudget, onAddExpense }: ExpensesHeroProps) 
             <button
               type="button"
               onClick={onEditBudget}
-              className="bg-card border-primary/30 text-primary h-11 rounded-xl border border-dashed text-sm font-semibold"
+              className="bg-card border-primary-strong/30 text-primary-strong h-11 rounded-xl border border-dashed text-sm font-semibold"
             >
               {t('setBudget')}
             </button>
@@ -355,7 +355,7 @@ function MobileHero({ summary, onEditBudget, onAddExpense }: ExpensesHeroProps) 
               className="flex h-12 items-center justify-between gap-2 px-3.5 text-sm font-bold"
             >
               <span>{t('byExpense')}</span>
-              <span className="text-primary flex items-center gap-1.5 text-[13px] font-semibold">
+              <span className="text-primary-strong flex items-center gap-1.5 text-[13px] font-semibold">
                 {open ? t('hide') : t('show')}
                 <IconChevronDown
                   size={14}
@@ -387,7 +387,7 @@ function MobileHero({ summary, onEditBudget, onAddExpense }: ExpensesHeroProps) 
         </>
       ) : (
         <>
-          <span className="text-primary text-[13px] font-semibold">{t('emptyLabel')}</span>
+          <span className="text-primary-strong text-[13px] font-semibold">{t('emptyLabel')}</span>
           <h2 className="text-2xl leading-[1.2] font-extrabold">{t('emptyTitle')}</h2>
           <p className="text-muted-foreground text-sm leading-normal">{emptyBody}</p>
           <Button onClick={onAddExpense} className="h-12 rounded-xl text-[15px]">

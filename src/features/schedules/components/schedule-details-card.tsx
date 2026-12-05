@@ -173,7 +173,7 @@ export function ScheduleDetailsCard({
           <Label className="text-muted-foreground text-xs font-normal">{t('scheduledDate')}</Label>
           <div
             className={cn(
-              '[&_svg]:text-primary [&_button:disabled_svg]:text-muted-foreground [&_button:disabled]:opacity-100',
+              '[&_svg]:text-primary-strong [&_button:disabled_svg]:text-muted-foreground [&_button:disabled]:opacity-100',
               (!editable || pinnedDay) && '[&_button]:bg-muted/60',
               (dueTimeIssue === 'afterEvent' ||
                 dueTimeIssue === 'notBeforeEvent' ||

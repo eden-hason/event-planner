@@ -497,7 +497,7 @@ function PhoneSteps({
                 type="button"
                 onClick={handleResend}
                 disabled={isSending}
-                className="cursor-pointer font-bold text-[var(--kt-brand-text)] hover:text-[var(--kt-brand)]"
+                className="cursor-pointer font-bold text-[var(--kt-brand-text)] hover:underline hover:underline-offset-4"
               >
                 {isSending ? t('sending') : t('resend')}
               </button>

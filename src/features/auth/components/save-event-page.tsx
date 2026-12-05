@@ -301,7 +301,7 @@ export function SaveEventPage({
                 type="button"
                 onClick={() => backTo('details')}
                 disabled={busy}
-                className="mt-4 self-center text-sm font-semibold text-[var(--kt-brand-text)] transition-colors hover:text-[var(--kt-brand)]"
+                className="mt-4 self-center text-sm font-semibold text-[var(--kt-brand-text)] transition-colors hover:underline hover:underline-offset-4"
               >
                 {t('otherWay')}
               </button>
@@ -321,7 +321,7 @@ export function SaveEventPage({
                 <button
                   type="button"
                   onClick={() => backTo('phone')}
-                  className="font-semibold text-[var(--kt-brand-text)] transition-colors hover:text-[var(--kt-brand)]"
+                  className="font-semibold text-[var(--kt-brand-text)] transition-colors hover:underline hover:underline-offset-4"
                 >
                   {tAuth('editPhone')}
                 </button>
@@ -357,7 +357,7 @@ export function SaveEventPage({
                     type="button"
                     onClick={() => sendCode(discarding)}
                     disabled={busy}
-                    className="font-semibold text-[var(--kt-brand-text)] transition-colors hover:text-[var(--kt-brand)]"
+                    className="font-semibold text-[var(--kt-brand-text)] transition-colors hover:underline hover:underline-offset-4"
                   >
                     {isSending ? tAuth('sendingCode') : tAuth('resendCode')}
                   </button>

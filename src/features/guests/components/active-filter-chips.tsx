@@ -146,7 +146,7 @@ export function ActiveFilterChips({
             'flex h-7 max-w-full items-center gap-1.5 rounded-full border ps-2.5 pe-2 text-[12.5px] font-semibold',
             chip.issue
               ? 'bg-rsvp-pending-tint text-rsvp-pending-strong border-transparent'
-              : 'bg-primary/8 text-primary border-primary/40 border-dashed',
+              : 'bg-primary/8 text-primary-strong border-primary-strong/40 border-dashed',
           )}
         >
           {chip.issue && <IconAlertTriangle size={14} className="shrink-0" />}
@@ -158,7 +158,7 @@ export function ActiveFilterChips({
         <button
           type="button"
           onClick={onClearAll}
-          className="text-primary px-1 text-[12.5px] font-semibold hover:underline"
+          className="text-primary-strong px-1 text-[12.5px] font-semibold hover:underline"
         >
           {t('list.chips.clearAll')}
         </button>

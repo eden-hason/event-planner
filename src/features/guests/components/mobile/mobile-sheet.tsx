@@ -168,7 +168,7 @@ export function SheetOption({
       </span>
       {aside}
       {checked && (
-        <IconCheck size={19} stroke={2.6} className="text-primary shrink-0" />
+        <IconCheck size={19} stroke={2.6} className="text-primary-strong shrink-0" />
       )}
       {chevron && (
         <Chevron size={16} className="text-muted-foreground shrink-0" />

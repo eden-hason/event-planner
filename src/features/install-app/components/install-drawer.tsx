@@ -69,7 +69,7 @@ export function InstallDrawer({
         <ol className="flex flex-col gap-4 px-5 pt-1">
           {steps.map((step, i) => (
             <li key={i} className="flex items-start gap-3">
-              <span className="bg-primary/15 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold">
+              <span className="bg-primary/15 text-primary-strong flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold">
                 {i + 1}
               </span>
               <span className="pt-0.5 text-[15px] leading-6">{step}</span>

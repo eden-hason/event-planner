@@ -208,10 +208,10 @@ function DatedTimeline({
             aria-hidden
             className={RAIL_ITEM}
           >
-            <TimelineIndicator className={cn(RAIL_CENTER, 'bg-primary ring-primary/15 size-3.5 border-0 ring-4')} />
+            <TimelineIndicator className={cn(RAIL_CENTER, 'bg-primary ring-primary-strong/15 size-3.5 border-0 ring-4')} />
             <div className="flex items-center gap-2.5">
-              <span className="border-primary/30 h-0 flex-1 border-t-2 border-dashed" />
-              <span className="text-primary text-xs font-bold whitespace-nowrap">
+              <span className="border-primary-strong/30 h-0 flex-1 border-t-2 border-dashed" />
+              <span className="text-primary-strong text-xs font-bold whitespace-nowrap">
                 {dayLabel}
               </span>
             </div>
@@ -301,7 +301,7 @@ function TimelineCard({
           'bg-card w-full cursor-pointer rounded-xl text-start',
           // Below md the list and the open Schedule never share the screen, so
           // nothing in the list reads as selected there.
-          isActive ? 'md:border-primary md:shadow-xs' : 'hover:bg-accent/40',
+          isActive ? 'md:border-primary-strong md:shadow-xs' : 'hover:bg-accent/40',
         )}
       >
         <button

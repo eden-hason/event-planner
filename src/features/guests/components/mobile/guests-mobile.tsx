@@ -262,7 +262,7 @@ export function GuestsMobile({
           data-page-fill
           className="flex flex-1 flex-col items-center justify-center gap-3 px-2 py-7 text-center"
         >
-          <span className="bg-primary/10 text-primary flex size-[60px] items-center justify-center rounded-[18px]">
+          <span className="bg-primary/10 text-primary-strong flex size-[60px] items-center justify-center rounded-[18px]">
             <IconUsers size={28} stroke={1.8} />
           </span>
           <h2 className="text-[21px] leading-tight font-extrabold">
@@ -406,7 +406,7 @@ export function GuestsMobile({
               className={cn(
                 'min-w-0 truncate text-[13.5px] tabular-nums',
                 anySelected
-                  ? 'text-primary font-semibold'
+                  ? 'text-primary-strong font-semibold'
                   : 'text-muted-foreground font-medium',
               )}
             >
@@ -686,7 +686,7 @@ function Overview({
           {showTransportation && (
             <OverviewButton
               on={transportOn}
-              leading={<IconBus size={15} className="text-primary" />}
+              leading={<IconBus size={15} className="text-primary-strong" />}
               label={t('overview.transport')}
               value={transportationSummary(guests).yes.toLocaleString()}
               detail={t('overview.transportOf', { count: counts.confirmed })}
@@ -733,14 +733,14 @@ function OverviewButton({
       onClick={onClick}
       className={cn(
         'flex h-10 items-center justify-between gap-1.5 rounded-[10px] border px-3 transition-colors',
-        on ? 'border-primary bg-primary/8' : 'bg-card active:bg-muted/60',
+        on ? 'border-primary-strong bg-primary/8' : 'bg-card active:bg-muted/60',
         className,
       )}
     >
       <span
         className={cn(
           'flex min-w-0 items-center gap-1.5 text-[13.5px] font-semibold',
-          on ? 'text-primary' : 'text-muted-foreground',
+          on ? 'text-primary-strong' : 'text-muted-foreground',
         )}
       >
         <span aria-hidden className="flex shrink-0">

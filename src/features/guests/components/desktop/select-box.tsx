@@ -41,7 +41,7 @@ export function SelectBox({
         className={cn(
           'flex size-4 items-center justify-center rounded-[4px] border-[1.5px] transition-colors',
           on
-            ? 'border-primary bg-primary text-primary-foreground'
+            ? 'border-primary-strong bg-primary text-primary-foreground'
             : 'border-muted-foreground/45 bg-card',
         )}
       >

@@ -161,7 +161,7 @@ export function UnassignedPanel({
                 if (!popOpen) setPopFor(guest.id);
               }}
               className={cn(
-                'text-primary flex h-8 w-[92px] shrink-0 items-center justify-center gap-[5px] rounded-[9px] text-[13px] font-bold',
+                'text-primary-strong flex h-8 w-[92px] shrink-0 items-center justify-center gap-[5px] rounded-[9px] text-[13px] font-bold',
                 popOpen ? 'bg-primary/15' : 'bg-primary/10 hover:bg-primary/15',
               )}
             >

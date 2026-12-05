@@ -410,7 +410,7 @@ function TypeStep({
               className={cn(
                 'flex h-[104px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[20px] transition-[border-color,background-color]',
                 isSelected
-                  ? 'border-2 border-[var(--kt-brand)] bg-[var(--kt-brand-soft)]'
+                  ? 'border-2 border-primary-strong bg-[var(--kt-brand-soft)]'
                   : 'border-[1.5px] border-[var(--kt-border)] bg-[var(--kt-card)] shadow-[var(--kt-card-shadow)] hover:border-[var(--kt-border-strong)]',
               )}
             >
@@ -418,7 +418,7 @@ function TypeStep({
                 className={cn(
                   'flex size-11 items-center justify-center rounded-[14px]',
                   isSelected
-                    ? 'bg-[var(--kt-brand)] text-white'
+                    ? 'bg-[var(--kt-brand)] text-primary-foreground'
                     : 'bg-[var(--kt-icon-soft)] text-[var(--kt-brand-text)]',
                 )}
               >
@@ -619,7 +619,7 @@ function VenueStep({
           FLOW_FIELD,
           '!border-[var(--kt-border-strong)] !bg-[var(--kt-field)] shadow-none',
           '[&_input]:text-[var(--kt-ink)] [&_input]:placeholder:text-[var(--kt-ink-ghost)]',
-          'has-[[data-slot=input-group-control]:focus-visible]:!border-[var(--kt-brand)]',
+          'has-[[data-slot=input-group-control]:focus-visible]:!border-primary-strong',
           'has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_0_0_3px_var(--kt-brand-ring)]',
         )}
         onChange={(name, _placeId, coords) => {

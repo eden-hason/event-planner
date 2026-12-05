@@ -186,7 +186,7 @@ export function RecordPaymentDialog({
                 htmlFor={`payment-kind-${option}`}
                 className={cn(
                   'flex cursor-pointer flex-col items-start gap-1 rounded-lg border p-3 font-normal transition-colors',
-                  kind === option && 'border-primary bg-primary/5',
+                  kind === option && 'border-primary-strong bg-primary/5',
                   blocker && 'cursor-not-allowed opacity-50',
                 )}
               >

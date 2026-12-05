@@ -69,8 +69,8 @@ export function MessageTypeCard({ offersPersonalMessage, lockBadge }: MessageTyp
               onClick={() => setMessageMode(option.mode)}
               className={cn(
                 'flex flex-col gap-0.5 rounded-xl border-[1.5px] p-3 text-start transition-colors',
-                checked ? 'border-primary bg-primary/5' : 'border-border',
-                selectable && !checked && 'hover:border-primary/50',
+                checked ? 'border-primary-strong bg-primary/5' : 'border-border',
+                selectable && !checked && 'hover:border-primary-strong/50',
                 !selectable && 'cursor-default',
               )}
             >

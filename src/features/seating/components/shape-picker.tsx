@@ -52,7 +52,7 @@ export function ShapePicker({ value, onChange }: ShapePickerProps) {
           className={cn(
             'flex flex-col items-center gap-1.5 rounded-lg border px-2 py-3 transition-colors',
             value === shape
-              ? 'border-primary bg-primary/5 text-foreground'
+              ? 'border-primary-strong bg-primary/5 text-foreground'
               : 'border-border text-muted-foreground hover:bg-muted/60',
           )}
         >

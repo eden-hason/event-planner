@@ -135,7 +135,7 @@ export function BitCard({ config, pending, onSave, onDisconnect }: BitCardProps)
               }}
               className={cn(
                 'flex flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed p-8 text-center transition-colors',
-                dragging ? 'border-primary bg-primary/5' : 'bg-muted',
+                dragging ? 'border-primary-strong bg-primary/5' : 'bg-muted',
               )}
             >
               <span className="flex size-12 items-center justify-center rounded-xl border bg-card text-foreground">
@@ -147,7 +147,7 @@ export function BitCard({ config, pending, onSave, onDisconnect }: BitCardProps)
               </span>
             </div>
             <p className="flex gap-1.5 rounded-md bg-primary/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-              <Info className="mt-0.5 size-3.5 shrink-0 text-primary" />
+              <Info className="mt-0.5 size-3.5 shrink-0 text-primary-strong" />
               {t('help')}
             </p>
           </div>
@@ -155,7 +155,7 @@ export function BitCard({ config, pending, onSave, onDisconnect }: BitCardProps)
 
         {phase === 'decoding' && (
           <div className="flex items-center gap-3 rounded-lg border bg-muted px-3 py-4">
-            <Loader2 className="size-4 shrink-0 animate-spin text-primary" />
+            <Loader2 className="size-4 shrink-0 animate-spin text-primary-strong" />
             <span className="text-sm font-medium">{t('decoding')}</span>
           </div>
         )}

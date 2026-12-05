@@ -129,7 +129,7 @@ function PaymentsSummary({ data, filters }: { data: PaymentsIndexPage; filters: 
   return (
     <Surface
       as="section"
-      className="border-primary/25 bg-primary/5 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-4"
+      className="border-primary-strong/25 bg-primary/5 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-4"
     >
       <div className="flex flex-col gap-0.5">
         <h2 className="text-[13px] font-semibold">סיכום</h2>

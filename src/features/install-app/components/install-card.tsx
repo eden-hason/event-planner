@@ -60,15 +60,15 @@ export function InstallCard() {
           the phone would scroll sideways. */}
         <div className="-mx-4 min-h-0 overflow-hidden px-4">
           <div className="pt-[22px] pb-3.5">
-            <div className="bg-card border-border hover:border-primary/40 hover:bg-primary/[0.03] relative rounded-2xl border transition-colors">
+            <div className="bg-card border-border hover:border-primary-strong/40 hover:bg-primary/[0.03] relative rounded-2xl border transition-colors">
               <button
                 type="button"
                 // On Android the card leaves as the browser's own dialog opens over
                 // it; a cancel brings it back on a later visit, an install never does.
                 onClick={() => void open()}
-                className="focus-visible:ring-primary flex w-full items-center gap-3 rounded-2xl p-3.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                className="focus-visible:ring-primary-strong flex w-full items-center gap-3 rounded-2xl p-3.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset"
               >
-                <span className="bg-primary/15 text-primary flex size-[42px] shrink-0 items-center justify-center rounded-xl">
+                <span className="bg-primary/15 text-primary-strong flex size-[42px] shrink-0 items-center justify-center rounded-xl">
                   <IconDeviceMobilePlus
                     className="size-[21px]"
                     strokeWidth={1.9}
@@ -82,7 +82,7 @@ export function InstallCard() {
                     {t('text')}
                   </span>
                 </span>
-                <span className="bg-primary/15 text-primary me-2 flex h-[34px] shrink-0 items-center gap-[3px] rounded-full px-3 text-[13.5px] font-bold whitespace-nowrap">
+                <span className="bg-primary/15 text-primary-strong me-2 flex h-[34px] shrink-0 items-center gap-[3px] rounded-full px-3 text-[13.5px] font-bold whitespace-nowrap">
                   {t('add')}
                   <IconChevronRight
                     className="size-4 rtl:rotate-180"
@@ -96,7 +96,7 @@ export function InstallCard() {
                 type="button"
                 onClick={() => close('x')}
                 aria-label={t('hide')}
-                className="text-muted-foreground focus-visible:ring-primary absolute -end-[22px] -top-[22px] flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2"
+                className="text-muted-foreground focus-visible:ring-primary-strong absolute -end-[22px] -top-[22px] flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2"
               >
                 <span className="bg-card border-border flex size-5 items-center justify-center rounded-full border shadow-[0_2px_6px_rgba(26,11,46,0.12)]">
                   <IconX className="size-2.5" strokeWidth={2.2} />

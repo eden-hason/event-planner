@@ -55,7 +55,7 @@ export function GroupListItem({
       className={cn(
         'flex h-[62px] shrink-0 cursor-pointer items-center gap-2.5 rounded-xl border ps-1.5 pe-2.5 transition-colors',
         selected
-          ? 'border-primary bg-primary/8'
+          ? 'border-primary-strong bg-primary/8'
           : 'bg-card hover:bg-accent/40',
       )}
     >

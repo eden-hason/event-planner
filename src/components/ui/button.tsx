@@ -19,10 +19,10 @@ const buttonVariants = cva(
         // A light purple surface with a purple edge: an "on" filter, or a
         // mode the button has switched into (Select / Cancel).
         soft:
-          "border border-primary bg-primary/8 text-primary hover:bg-primary/12 hover:text-primary dark:bg-primary/15 dark:hover:bg-primary/20",
+          "border border-primary-strong bg-primary/8 text-primary-strong hover:bg-primary/12 hover:text-primary-strong dark:bg-primary/15 dark:hover:bg-primary/20",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary-strong underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

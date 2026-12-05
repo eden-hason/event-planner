@@ -21,13 +21,13 @@ const CHIP = {
   },
   pill: {
     base: 'h-8 gap-1 rounded-full border px-[9px]',
-    on: 'border-primary bg-primary/10 text-primary font-bold',
+    on: 'border-primary-strong bg-primary/10 text-primary-strong font-bold',
     off: 'bg-card text-muted-foreground font-medium',
   },
 };
 
 const COUNT = {
-  segmented: { base: 'text-xs font-semibold', on: 'text-primary', off: 'text-muted-foreground' },
+  segmented: { base: 'text-xs font-semibold', on: 'text-primary-strong', off: 'text-muted-foreground' },
   pill: { base: 'font-bold', on: '', off: '' },
 };
 

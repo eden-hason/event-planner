@@ -65,7 +65,7 @@ export function EventIdentityBand({
         <CardContent className="flex flex-col gap-3 px-5 py-[18px]">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <h1 className="text-muted-foreground min-w-0 truncate text-xl font-semibold tracking-[-0.015em]">{event.title}</h1>
-            <Badge variant="secondary" className="text-primary bg-primary/10 text-[11px] tracking-[0.04em] uppercase">טיוטה</Badge>
+            <Badge variant="secondary" className="text-primary-strong bg-primary/10 text-[11px] tracking-[0.04em] uppercase">טיוטה</Badge>
             <Badge variant="outline" className="text-muted-foreground text-[11px] tracking-[0.04em] uppercase">{event.eventTypeName}</Badge>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -165,7 +165,7 @@ function MessagePlanMeta({ event, messagesSent }: { event: EventIdentity; messag
   const onCurrent = block === 'already_current';
   return (
     <EventMeta icon={<MessageSquare />}>
-      <span className={cn('shrink-0', onCurrent && 'text-primary font-medium')}>{MESSAGE_PLAN_NAMES[event.messagePlan]}</span>
+      <span className={cn('shrink-0', onCurrent && 'text-primary-strong font-medium')}>{MESSAGE_PLAN_NAMES[event.messagePlan]}</span>
       {/* Already there: nothing to offer, not even a disabled link. */}
       {!onCurrent && <MoveToMessagePlanDialog eventId={event.id} block={block} />}
     </EventMeta>

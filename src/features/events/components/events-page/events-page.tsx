@@ -19,7 +19,7 @@ import { OnboardingSheet } from '../onboarding/onboarding-sheet';
 const PRIMARY_PILL =
   'bg-primary text-primary-foreground flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-bold shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_30%,transparent)]';
 const OUTLINE_PILL =
-  'border-primary text-primary flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] text-sm font-bold';
+  'border-primary-strong text-primary-strong flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] text-sm font-bold';
 
 const SHEET_PATH = '/app/new';
 
@@ -130,7 +130,7 @@ export function EventsPage({
     action = (
       <Link
         href="/login"
-        className="text-primary flex h-9 items-center px-1.5 text-sm font-bold"
+        className="text-primary-strong flex h-9 items-center px-1.5 text-sm font-bold"
       >
         {t('signIn')}
       </Link>
@@ -266,7 +266,7 @@ function EventCard({ card }: { card: EventsPageCard }) {
               {ended ? (
                 <span>{t('ended')}</span>
               ) : (
-                <span className="text-primary font-semibold">
+                <span className="text-primary-strong font-semibold">
                   {t('countdown', { days: card.daysLeft ?? 0 })}
                 </span>
               )}
@@ -298,7 +298,7 @@ function DraftCard({ draft, onResume }: { draft: EventsPageDraft; onResume: () =
   const typeKey = draft.eventType as 'wedding' | 'henna' | 'bar_mitzva' | 'bat_mitzva';
 
   return (
-    <div className="border-primary/40 bg-card/60 flex flex-col gap-3.5 rounded-[22px] border-2 border-dashed p-4">
+    <div className="border-primary-strong/40 bg-card/60 flex flex-col gap-3.5 rounded-[22px] border-2 border-dashed p-4">
       <div className="flex items-center gap-3.5">
         <EventArt eventType={draft.eventType} faded className="size-16 rounded-2xl" />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -359,7 +359,7 @@ function EmptyWelcome({ firstName, onCreate }: { firstName?: string; onCreate: (
       <div className="mx-auto flex max-w-md flex-col items-center gap-[22px] text-center">
         <div className="flex flex-col items-center gap-2">
           {firstName && (
-            <p className="text-primary -mb-1 text-base font-semibold">
+            <p className="text-primary-strong -mb-1 text-base font-semibold">
               {t('greeting', { name: firstName })}
             </p>
           )}

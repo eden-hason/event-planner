@@ -288,7 +288,7 @@ export function ConfirmationExperience({
           {event.hosts.map((host, index) => (
             <span key={host}>
               {index > 0 ? (
-                <span className="text-primary font-normal"> &amp; </span>
+                <span className="text-primary-strong font-normal"> &amp; </span>
               ) : null}
               {host}
             </span>
@@ -301,7 +301,7 @@ export function ConfirmationExperience({
         >
           {dateLabel ? (
             <DetailRow
-              icon={<Calendar className="text-primary size-[19px] shrink-0" />}
+              icon={<Calendar className="text-primary-strong size-[19px] shrink-0" />}
               label="תאריך"
             >
               {dateLabel}
@@ -311,7 +311,7 @@ export function ConfirmationExperience({
           {timeRows.map((row) => (
             <DetailRow
               key={row.label}
-              icon={<Clock className="text-primary size-[19px] shrink-0" />}
+              icon={<Clock className="text-primary-strong size-[19px] shrink-0" />}
               label={row.label}
             >
               <span dir="ltr">{row.value}</span>
@@ -320,7 +320,7 @@ export function ConfirmationExperience({
 
           {event.location?.name ? (
             <DetailRow
-              icon={<MapPin className="text-primary size-[19px] shrink-0" />}
+              icon={<MapPin className="text-primary-strong size-[19px] shrink-0" />}
               label="מקום"
             >
               {event.location.name}
@@ -331,7 +331,7 @@ export function ConfirmationExperience({
             // A row rather than the image itself, so the answer stays near the
             // top. Guests often arrive from an SMS, which cannot carry it.
             <DetailRow
-              icon={<ImageIcon className="text-primary size-[19px] shrink-0" />}
+              icon={<ImageIcon className="text-primary-strong size-[19px] shrink-0" />}
               label="הזמנה"
             >
               <InvitationImageViewer src={event.invitationImageUrl}>
@@ -339,7 +339,7 @@ export function ConfirmationExperience({
                     row keeps the height of the others. */}
                 <button
                   type="button"
-                  className="text-primary -mx-2 -my-3 inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-2 font-semibold underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:outline-none [-webkit-tap-highlight-color:transparent] active:opacity-70"
+                  className="text-primary-strong -mx-2 -my-3 inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-2 font-semibold underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-primary-strong/40 focus-visible:outline-none [-webkit-tap-highlight-color:transparent] active:opacity-70"
                 >
                   צפייה בהזמנה
                   <ChevronLeft className="size-4 shrink-0" aria-hidden />
@@ -368,7 +368,7 @@ export function ConfirmationExperience({
                 className={
                   choice === 'declined'
                     ? 'text-muted-foreground'
-                    : 'text-primary'
+                    : 'text-primary-strong'
                 }
                 aria-hidden
               >
@@ -502,7 +502,7 @@ export function ConfirmationExperience({
                     }}
                     className={`box-border flex min-h-[62px] flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-3.5 text-base font-semibold tracking-[-0.01em] transition-all duration-200 ${
                       active
-                        ? 'border-primary text-primary bg-[#FDF0F7]'
+                        ? 'border-primary-strong text-primary-strong bg-[#FDF0F7]'
                         : 'border-border bg-white'
                     }`}
                   >
@@ -615,7 +615,7 @@ export function ConfirmationExperience({
                                   onClick={() => setMeals(active ? {} : { [type]: 1 })}
                                   className={`box-border flex min-h-[54px] cursor-pointer items-center justify-center rounded-xl border px-3 text-base font-medium transition-all duration-200 ${
                                     active
-                                      ? 'border-primary text-primary bg-[#FDF0F7]'
+                                      ? 'border-primary-strong text-primary-strong bg-[#FDF0F7]'
                                       : 'border-border bg-white'
                                   }`}
                                 >
@@ -687,9 +687,9 @@ export function ConfirmationExperience({
                     />
                     <span
                       aria-hidden
-                      className={`flex size-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-colors duration-200 peer-focus-visible:ring-[3px] peer-focus-visible:ring-primary/40 ${
+                      className={`flex size-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-colors duration-200 peer-focus-visible:ring-[3px] peer-focus-visible:ring-primary-strong/40 ${
                         wantsTransport
-                          ? 'border-primary bg-primary text-primary-foreground'
+                          ? 'border-primary-strong bg-primary text-primary-foreground'
                           : 'border-[oklch(0.75_0.01_285.9)] bg-white'
                       }`}
                     >

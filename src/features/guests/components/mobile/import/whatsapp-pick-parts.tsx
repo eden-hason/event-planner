@@ -63,7 +63,7 @@ export function PickBox({
       disabled={disabled}
       aria-label={label}
       className={cn(
-        'border-primary text-primary-foreground flex size-[22px] shrink-0 items-center justify-center rounded-[7px] border-2',
+        'border-primary-strong text-primary-foreground flex size-[22px] shrink-0 items-center justify-center rounded-[7px] border-2',
         'data-[state=checked]:bg-primary data-[state=indeterminate]:bg-primary',
         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
         'disabled:border-border disabled:bg-muted disabled:cursor-not-allowed',
@@ -87,7 +87,7 @@ export function Highlight({ text, term }: { text: string; term: string }) {
   return (
     <>
       {before}
-      <mark className="bg-primary/15 text-primary rounded-[3px] font-semibold">
+      <mark className="bg-primary/15 text-primary-strong rounded-[3px] font-semibold">
         {match}
       </mark>
       {after}
@@ -107,7 +107,7 @@ export function SearchField({
   clearLabel: string;
 }) {
   return (
-    <InputGroup className={cn('h-11', value && 'border-primary')}>
+    <InputGroup className={cn('h-11', value && 'border-primary-strong')}>
       <InputGroupAddon>
         <IconSearch />
       </InputGroupAddon>
@@ -209,7 +209,7 @@ export function Tag({
       className={cn(
         'shrink-0 rounded-md px-2 py-0.5 text-[11.5px] font-semibold',
         tone === 'primary'
-          ? 'bg-primary/15 text-primary'
+          ? 'bg-primary/15 text-primary-strong'
           : 'bg-success/15 text-success',
       )}
     >

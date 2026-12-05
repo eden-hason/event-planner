@@ -40,7 +40,7 @@ export async function CallChecklistCard({
         </div>
         <Link
           href={`/app/${eventId}/guests`}
-          className="text-primary shrink-0 text-[12.5px] font-bold"
+          className="text-primary-strong shrink-0 text-[12.5px] font-bold"
         >
           {t('action')}
         </Link>

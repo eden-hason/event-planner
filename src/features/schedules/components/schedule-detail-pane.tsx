@@ -109,7 +109,7 @@ export async function ScheduleDetailTabs({
           <TabsTrigger
             key={tab}
             value={tab}
-            className="data-[state=active]:text-primary data-[state=active]:after:bg-primary relative h-full flex-1 rounded-none border-none bg-transparent px-1 md:flex-none text-[14.5px] font-semibold shadow-none after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+            className="data-[state=active]:text-primary-strong data-[state=active]:after:bg-primary relative h-full flex-1 rounded-none border-none bg-transparent px-1 md:flex-none text-[14.5px] font-semibold shadow-none after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:bg-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
           >
             {t(`tabs.${tab}`)}
           </TabsTrigger>

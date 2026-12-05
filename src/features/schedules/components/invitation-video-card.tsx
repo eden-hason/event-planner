@@ -191,7 +191,7 @@ export function InvitationVideoCard({
               <Button
                 type="button"
                 variant="outline"
-                className="text-primary hover:text-primary h-9 rounded-[10px] font-bold"
+                className="text-primary-strong hover:text-primary-strong h-9 rounded-[10px] font-bold"
               >
                 {t('pickAnother')}
               </Button>
@@ -240,14 +240,14 @@ export function InvitationVideoCard({
           <div className="flex flex-col gap-2">
             <FileUploadDropzone
               className={cn(
-                'border-primary/40 bg-primary/5 cursor-pointer rounded-[14px] border-[1.5px] border-dashed px-3.5 py-[22px]',
+                'border-primary-strong/40 bg-primary/5 cursor-pointer rounded-[14px] border-[1.5px] border-dashed px-3.5 py-[22px]',
                 'transition-colors duration-200',
                 'hover:bg-primary/10',
-                'data-[dragging]:border-primary data-[dragging]:bg-primary/10',
+                'data-[dragging]:border-primary-strong data-[dragging]:bg-primary/10',
               )}
             >
               <div className="flex flex-col items-center gap-2 text-center">
-                <span className="bg-primary/10 text-primary flex size-[42px] items-center justify-center rounded-xl">
+                <span className="bg-primary/10 text-primary-strong flex size-[42px] items-center justify-center rounded-xl">
                   <IconUpload size={20} />
                 </span>
                 <p className="text-[14.5px] font-bold">{t('upload')}</p>

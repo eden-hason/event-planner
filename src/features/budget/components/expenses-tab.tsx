@@ -289,10 +289,10 @@ export function ExpensesTab({ expenses, eventId, eventName, eventBudget, onAddEx
                   <SelectTrigger
                     className={cn(
                       'gap-[7px] rounded-[10px] px-3 text-[13.5px] font-semibold',
-                      statusFilter && 'border-primary bg-primary/8 text-primary hover:bg-primary/12',
+                      statusFilter && 'border-primary-strong bg-primary/8 text-primary-strong hover:bg-primary/12',
                     )}
                   >
-                    <IconFilter2 size={16} className={statusFilter ? 'text-primary' : 'text-foreground'} />
+                    <IconFilter2 size={16} className={statusFilter ? 'text-primary-strong' : 'text-foreground'} />
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

@@ -325,7 +325,7 @@ export function ScheduleResultsGuests({
                       'flex h-[26px] shrink-0 items-center gap-1.5 rounded-full border px-[11px] text-[12.5px] whitespace-nowrap transition-colors md:h-8 md:px-[13px] md:text-[13px]',
                       // The Guests page's purple for an applied filter (active-filter-chips)
                       filter === key
-                        ? 'bg-primary/8 text-primary border-primary/40 font-semibold'
+                        ? 'bg-primary/8 text-primary-strong border-primary-strong/40 font-semibold'
                         : 'bg-muted text-foreground/70 hover:bg-accent border-transparent',
                     )}
                   >
@@ -398,7 +398,7 @@ export function ScheduleResultsGuests({
         <button
           type="button"
           onClick={() => setShown((n) => n + STEP)}
-          className="text-primary hover:bg-muted/50 border-t px-4 py-3 text-center text-[13px] font-semibold transition-colors md:hidden"
+          className="text-primary-strong hover:bg-muted/50 border-t px-4 py-3 text-center text-[13px] font-semibold transition-colors md:hidden"
         >
           {t('more', { count: remaining })}
         </button>

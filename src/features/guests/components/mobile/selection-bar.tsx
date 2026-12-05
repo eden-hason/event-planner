@@ -56,7 +56,7 @@ export function SelectionBar({
               destructive
                 ? 'text-destructive'
                 : on
-                  ? 'text-primary'
+                  ? 'text-primary-strong'
                   : 'text-muted-foreground',
             )}
           >
