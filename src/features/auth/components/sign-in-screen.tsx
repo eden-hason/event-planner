@@ -90,6 +90,9 @@ export function SignInScreen({
 }) {
   const [step, setStep] = useState<Step>(startAt);
   const [direction, setDirection] = useState<1 | -1>(1);
+  // Held here, not in PhoneSteps: the keyed step frame below remounts it
+  // between the phone and code steps, and the code step posts this number.
+  const [localPhone, setLocalPhone] = useState('');
 
   const go = useCallback((to: Step, dir: 1 | -1 = 1) => {
     setDirection(dir);
@@ -128,6 +131,8 @@ export function SignInScreen({
               step={step}
               onStep={go}
               canGoBack={startAt === 'choose'}
+              localPhone={localPhone}
+              onLocalPhoneChange={setLocalPhone}
             />
           )}
           {step === 'profile' && (
@@ -306,19 +311,25 @@ function PhoneSteps({
   step,
   onStep,
   canGoBack,
+  localPhone,
+  onLocalPhoneChange,
 }: {
   next?: string;
   step: 'phone' | 'otp';
   onStep: (step: Step, dir?: 1 | -1) => void;
   /** False when the screen opened straight on the phone (`method=phone`). */
   canGoBack: boolean;
+  /** The number as typed; lives in SignInScreen so it survives the remount. */
+  localPhone: string;
+  onLocalPhoneChange: (value: string) => void;
 }) {
   const t = useTranslations('auth.signIn');
-  const [localPhone, setLocalPhone] = useState('');
-  const [e164Phone, setE164Phone] = useState('');
+  const e164Phone = toE164(localPhone) ?? '';
   const [invalidPhone, setInvalidPhone] = useState(false);
   const [otp, setOtp] = useState('');
-  const [resendCooldown, setResendCooldown] = useState(0);
+  // This component remounts on each step, and the code step is only reached
+  // once a code went out, so it opens with the countdown running.
+  const [resendCooldown, setResendCooldown] = useState(step === 'otp' ? RESEND_SECONDS : 0);
   const otpInputRef = useRef<HTMLInputElement>(null);
   const otpFormRef = useRef<HTMLFormElement>(null);
 
@@ -334,10 +345,7 @@ function PhoneSteps({
   // A code that went out moves them on to typing it.
   const prevSendSuccess = useRef(false);
   useEffect(() => {
-    if (sendState.success && !prevSendSuccess.current) {
-      onStep('otp');
-      setResendCooldown(RESEND_SECONDS);
-    }
+    if (sendState.success && !prevSendSuccess.current) onStep('otp');
     prevSendSuccess.current = sendState.success;
   }, [sendState.success, onStep]);
 
@@ -362,13 +370,11 @@ function PhoneSteps({
 
   const handleSend = (formData: FormData) => {
     // Supabase wants E.164; a number that does not parse cannot be sent to.
-    const phone = toE164(localPhone);
-    if (!phone) {
+    if (!e164Phone) {
       setInvalidPhone(true);
       return;
     }
-    setE164Phone(phone);
-    formData.set('phone', phone);
+    formData.set('phone', e164Phone);
     sendAction(formData);
   };
 
@@ -415,7 +421,7 @@ function PhoneSteps({
               invalid={invalidPhone}
               onChange={(e) => {
                 setInvalidPhone(false);
-                setLocalPhone(e.target.value);
+                onLocalPhoneChange(e.target.value);
               }}
               placeholder="050-000-0000"
               className="text-left font-rubik"
