@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { systemBrowserUrl } from '@/lib/in-app-browser';
 import { GoogleIcon } from '@/components/icons';
+import { FlowPill } from '@/components/flow/flow-ui';
 
 /**
  * Google sign-in from inside an app's own browser, where Google refuses an
@@ -27,14 +28,10 @@ export function OpenInBrowserButton({
   return (
     <>
       {platform !== 'other' && (
-        <button
-          type="button"
-          onClick={openInBrowser}
-          className="flex h-[54px] cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-[1.5px] border-[var(--kt-border)] bg-white text-[15px] font-semibold text-[var(--kt-ink)] transition-colors hover:border-[rgba(26,11,46,0.22)]"
-        >
+        <FlowPill variant="outline" onClick={openInBrowser}>
           <GoogleIcon />
-          {t('googleInBrowser')}
-        </button>
+          <span>{t('googleInBrowser')}</span>
+        </FlowPill>
       )}
       <p className="text-center text-[13px] leading-relaxed text-pretty text-[var(--kt-ink-faint)]">
         {t('inAppGoogleHint')}

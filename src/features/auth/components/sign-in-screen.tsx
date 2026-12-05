@@ -428,7 +428,7 @@ function PhoneSteps({
               prefix={
                 <span
                   dir="ltr"
-                  className="flex h-full items-center border-e border-[var(--kt-border)] px-3 text-sm font-semibold text-[var(--kt-ink-muted)] rtl:order-last rtl:border-e-0 rtl:border-s"
+                  className="flex h-full items-center border-e border-[var(--kt-border)] px-3.5 text-base font-semibold md:px-3 md:text-sm text-[var(--kt-ink-muted)] rtl:order-last rtl:border-e-0 rtl:border-s"
                 >
                   +972
                 </span>
@@ -460,7 +460,7 @@ function PhoneSteps({
                 {t('resendIn', { time: `${minutes}:${seconds}` })}
               </span>
             ) : null}
-            <FlowPill variant="text" onClick={backToPhone}>
+            <FlowPill variant="text" onClick={backToPhone} className="h-10 text-[15px]">
               {t('changeNumber')}
             </FlowPill>
           </div>

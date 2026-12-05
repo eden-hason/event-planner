@@ -25,16 +25,17 @@ export function OtpCodeInput({
 }) {
   return (
     <div className="relative my-5">
-      <div dir="ltr" className="flex justify-center gap-2.5">
+      <div dir="ltr" className="flex justify-center gap-2">
         {Array.from({ length: 6 }, (_, i) => (
           <div
             key={i}
             className={cn(
-              'flex h-14 w-[46px] items-center justify-center rounded-[14px] bg-[var(--kt-field)] font-rubik text-2xl font-bold text-[var(--kt-ink)] transition-colors',
+              // 48x58 per the design; may give up a pixel on a 375px screen.
+              'flex h-[58px] w-12 min-w-0 items-center justify-center rounded-[14px] bg-[var(--kt-field)] font-rubik text-[26px] font-bold text-[var(--kt-ink)] transition-colors',
               invalid
                 ? 'border-[1.5px] border-[var(--kt-danger)]'
                 : i === value.length
-                  ? 'border-2 border-[var(--kt-brand)]'
+                  ? 'border-2 border-[var(--kt-brand)] shadow-[0_0_0_4px_var(--kt-brand-ring)]'
                   : 'border-[1.5px] border-[var(--kt-border)]',
             )}
           >

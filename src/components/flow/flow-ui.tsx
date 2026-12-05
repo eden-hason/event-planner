@@ -79,15 +79,16 @@ export function FlowCircleButton({
       onClick={onClick}
       aria-label={label}
       className={cn(
-        'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--kt-border)] bg-[var(--kt-card)] text-[var(--kt-ink)] shadow-[var(--kt-button-shadow)] transition-colors hover:border-[var(--kt-border-strong)]',
+        // A 44px touch target on phones (the design's size), the app's 36px from md.
+        'flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--kt-border)] bg-[var(--kt-card)] text-[var(--kt-ink)] shadow-[var(--kt-button-shadow)] transition-colors hover:border-[var(--kt-border-strong)] md:size-9',
         className,
       )}
     >
       {icon === 'back' ? (
         // Back in RTL points right; the glyph is mirrored for LTR.
-        <ChevronRight className="size-4 ltr:rotate-180" aria-hidden />
+        <ChevronRight className="size-5 ltr:rotate-180 md:size-4" aria-hidden />
       ) : (
-        <X className="size-4" aria-hidden />
+        <X className="size-5 md:size-4" aria-hidden />
       )}
     </button>
   );
@@ -120,8 +121,12 @@ export function FlowPill({
       disabled={disabled || pending}
       aria-busy={pending || undefined}
       className={cn(
-        // The app's default button size (`Button`'s `default`): h-9, text-sm.
-        'relative flex h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors [&_svg:not([class*=size-])]:size-4',
+        // Phones get the design's thumb-sized pill (56px, 17px text, 20px icon;
+        // a quiet `text` pill 44px); from md, the app's default button size
+        // (`Button`'s `default`): h-9, text-sm.
+        'relative flex h-14 items-center justify-center gap-2.5 rounded-full px-5 text-[17px] font-bold transition-colors [&_svg:not([class*=size-])]:size-5',
+        'md:h-9 md:gap-2 md:px-4 md:text-sm md:[&_svg:not([class*=size-])]:size-4',
+        variant === 'text' && 'h-11',
         variant === 'primary' &&
           (pending
             ? 'w-full cursor-wait bg-[var(--kt-brand-deep)] text-white'
@@ -173,11 +178,12 @@ export function FlowHeading({
 }) {
   return (
     <div className={cn('flex flex-col gap-2', center && 'text-center', className)}>
-      <h1 className="text-2xl leading-tight font-extrabold tracking-[-0.01em] text-balance text-[var(--kt-ink)]">
+      {/* The design's 28px / 16px on phones; the app's 24px / 14px from md. */}
+      <h1 className="text-[28px] leading-[1.2] font-extrabold tracking-[-0.01em] text-balance text-[var(--kt-ink)] md:text-2xl md:leading-tight">
         {title}
       </h1>
       {subtitle && (
-        <p className="text-sm leading-relaxed text-pretty text-[var(--kt-ink-muted)]">
+        <p className="text-base leading-[1.45] text-pretty text-[var(--kt-ink-muted)] md:text-sm md:leading-relaxed">
           {subtitle}
         </p>
       )}
@@ -186,12 +192,14 @@ export function FlowHeading({
 }
 
 /**
- * The box every typed field shares, at the app's `Input` size (h-9, 16px text
- * on phones so iOS does not zoom, 14px from md); focus is the brand outline
- * and its halo.
+ * The box every typed field shares. On phones it is the design's 54px rounded
+ * box with 17px text (over 16px, so iOS does not zoom) and a 2px brand outline
+ * with a 4px halo on focus; from md, the app's `Input` size (h-9, 14px text).
  */
-export const FLOW_FIELD =
-  'flex h-9 w-full items-center overflow-hidden rounded-md border border-[var(--kt-border-strong)] bg-[var(--kt-field)] transition-[border-color,box-shadow] focus-within:border-[var(--kt-brand)] focus-within:shadow-[0_0_0_3px_var(--kt-brand-ring)]';
+export const FLOW_FIELD = cn(
+  'flex h-[54px] w-full items-center overflow-hidden rounded-2xl border-[1.5px] border-[var(--kt-border-strong)] bg-[var(--kt-field)] transition-[border-color,box-shadow] focus-within:border-2 focus-within:border-[var(--kt-brand)] focus-within:shadow-[0_0_0_4px_var(--kt-brand-ring)]',
+  'md:h-9 md:rounded-md md:border md:focus-within:border md:focus-within:shadow-[0_0_0_3px_var(--kt-brand-ring)]',
+);
 
 /** A text field without a label of its own. `prefix` sits inside the box, before the input. */
 export function FlowInput({
@@ -215,7 +223,7 @@ export function FlowInput({
         {...props}
         aria-invalid={invalid || undefined}
         className={cn(
-          'h-full min-w-0 flex-1 border-none bg-transparent px-3 text-base text-[var(--kt-ink)] outline-none placeholder:text-[var(--kt-ink-ghost)] md:text-sm',
+          'h-full min-w-0 flex-1 border-none bg-transparent px-3.5 text-[17px] text-[var(--kt-ink)] outline-none placeholder:text-[var(--kt-ink-ghost)] md:px-3 md:text-sm',
           className,
         )}
       />
@@ -246,7 +254,11 @@ export function FlowField({
         )}
       </label>
       <FlowInput id={id} {...props} />
-      {hint && <div className="text-xs leading-normal text-[var(--kt-ink-faint)]">{hint}</div>}
+      {hint && (
+        <div className="text-[13px] leading-[1.4] text-[var(--kt-ink-faint)] md:text-xs md:leading-normal">
+          {hint}
+        </div>
+      )}
     </div>
   );
 }
