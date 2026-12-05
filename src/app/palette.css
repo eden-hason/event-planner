@@ -1,0 +1,128 @@
+/*
+ * The palette: every raw color the app's theme tokens are built from.
+ *
+ * Two layers. This file is the first: one ramp per hue, values only, the same
+ * in light and dark. `globals.css` is the second: the semantic tokens
+ * (`--primary`, `--muted`, `--rsvp-confirmed`, ...) that components use, each
+ * pointing at a step here, with `.dark` pointing at different steps. A new
+ * palette is a change to this file, plus re-pointing semantic tokens whose
+ * step no longer fits.
+ *
+ * Components never read these directly. They are not registered with
+ * Tailwind's `@theme`, so there is no `bg-palette-*` utility on purpose.
+ *
+ * Seeded on 2026-12-05 from the values the semantic tokens already had, with
+ * nothing changed. So the ramps are irregular: a step exists only where some
+ * token used that color, and where two different colors sat at nearly the same
+ * lightness both are kept, on in-between steps (150, 425, 925, ...). Steps
+ * marked (tw) are exactly Tailwind's palette step of that number; the rest were
+ * lifted from feature designs. See docs/design/color-token-inventory.md.
+ *
+ * Translucent steps are spelled out (`-a10` = 10% alpha) rather than built with
+ * `color-mix(..., transparent)`: for color-mix, Tailwind emits the opaque color
+ * as a fallback first, which browsers with oklch but no color-mix (Safari
+ * 15.4-16.1) would show, a solid white border in dark mode.
+ */
+:root {
+  --palette-white: oklch(1 0 0);
+  --palette-white-a10: oklch(1 0 0 / 10%);
+  --palette-white-a15: oklch(1 0 0 / 15%);
+
+  /* Neutral. Exactly Tailwind's zinc. */
+  --palette-zinc-50: oklch(0.985 0 0); /* (tw) */
+  --palette-zinc-100: oklch(0.967 0.001 286.375); /* (tw) */
+  --palette-zinc-200: oklch(0.92 0.004 286.32); /* (tw) */
+  --palette-zinc-400: oklch(0.705 0.015 286.067); /* (tw) */
+  --palette-zinc-500: oklch(0.552 0.016 285.938); /* (tw) */
+  --palette-zinc-800: oklch(0.274 0.006 286.033); /* (tw) */
+  --palette-zinc-900: oklch(0.21 0.006 285.885); /* (tw) */
+  --palette-zinc-950: oklch(0.141 0.005 285.823); /* (tw) */
+
+  /* Purple-tinted neutral: the app shell, nav and sidebar (Guests Desktop design). */
+  --palette-plum-50: oklch(98.3% 0.006 317.8);
+  --palette-plum-100: oklch(0.956 0.012 317.7);
+  --palette-plum-150: oklch(0.955 0.011 316.5);
+  --palette-plum-200: oklch(0.939 0.015 316);
+  --palette-plum-300: oklch(0.802 0.03 315.3);
+  --palette-plum-600: oklch(0.459 0.03 313.7);
+  --palette-plum-800: oklch(0.284 0.029 308.8);
+  --palette-plum-850: oklch(0.267 0.028 310.4);
+  --palette-plum-900: oklch(0.212 0.021 311.6);
+  --palette-plum-925: oklch(0.207 0.023 305.2);
+  --palette-plum-950: oklch(0.187 0.019 304.9);
+
+  /* Brand. 500 is the light-mode primary, 400 the dark one. */
+  --palette-magenta-50: oklch(0.98 0.01 333);
+  --palette-magenta-100: oklch(0.941 0.032 332.1);
+  --palette-magenta-300: oklch(0.769 0.161 333.4);
+  --palette-magenta-400: oklch(0.74 0.238 333);
+  --palette-magenta-450: oklch(0.66 0.227 334.9);
+  --palette-magenta-450-a16: oklch(0.66 0.227 334.9 / 16%);
+  --palette-magenta-500: oklch(0.592 0.249 333);
+  --palette-magenta-600: oklch(0.543 0.224 336.6);
+  --palette-magenta-950: oklch(0.15 0.05 333);
+
+  /* Schedules' timed-and-waiting violet and Home's second accent. */
+  --palette-violet-100: oklch(0.928 0.029 295);
+  --palette-violet-300: oklch(0.82 0.11 285);
+  --palette-violet-400: oklch(0.72 0.14 293);
+  --palette-violet-400-a14: oklch(0.72 0.14 293 / 14%);
+  --palette-violet-500: oklch(0.58 0.2 288);
+  --palette-violet-500-a10: oklch(0.58 0.2 288 / 10%);
+  --palette-violet-600: oklch(0.483 0.171 286);
+  --palette-violet-900: oklch(0.29 0.06 285);
+
+  /* Call Rounds' info blue (hue ~250) and the SMS channel (hue 257). */
+  --palette-blue-50: oklch(0.954 0.017 251);
+  --palette-blue-100: oklch(0.899 0.031 250);
+  --palette-blue-300: oklch(0.8 0.1 250);
+  --palette-blue-400: oklch(0.68 0.15 257);
+  --palette-blue-450: oklch(0.65 0.13 249);
+  --palette-blue-500: oklch(0.614 0.168 257);
+  --palette-blue-550: oklch(0.592 0.124 249);
+  --palette-blue-700: oklch(0.479 0.123 252);
+  --palette-blue-800: oklch(0.42 0.08 250);
+  --palette-blue-900: oklch(0.29 0.05 250);
+
+  /* Success (hue 150), RSVP confirmed (Tailwind emerald) and the WhatsApp channel (149). */
+  --palette-green-50: oklch(0.98 0.01 150);
+  --palette-green-100: oklch(0.95 0.052 163.051); /* (tw emerald) */
+  --palette-green-300: oklch(0.845 0.143 164.978); /* (tw emerald) */
+  --palette-green-350: oklch(0.8 0.19 149);
+  --palette-green-400: oklch(0.766 0.2 149);
+  --palette-green-425: oklch(0.765 0.16 162.48);
+  --palette-green-500: oklch(0.696 0.17 162.48); /* (tw emerald) */
+  --palette-green-550: oklch(0.65 0.18 150);
+  --palette-green-600: oklch(0.6 0.15 150);
+  --palette-green-800: oklch(0.432 0.095 166.913); /* (tw emerald) */
+  --palette-green-900: oklch(0.28 0.055 165);
+
+  /* Warning (hue 70), Schedules' locked amber (76-92) and RSVP pending (Tailwind amber). */
+  --palette-amber-50: oklch(0.98 0.01 70);
+  --palette-amber-100: oklch(0.962 0.059 95.617); /* (tw) */
+  --palette-amber-150: oklch(0.955 0.045 92);
+  --palette-amber-200: oklch(0.89 0.1 85);
+  --palette-amber-250: oklch(0.887 0.103 92);
+  --palette-amber-300: oklch(0.879 0.169 91.605); /* (tw) */
+  --palette-amber-350: oklch(0.86 0.17 84.429);
+  --palette-amber-400: oklch(0.828 0.189 84.429); /* (tw) */
+  --palette-amber-425: oklch(0.82 0.13 85);
+  --palette-amber-450: oklch(0.802 0.161 82);
+  --palette-amber-500: oklch(0.75 0.17 70);
+  --palette-amber-550: oklch(0.65 0.19 70);
+  --palette-amber-600: oklch(0.596 0.123 76);
+  --palette-amber-700: oklch(0.473 0.097 77);
+  --palette-amber-800: oklch(0.473 0.137 46.201); /* (tw) */
+  --palette-amber-850: oklch(0.42 0.08 85);
+  --palette-amber-900: oklch(0.29 0.06 75);
+  --palette-amber-925: oklch(0.29 0.05 85);
+
+  /* Destructive and RSVP declined. Tailwind's red. */
+  --palette-red-100: oklch(0.936 0.032 17.717); /* (tw) */
+  --palette-red-300: oklch(0.808 0.114 19.571); /* (tw) */
+  --palette-red-350: oklch(0.75 0.17 22.216);
+  --palette-red-400: oklch(0.704 0.191 22.216); /* (tw) */
+  --palette-red-600: oklch(0.577 0.245 27.325); /* (tw) */
+  --palette-red-800: oklch(0.444 0.177 26.899); /* (tw) */
+  --palette-red-900: oklch(0.28 0.08 25);
+}
