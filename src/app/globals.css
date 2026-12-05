@@ -30,19 +30,13 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-app-shell: var(--app-shell);
   --color-app-nav: var(--app-nav);
   --color-app-nav-active: var(--app-nav-active);
   --color-app-nav-active-foreground: var(--app-nav-active-foreground);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -51,7 +45,6 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
   --color-rsvp-confirmed: var(--rsvp-confirmed);
   --color-rsvp-declined: var(--rsvp-declined);
   --color-rsvp-pending: var(--rsvp-pending);
@@ -70,7 +63,6 @@
   --color-violet-strong: var(--violet-strong);
   --color-info-tint: var(--info-tint);
   --color-info-tint-border: var(--info-tint-border);
-  --color-info-solid: var(--info-solid);
   --color-info-strong: var(--info-strong);
   --color-channel-whatsapp: var(--channel-whatsapp);
   --color-channel-sms: var(--channel-sms);
@@ -126,7 +118,6 @@
   --success: var(--palette-green-600);
   --success-foreground: var(--palette-green-50);
   --warning: var(--palette-amber-550);
-  --warning-foreground: var(--palette-amber-50);
   --rsvp-confirmed: var(--palette-green-500);
   --rsvp-declined: var(--palette-red-400);
   --rsvp-pending: var(--palette-amber-400);
@@ -168,7 +159,6 @@
    */
   --info-tint: var(--palette-blue-50);
   --info-tint-border: var(--palette-blue-100);
-  --info-solid: var(--palette-blue-550);
   --info-strong: var(--palette-blue-700);
   /*
    * The two message channels, lifted from the Schedule Results design (WhatsApp
@@ -188,15 +178,9 @@
   --border: var(--palette-zinc-200);
   --input: var(--palette-zinc-200);
   --ring: var(--palette-magenta-500);
-  --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: var(--palette-white);
   --sidebar-foreground: var(--palette-zinc-950);
-  --sidebar-primary: var(--palette-magenta-500);
-  --sidebar-primary-foreground: var(--palette-magenta-50);
   --sidebar-accent: var(--palette-zinc-100);
   --sidebar-accent-foreground: var(--palette-zinc-900);
   --sidebar-border: var(--palette-zinc-200);
@@ -234,7 +218,6 @@
   --success: var(--palette-green-550);
   --success-foreground: var(--palette-green-50);
   --warning: var(--palette-amber-500);
-  --warning-foreground: var(--palette-amber-50);
   /*
    * The RSVP trio had no dark values at all - `bg-rsvp-confirmed` rendered its
    * light oklch on a dark surface everywhere seating and the Back Office used
@@ -262,7 +245,6 @@
   /* No dark blue in the design; same hue, lifted like the tokens around it. */
   --info-tint: var(--palette-blue-900);
   --info-tint-border: var(--palette-blue-800);
-  --info-solid: var(--palette-blue-450);
   --info-strong: var(--palette-blue-300);
   /* No dark channel colours in the design; same hues, lifted slightly. */
   --channel-whatsapp: var(--palette-green-350);
@@ -273,15 +255,9 @@
   --border: var(--palette-white-a10);
   --input: var(--palette-white-a15);
   --ring: var(--palette-magenta-400);
-  --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
   --sidebar: var(--palette-zinc-900);
   --sidebar-foreground: var(--palette-zinc-50);
-  --sidebar-primary: var(--palette-magenta-400);
-  --sidebar-primary-foreground: var(--palette-magenta-950);
   --sidebar-accent: var(--palette-zinc-800);
   --sidebar-accent-foreground: var(--palette-zinc-50);
   --sidebar-border: var(--palette-white-a10);
@@ -595,25 +571,25 @@ a:focus-visible {
   --kt-brand-soft: color-mix(in oklch, var(--primary) 9%, white);
   --kt-brand-ring: color-mix(in oklch, var(--primary) 14%, transparent);
   --kt-brand-shadow: 0 6px 16px color-mix(in oklch, var(--primary) 28%, transparent);
-  --kt-ink: #1a0b2e;
-  --kt-ink-muted: #4b3a63;
-  --kt-ink-faint: #6e5f84;
-  --kt-ink-ghost: #857599;
-  --kt-surface: #fafafa;
-  --kt-card: #ffffff;
-  --kt-field: #ffffff;
-  --kt-icon-soft: #f7eef9;
-  --kt-border: rgba(26, 11, 46, 0.1);
-  --kt-border-strong: rgba(26, 11, 46, 0.18);
-  --kt-track: rgba(26, 11, 46, 0.1);
-  --kt-card-shadow: 0 1px 2px rgba(26, 11, 46, 0.04), 0 8px 24px rgba(26, 11, 46, 0.06);
-  --kt-button-shadow: 0 1px 2px rgba(26, 11, 46, 0.06);
-  --kt-disabled: #ddd3e8;
-  --kt-on-disabled: #ffffff;
+  --kt-ink: var(--palette-ink-950);
+  --kt-ink-muted: var(--palette-ink-700);
+  --kt-ink-faint: var(--palette-ink-600);
+  --kt-ink-ghost: var(--palette-ink-550);
+  --kt-surface: var(--palette-zinc-50);
+  --kt-card: var(--palette-white);
+  --kt-field: var(--palette-white);
+  --kt-icon-soft: var(--palette-ink-150);
+  --kt-border: var(--palette-ink-950-a10);
+  --kt-border-strong: var(--palette-ink-950-a18);
+  --kt-track: var(--palette-ink-950-a10);
+  --kt-card-shadow: 0 1px 2px var(--palette-ink-950-a4), 0 8px 24px var(--palette-ink-950-a6);
+  --kt-button-shadow: 0 1px 2px var(--palette-ink-950-a6);
+  --kt-disabled: var(--palette-ink-200);
+  --kt-on-disabled: var(--palette-white);
   --kt-danger: var(--destructive);
   --kt-danger-soft: color-mix(in oklch, var(--destructive) 7%, transparent);
   --kt-danger-border: color-mix(in oklch, var(--destructive) 18%, transparent);
-  --kt-scrim: rgba(26, 11, 46, 0.42);
+  --kt-scrim: var(--palette-ink-950-a42);
   --kt-wash:
     radial-gradient(70% 40% at 15% 0%, rgba(255, 200, 238, 0.5) 0%, transparent 60%),
     radial-gradient(60% 35% at 90% 8%, rgba(210, 194, 255, 0.45) 0%, transparent 60%),
@@ -621,27 +597,27 @@ a:focus-visible {
 }
 
 .dark [data-kt-flow] {
-  --kt-brand-text: #f28ae8;
+  --kt-brand-text: var(--palette-magenta-250);
   --kt-brand-soft: color-mix(in oklch, var(--primary) 16%, transparent);
   --kt-brand-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 30%, transparent);
-  --kt-ink: #faf7fc;
-  --kt-ink-muted: #cbbfdc;
-  --kt-ink-faint: #a89bbd;
-  --kt-ink-ghost: #9184a6;
-  --kt-surface: #1a1220;
-  --kt-card: #251c2e;
-  --kt-field: #251c2e;
-  --kt-icon-soft: rgba(245, 239, 252, 0.08);
-  --kt-border: rgba(245, 239, 252, 0.1);
-  --kt-border-strong: rgba(245, 239, 252, 0.22);
-  --kt-track: rgba(245, 239, 252, 0.14);
-  --kt-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
-  --kt-button-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --kt-disabled: #2f2440;
-  --kt-on-disabled: #8c7fa2;
+  --kt-ink: var(--palette-ink-50);
+  --kt-ink-muted: var(--palette-ink-300);
+  --kt-ink-faint: var(--palette-ink-400);
+  --kt-ink-ghost: var(--palette-ink-450);
+  --kt-surface: var(--palette-ink-900);
+  --kt-card: var(--palette-ink-850);
+  --kt-field: var(--palette-ink-850);
+  --kt-icon-soft: var(--palette-ink-100-a8);
+  --kt-border: var(--palette-ink-100-a10);
+  --kt-border-strong: var(--palette-ink-100-a22);
+  --kt-track: var(--palette-ink-100-a14);
+  --kt-card-shadow: 0 1px 2px var(--palette-black-a30), 0 8px 24px var(--palette-black-a25);
+  --kt-button-shadow: 0 1px 2px var(--palette-black-a30);
+  --kt-disabled: var(--palette-ink-800);
+  --kt-on-disabled: var(--palette-ink-500);
   --kt-danger-soft: color-mix(in oklch, var(--destructive) 12%, transparent);
   --kt-danger-border: color-mix(in oklch, var(--destructive) 26%, transparent);
-  --kt-scrim: rgba(0, 0, 0, 0.6);
+  --kt-scrim: var(--palette-black-a60);
   --kt-wash:
     radial-gradient(70% 40% at 15% 0%, rgba(210, 60, 194, 0.2) 0%, transparent 60%),
     radial-gradient(60% 35% at 90% 8%, rgba(127, 90, 240, 0.2) 0%, transparent 60%),
@@ -697,10 +673,10 @@ a:focus-visible {
   --kt-ink-faint: var(--muted-foreground);
   --kt-surface: var(--app-shell);
   --kt-field: var(--card);
-  --kt-border: rgba(26, 11, 46, 0.16);
+  --kt-border: var(--palette-ink-950-a16);
 }
 
 .dark [data-kt-flow][data-save-page] {
   --kt-ink: var(--foreground);
-  --kt-border: rgba(245, 239, 252, 0.2);
+  --kt-border: var(--palette-ink-100-a20);
 }

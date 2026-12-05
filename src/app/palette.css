@@ -27,6 +27,9 @@
   --palette-white: oklch(1 0 0);
   --palette-white-a10: oklch(1 0 0 / 10%);
   --palette-white-a15: oklch(1 0 0 / 15%);
+  --palette-black-a25: oklch(0 0 0 / 25%);
+  --palette-black-a30: oklch(0 0 0 / 30%);
+  --palette-black-a60: oklch(0 0 0 / 60%);
 
   /* Neutral. Exactly Tailwind's zinc. */
   --palette-zinc-50: oklch(0.985 0 0); /* (tw) */
@@ -51,9 +54,42 @@
   --palette-plum-925: oklch(0.207 0.023 305.2);
   --palette-plum-950: oklch(0.187 0.019 304.9);
 
+  /*
+   * Purple-tinted ink: sign-in, the onboarding sheet and the Save Event page
+   * (Event onboarding design). Close to plum but from a different design;
+   * whether these become one neutral is an open decision.
+   */
+  --palette-ink-50: oklch(0.9798 0.0073 312.3); /* #faf7fc */
+  --palette-ink-100: oklch(0.9605 0.0184 306.67); /* #f5effc */
+  --palette-ink-100-a8: oklch(0.9605 0.0184 306.67 / 8%);
+  --palette-ink-100-a10: oklch(0.9605 0.0184 306.67 / 10%);
+  --palette-ink-100-a14: oklch(0.9605 0.0184 306.67 / 14%);
+  --palette-ink-100-a20: oklch(0.9605 0.0184 306.67 / 20%);
+  --palette-ink-100-a22: oklch(0.9605 0.0184 306.67 / 22%);
+  --palette-ink-150: oklch(0.9593 0.0174 320.06); /* #f7eef9 */
+  --palette-ink-200: oklch(0.8812 0.0304 307.09); /* #ddd3e8 */
+  --palette-ink-300: oklch(0.8236 0.0421 304.21); /* #cbbfdc */
+  --palette-ink-400: oklch(0.712 0.0508 302.54); /* #a89bbd */
+  --palette-ink-450: oklch(0.6368 0.0522 302.38); /* #9184a6 */
+  --palette-ink-500: oklch(0.6205 0.054 301.81); /* #8c7fa2 */
+  --palette-ink-550: oklch(0.5901 0.057 304.94); /* #857599 */
+  --palette-ink-600: oklch(0.5141 0.06 302.9); /* #6e5f84 */
+  --palette-ink-700: oklch(0.3853 0.0707 302.3); /* #4b3a63 */
+  --palette-ink-800: oklch(0.2866 0.0518 301.3); /* #2f2440 */
+  --palette-ink-850: oklch(0.2457 0.0357 306.82); /* #251c2e */
+  --palette-ink-900: oklch(0.1994 0.0298 309.97); /* #1a1220 */
+  --palette-ink-950: oklch(0.1947 0.0674 299.87); /* #1a0b2e */
+  --palette-ink-950-a4: oklch(0.1947 0.0674 299.87 / 4%);
+  --palette-ink-950-a6: oklch(0.1947 0.0674 299.87 / 6%);
+  --palette-ink-950-a10: oklch(0.1947 0.0674 299.87 / 10%);
+  --palette-ink-950-a16: oklch(0.1947 0.0674 299.87 / 16%);
+  --palette-ink-950-a18: oklch(0.1947 0.0674 299.87 / 18%);
+  --palette-ink-950-a42: oklch(0.1947 0.0674 299.87 / 42%);
+
   /* Brand. 500 is the light-mode primary, 400 the dark one. */
   --palette-magenta-50: oklch(0.98 0.01 333);
   --palette-magenta-100: oklch(0.941 0.032 332.1);
+  --palette-magenta-250: oklch(0.7754 0.1704 330.66); /* #f28ae8 */
   --palette-magenta-300: oklch(0.769 0.161 333.4);
   --palette-magenta-400: oklch(0.74 0.238 333);
   --palette-magenta-450: oklch(0.66 0.227 334.9);
@@ -77,9 +113,7 @@
   --palette-blue-100: oklch(0.899 0.031 250);
   --palette-blue-300: oklch(0.8 0.1 250);
   --palette-blue-400: oklch(0.68 0.15 257);
-  --palette-blue-450: oklch(0.65 0.13 249);
   --palette-blue-500: oklch(0.614 0.168 257);
-  --palette-blue-550: oklch(0.592 0.124 249);
   --palette-blue-700: oklch(0.479 0.123 252);
   --palette-blue-800: oklch(0.42 0.08 250);
   --palette-blue-900: oklch(0.29 0.05 250);
@@ -98,7 +132,6 @@
   --palette-green-900: oklch(0.28 0.055 165);
 
   /* Warning (hue 70), Schedules' locked amber (76-92) and RSVP pending (Tailwind amber). */
-  --palette-amber-50: oklch(0.98 0.01 70);
   --palette-amber-100: oklch(0.962 0.059 95.617); /* (tw) */
   --palette-amber-150: oklch(0.955 0.045 92);
   --palette-amber-200: oklch(0.89 0.1 85);
