@@ -34,6 +34,7 @@ export async function getEventRecordPackage(eventId: string): Promise<EventRecor
     automaticBonus: automaticBonus(payments.filter(isRecordsPayment).map((p) => p.records)),
     used: loaded.split.used,
     uncounted: loaded.split.uncounted,
+    badNumbers: loaded.split.badNumbers,
     left: loaded.split.left,
     over: loaded.split.over,
     channel: loaded.channel,

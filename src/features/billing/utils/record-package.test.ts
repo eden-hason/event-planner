@@ -264,6 +264,46 @@ describe('splitByPackage', () => {
   });
 });
 
+describe('splitByPackage with Dead Numbers and Wrong Persons (ADR 0061)', () => {
+  const bad = (id: string, phoneAddedAt: string, reached = false) => ({
+    ...record(id, phoneAddedAt, reached),
+    badNumber: true,
+  });
+
+  it('gives a bad number\'s slot to the next guest in line', () => {
+    const split = splitByPackage({
+      packageSize: 2,
+      records: [bad('a', '2026-01-01'), record('b', '2026-01-02'), record('c', '2026-01-03')],
+      reachedDeletedCount: 0,
+    });
+    assert.deepEqual(split.outside, []);
+    assert.equal(split.used, 2);
+    assert.equal(split.badNumbers, 1);
+    assert.equal(split.uncounted, 0);
+  });
+
+  it('does not count a Reached one either', () => {
+    const split = splitByPackage({
+      packageSize: 1,
+      records: [bad('a', '2026-01-01', true), record('b', '2026-01-02')],
+      reachedDeletedCount: 0,
+    });
+    assert.deepEqual(split.outside, []);
+    assert.equal(split.used, 1);
+    assert.equal(split.badNumbers, 1);
+  });
+
+  it('never tags one outside, even over the package', () => {
+    const split = splitByPackage({
+      packageSize: 1,
+      records: [record('a', '2026-01-01'), record('b', '2026-01-02'), bad('c', '2026-01-03')],
+      reachedDeletedCount: 0,
+    });
+    assert.deepEqual(split.outside, ['b']);
+    assert.equal(split.over, 1);
+  });
+});
+
 describe('packageState', () => {
   it('reads the brief worked examples on a package of 210', () => {
     assert.equal(packageState(210, 187), 'room');

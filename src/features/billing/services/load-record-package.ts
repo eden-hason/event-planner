@@ -9,6 +9,9 @@ import type {
 import type { PricingChannel } from '../utils/pricing';
 import { recordPackage, splitByPackage } from '../utils/record-package';
 import { topUpPlan } from '../utils/top-up';
+// Deep path on purpose: the guests barrel pulls in UI that imports billing back.
+import { loadNumberProblems } from '@/features/guests/services/number-problems';
+import { stopsSending } from '@/features/guests/utils/number-problems';
 
 export type LoadedRecordPackage = {
   /** Null when no payment was ever recorded: the Event has no package. */
@@ -24,7 +27,8 @@ export type LoadedRecordPackage = {
 
 /**
  * Reads the facts behind an Event's Record Package - its payments, the bonus override, the
- * guest list and which records were Reached - and derives the package and the split.
+ * guest list, which records were Reached and which numbers a call proved wrong - and derives
+ * the package and the split.
  *
  * Lives in `services/` because the Back Office, the Owner's pages and the sending gate all
  * need the same answer, and the gate runs as the service role from cron. Takes its client as
@@ -34,7 +38,7 @@ export async function loadRecordPackage(
   supabase: SupabaseClient,
   eventId: string,
 ): Promise<LoadedRecordPackage | null> {
-  const [eventRes, paymentsRes, guests, reached] = await Promise.all([
+  const [eventRes, paymentsRes, guests, reached, numberProblems] = await Promise.all([
     supabase
       .from('events')
       .select('bonus_records_override, billing_status, event_date')
@@ -67,9 +71,10 @@ export async function loadRecordPackage(
           .range(from, to),
       ),
     ),
+    loadNumberProblems(supabase, eventId),
   ]);
 
-  if (eventRes.error || paymentsRes.error || !guests || !reached) {
+  if (eventRes.error || paymentsRes.error || !guests || !reached || !numberProblems) {
     console.error('loadRecordPackage failed:', eventRes.error ?? paymentsRes.error);
     return null;
   }
@@ -85,6 +90,7 @@ export async function loadRecordPackage(
     id: g.id,
     phoneAddedAt: g.phone_added_at,
     reached: reachedIds.delete(g.id),
+    badNumber: stopsSending(numberProblems.get(g.id)),
   }));
 
   const channel = (payments[0]?.channel as RecordPackageChannel | undefined) ?? null;

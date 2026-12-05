@@ -481,11 +481,14 @@ export async function EventRecordPackageBand({ eventId }: { eventId: string }) {
               <PackageFigure
                 label="בשימוש"
                 value={view.used}
-                supporting={
-                  view.uncounted > 0
-                    ? `כולל רשומות שנמחקו אחרי שקיבלו הודעה · ${view.uncounted.toLocaleString('he-IL')} בלי טלפון לא נספרות`
-                    : 'כולל רשומות שנמחקו אחרי שקיבלו הודעה'
-                }
+                supporting={[
+                  'כולל רשומות שנמחקו אחרי שקיבלו הודעה',
+                  view.uncounted > 0 && `${view.uncounted.toLocaleString('he-IL')} בלי טלפון לא נספרות`,
+                  view.badNumbers > 0 &&
+                    `${view.badNumbers.toLocaleString('he-IL')} עם מספר לא מחובר או שגוי לא נספרות`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               />
               {view.over > 0 ? (
                 <PackageFigure label="מחוץ לחבילה" value={view.over} tone="warning" supporting="מדולגות כשתזמון נשלח" />

@@ -60,6 +60,12 @@ evidence that proves it:
 - **Dead Number and Wrong Person stop sending.** A dead line wastes a WhatsApp and an SMS on
   every Schedule. A wrong person keeps receiving a stranger's invitation, and can answer the
   RSVP for the guest. Their Deliveries are Not sent, with the reason recorded.
+- **Dead Numbers and Wrong People do not count toward the Record Package**, Reached or not.
+  Kululu stops sending to them, so the Owner should not pay for them: their slot goes to the
+  next guest in line, the way a record with no phone holds none (ADR 0033). Editing the
+  number brings the record back into the count. A call moves the package line, which is
+  accepted: only an Operator records these outcomes, so an Owner cannot use them to stretch
+  the package. Unreachable by Message keeps counting, since sending carries on.
 - **HLR confirms suspects only** (phase 2, after a trial on known numbers passes). When a
   number becomes Unreachable by Message, it gets one HLR lookup. Absent makes it a Dead
   Number; live leaves it Unreachable by Message. That is about 1% of numbers, so the cost is
