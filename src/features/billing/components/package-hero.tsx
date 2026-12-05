@@ -44,23 +44,27 @@ export function PackageHeroCount({
 }
 
 /**
- * The quiet line under a package count when some Guest Records have no phone (ADR 0033):
- * they are in the list but not in the count, so the count reads lower than the list.
- * Nothing when every record has a phone.
+ * The quiet line under a package count when some Guest Records have no phone (ADR 0033), or
+ * a number a call proved dead or someone else's (ADR 0061): they are in the list but not in
+ * the count, so the count reads lower than the list. Nothing when every record counts.
  */
 export function PackageUncountedNote({
   view,
   className,
 }: {
-  view: Pick<PackageCounts, 'uncounted'>;
+  view: Pick<PackageCounts, 'uncounted' | 'badNumbers'>;
   className?: string;
 }) {
   const t = useTranslations('billing.packageSheet');
-  if (view.uncounted === 0) return null;
+  const lines = [
+    view.uncounted > 0 && t('uncounted', { count: view.uncounted }),
+    view.badNumbers > 0 && t('badNumbers', { count: view.badNumbers }),
+  ].filter(Boolean);
+  if (lines.length === 0) return null;
 
   return (
     <span className={cn('text-muted-foreground text-[12.5px] tabular-nums', className)}>
-      {t('uncounted', { count: view.uncounted })}
+      {lines.join(' · ')}
     </span>
   );
 }

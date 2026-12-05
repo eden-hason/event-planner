@@ -68,10 +68,10 @@ attempt. Add the two reasons next to `no_phone` and `outside_package`
 show them (`schedules/utils/schedule-results.ts`, `delivery-outcome.ts`,
 `admin/utils/labels.ts`).
 
-**Open:** a Dead Number or Wrong Person still has a phone, so under ADR 0033 it still counts
-toward the Record Package and holds a place in it. Freeing that place would let a guest further
-down get the messages, but it moves the package line whenever a call is logged. Not decided in
-the grilling session; ask before building. The default is to leave the package rule alone.
+**Decided (2026-12-05):** a Dead Number or Wrong Person does not count toward the Record
+Package, Reached or not, and its slot goes to the next guest in line (ADR 0061).
+`splitByPackage` in `billing/utils/record-package.ts` leaves them out and reports them as
+`badNumbers`, beside the no-phone `uncounted`.
 
 ### 3. Back Office calls
 

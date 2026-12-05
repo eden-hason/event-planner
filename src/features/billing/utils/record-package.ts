@@ -109,6 +109,9 @@ export function packageAside(view: {
  *
  * A record with no phone is neither counted nor outside - nothing can be sent to it - and
  * is reported as `uncounted`, so the Owner can see why the count is lower than the list.
+ * So is a record whose number a call proved dead or someone else's (ADR 0061), Reached or
+ * not: Kululu stops sending to it, so it gives its slot back until the number is edited.
+ * It is reported as `badNumbers`.
  */
 export function splitByPackage(input: {
   packageSize: number;
@@ -117,13 +120,17 @@ export function splitByPackage(input: {
     /** When it last went from no phone to a phone; null while it has none. */
     phoneAddedAt: string | null;
     reached: boolean;
+    /** A Dead Number or a Wrong Person (ADR 0061). */
+    badNumber?: boolean;
   }[];
   reachedDeletedCount: number;
 }): PackageSplit {
-  const reachedLive = input.records.filter((r) => r.reached).length;
+  const badNumbers = input.records.filter((r) => r.badNumber).length;
+  const counted = input.records.filter((r) => !r.badNumber);
+  const reachedLive = counted.filter((r) => r.reached).length;
   const room = Math.max(0, input.packageSize - reachedLive - input.reachedDeletedCount);
 
-  const waiting = input.records.filter(
+  const waiting = counted.filter(
     (r): r is typeof r & { phoneAddedAt: string } => !r.reached && r.phoneAddedAt !== null,
   );
 
@@ -143,7 +150,8 @@ export function splitByPackage(input: {
   return {
     outside,
     used,
-    uncounted: input.records.length - reachedLive - waiting.length,
+    uncounted: counted.length - reachedLive - waiting.length,
+    badNumbers,
     left: Math.max(0, input.packageSize - used),
     over: Math.max(0, used - input.packageSize),
   };

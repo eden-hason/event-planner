@@ -928,7 +928,8 @@ A Guest Record is inside the package if it has already been Reached, or if it ha
 number and is among the unreached Guest Records that got theirs earliest and still fit in
 what is left. The rest with a phone are **outside the package** and are skipped when a
 Schedule sends, until the package grows or the list shrinks. A Guest Record with no phone
-is neither: nothing can be sent to it, so the package does not count it.
+is neither: nothing can be sent to it, so the package does not count it. Nor does it count
+one whose number is a **Dead Number** or a **Wrong Person**, until the number is edited.
 
 _Avoid_: plan (a **Plan** is what the records are bought for, not how many), tier,
 capacity, quota, balance
