@@ -270,6 +270,8 @@ export type EventTimelineDelivery = {
   hasSmsAttempt: boolean;
   /** Whether an Operator recorded a Hand Delivery on it (ADR 0052) */
   handDelivered: boolean;
+  /** Why nothing was sent, while status is not_sent (message_deliveries.not_sent_reason) */
+  notSentReason: string | null;
 };
 
 export type EventTimelineRow = {

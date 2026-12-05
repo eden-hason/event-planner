@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { GuestForm } from './guest-form';
 import { GuestCommunication } from './guest-communication';
 import { OutsidePackageNotice } from './package';
+import { NumberProblemNotice } from './number-problems';
 
 const FORM_ID = 'guest-drawer-form';
 
@@ -84,6 +85,7 @@ export function GuestDrawer({
       )}
     >
       {guest && <OutsidePackageNotice guestId={guest.id} />}
+      {guest && <NumberProblemNotice guestId={guest.id} />}
       <GuestForm
         key={guest?.id ?? 'new'}
         formId={FORM_ID}
@@ -190,6 +192,12 @@ export function GuestDrawer({
                   : 'px-5 pt-4 pb-5',
               )}
             >
+              <div className="mb-3.5 empty:hidden">
+                <NumberProblemNotice
+                  guestId={guest.id}
+                  onEditNumber={() => onTabChange('details')}
+                />
+              </div>
               <GuestCommunication
                 guestId={guest.id}
                 guestName={guest.name}

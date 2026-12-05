@@ -1,12 +1,12 @@
-import type { CallRoundGuestRow, CallRoundSummary } from '../types';
+import { isWrongNumberOutcome, type CallRoundGuestRow, type CallRoundSummary } from '../types';
 
 /** The counts a round keeps, in records (one record can be a whole family). */
 export type RoundCounts = Pick<
   CallRoundSummary,
-  'total' | 'awaiting' | 'confirmed' | 'declined' | 'noAnswer'
+  'total' | 'awaiting' | 'confirmed' | 'declined' | 'noAnswer' | 'wrongNumber'
 >;
 
-export type RoundSegmentKey = 'confirmed' | 'declined' | 'noAnswer';
+export type RoundSegmentKey = 'confirmed' | 'declined' | 'noAnswer' | 'wrongNumber';
 
 /**
  * How far a round has got: the guests with an outcome, and each outcome's share
@@ -28,6 +28,7 @@ export function roundProgress(counts: RoundCounts): {
     { key: 'confirmed', percent: share(counts.confirmed) },
     { key: 'declined', percent: share(counts.declined) },
     { key: 'noAnswer', percent: share(counts.noAnswer) },
+    { key: 'wrongNumber', percent: share(counts.wrongNumber) },
   ];
 
   return { handled: total - counts.awaiting, total, segments };
@@ -39,7 +40,7 @@ export function roundProgress(counts: RoundCounts): {
  * under-states every outcome.
  */
 export function peopleByOutcome(rows: CallRoundGuestRow[]) {
-  const people = { confirmed: 0, declined: 0, noAnswer: 0, awaiting: 0 };
+  const people = { confirmed: 0, declined: 0, noAnswer: 0, wrongNumber: 0, awaiting: 0 };
   for (const row of rows) {
     switch (row.outcome) {
       case 'confirmed':
@@ -50,6 +51,10 @@ export function peopleByOutcome(rows: CallRoundGuestRow[]) {
         break;
       case 'no_answer':
         people.noAnswer += row.amount;
+        break;
+      case 'not_connected':
+      case 'wrong_person':
+        people.wrongNumber += row.amount;
         break;
       default:
         people.awaiting += row.amount;
@@ -79,7 +84,14 @@ export function isAlreadyAnswered(row: CallRoundGuestRow): boolean {
  * answer after the call. A confirmed call with a confirmed RSVP repeats itself.
  */
 export type GuestCallStatus = {
-  kind: 'confirmed' | 'declined' | 'noAnswer' | 'notCalled' | 'answeredFirst';
+  kind:
+    | 'confirmed'
+    | 'declined'
+    | 'noAnswer'
+    | 'notConnected'
+    | 'wrongPerson'
+    | 'notCalled'
+    | 'answeredFirst';
   now: 'confirmed' | 'declined' | null;
   explain: 'answeredFirst' | 'answeredSince' | 'notCalled' | 'changed' | null;
 };
@@ -88,6 +100,8 @@ const OUTCOME_KIND = {
   confirmed: 'confirmed',
   declined: 'declined',
   no_answer: 'noAnswer',
+  not_connected: 'notConnected',
+  wrong_person: 'wrongPerson',
 } as const;
 
 export function guestCallStatus(row: CallRoundGuestRow): GuestCallStatus {
@@ -101,10 +115,19 @@ export function guestCallStatus(row: CallRoundGuestRow): GuestCallStatus {
   const kind = OUTCOME_KIND[row.outcome];
   const now = rsvp !== 'pending' && rsvp !== row.outcome ? rsvp : null;
   if (!now) return { kind, now, explain: null };
-  return { kind, now, explain: kind === 'noAnswer' ? 'answeredSince' : 'changed' };
+  // Only a confirmed or declined call is an answer the RSVP can have changed from.
+  const answeredOnCall = kind === 'confirmed' || kind === 'declined';
+  return { kind, now, explain: answeredOnCall ? 'changed' : 'answeredSince' };
 }
 
-export type GuestFilter = 'all' | 'awaiting' | 'confirmed' | 'declined' | 'noAnswer' | 'hasNote';
+export type GuestFilter =
+  | 'all'
+  | 'awaiting'
+  | 'confirmed'
+  | 'declined'
+  | 'noAnswer'
+  | 'wrongNumber'
+  | 'hasNote';
 
 const OUTCOME_FOR_FILTER: Partial<Record<GuestFilter, CallRoundGuestRow['outcome']>> = {
   awaiting: null,
@@ -123,6 +146,7 @@ export function filterGuestRows(
     if (needle && !row.guestName.toLowerCase().includes(needle)) return false;
     if (filter === 'all') return true;
     if (filter === 'hasNote') return Boolean(row.notes);
+    if (filter === 'wrongNumber') return isWrongNumberOutcome(row.outcome);
     return row.outcome === OUTCOME_FOR_FILTER[filter];
   });
 }
@@ -139,6 +163,7 @@ export function availableFilters(rows: CallRoundGuestRow[]): GuestFilter[] {
   for (const filter of order) {
     if (rows.some((row) => row.outcome === OUTCOME_FOR_FILTER[filter])) offered.push(filter);
   }
+  if (rows.some((row) => isWrongNumberOutcome(row.outcome))) offered.push('wrongNumber');
   if (rows.some((row) => row.notes)) offered.push('hasNote');
 
   return offered;

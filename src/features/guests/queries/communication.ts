@@ -4,6 +4,7 @@ import { embeddedOne } from '@/lib/supabase/row-cap';
 import { createServiceClient } from '@/lib/supabase/service';
 import { loadOutsidePackageIds } from '@/features/billing/services';
 import { loadGuestJourneys } from '@/features/schedules/services/guest-journeys';
+import { isNumberProblem } from '../utils/number-problems';
 import {
   phoneProblemFor,
   pickCatchUpSchedule,
@@ -63,7 +64,7 @@ export async function getGuestCommunicationInput(
   );
   const messagePlan = parseMessagePlan(event?.message_plan);
 
-  const [schedules, journeys, calls, outsideIds] = await Promise.all([
+  const [schedules, journeys, calls, outsideIds, numberProblem] = await Promise.all([
     supabase
       .from('schedules')
       .select(
@@ -86,6 +87,7 @@ export async function getGuestCommunicationInput(
     // unreached record as outside it. Reading the guest above through RLS is
     // the access check; only record ids leave the package.
     loadOutsidePackageIds(createServiceClient(), guest.event_id),
+    supabase.rpc('guest_number_problem', { p_guest_id: guest.id }),
   ]);
 
   const failed = schedules.error ?? calls.error;
@@ -149,6 +151,7 @@ export async function getGuestCommunicationInput(
     deliveries: journeys.deliveries,
     calls: [...callsBySchedule.values()],
     answers: journeys.answers,
+    numberProblem: isNumberProblem(numberProblem.data) ? numberProblem.data : null,
     catchUpPhoneProblem: catchUp
       ? phoneProblemFor(catchUp.channel)(guest.phone_number)
       : null,

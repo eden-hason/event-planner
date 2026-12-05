@@ -12,8 +12,10 @@ import {
   IconNote,
   IconPhone,
   IconPhoneOff,
+  IconPhoneX,
   IconSearch,
   IconSearchOff,
+  IconUserQuestion,
   IconUsers,
   IconX,
   type IconProps,
@@ -73,7 +75,14 @@ type Icon = ComponentType<IconProps>;
  * RSVP colours, because that is what those calls became; no answer is neutral;
  * a guest still waiting for the call has no colour at all, only a dashed ring.
  */
-type Tone = 'confirmed' | 'declined' | 'pending' | 'noAnswer' | 'notCalled';
+type Tone =
+  | 'confirmed'
+  | 'declined'
+  | 'pending'
+  | 'noAnswer'
+  | 'notConnected'
+  | 'wrongPerson'
+  | 'notCalled';
 
 const TONE: Record<Tone, { disc: string; text: string }> = {
   confirmed: {
@@ -92,6 +101,14 @@ const TONE: Record<Tone, { disc: string; text: string }> = {
     disc: callOutcomePresentation('no_answer').chip,
     text: callOutcomePresentation('no_answer').text,
   },
+  notConnected: {
+    disc: callOutcomePresentation('not_connected').chip,
+    text: callOutcomePresentation('not_connected').text,
+  },
+  wrongPerson: {
+    disc: callOutcomePresentation('wrong_person').chip,
+    text: callOutcomePresentation('wrong_person').text,
+  },
   notCalled: {
     disc: 'border-muted-foreground/40 text-muted-foreground border-[1.5px] border-dashed',
     text: 'text-muted-foreground',
@@ -102,6 +119,8 @@ const KIND_ICON: Record<Exclude<GuestCallStatus['kind'], 'answeredFirst'>, Icon>
   confirmed: IconCheck,
   declined: IconX,
   noAnswer: IconPhoneOff,
+  notConnected: IconPhoneX,
+  wrongPerson: IconUserQuestion,
   notCalled: IconPhone,
 };
 
@@ -117,6 +136,7 @@ const FILTER_DOT: Partial<Record<GuestFilter, string>> = {
   confirmed: 'bg-rsvp-confirmed',
   declined: 'bg-rsvp-declined',
   noAnswer: 'bg-muted-foreground/60',
+  wrongNumber: 'bg-warning',
 };
 
 const DISC_SIZE = {

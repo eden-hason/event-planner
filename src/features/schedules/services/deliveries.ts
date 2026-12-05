@@ -94,13 +94,14 @@ export async function reserveDeliveries(
 }
 
 /** Why a guest in the audience got no attempt (`message_deliveries.not_sent_reason`). */
-export type NotSentReason = 'no_phone' | 'outside_package';
+export type NotSentReason = 'no_phone' | 'outside_package' | 'dead_number' | 'wrong_person';
 
 /**
  * Records guests who were in the audience but could not be attempted as not
- * sent, with the reason: no usable phone number, or outside the Record Package
- * (ADR 0027). Never touches a guest who already has a delivery for this
- * schedule - an earlier attempt is a stronger fact than today's skip.
+ * sent, with the reason: no usable phone number, outside the Record Package
+ * (ADR 0027), or a Dead Number or Wrong Person (ADR 0061). Never touches a
+ * guest who already has a delivery for this schedule - an earlier attempt is a
+ * stronger fact than today's skip.
  */
 export async function recordNotSent(
   supabase: SupabaseClient,

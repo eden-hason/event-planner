@@ -116,6 +116,8 @@ function EditGuestForm({
   const [name, setName] = useState(guest.name);
   const standing = standingProp ?? 'out';
   const [phone, setPhone] = useState(() => formatPhone(guest.phone));
+  // Any edit of the number, even back to the same one, restarts it (ADR 0061)
+  const [phoneEdited, setPhoneEdited] = useState(false);
   const savedInvited = amountDisplay(guest).invited;
   const [invited, setInvited] = useState(savedInvited);
   const [side, setSide] = useState<GroupSide | null>(guest.side ?? null);
@@ -136,6 +138,7 @@ function EditGuestForm({
     formData.set('id', guest.id);
     formData.set('name', name.trim());
     formData.set('phone', phone.trim());
+    if (phoneEdited) formData.set('phoneEdited', '1');
     formData.set('side', side ?? 'null');
     // Only a changed count is sent, so saving a name never touches it. The
     // answer moves with the invitation unless the record is confirmed, as in
@@ -265,7 +268,10 @@ function EditGuestForm({
               type="tel"
               inputMode="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                setPhoneEdited(true);
+              }}
               placeholder="050-000-0000"
               className={cn(
                 'h-[42px] rounded-[11px] text-end text-[15px] font-medium tabular-nums',

@@ -1228,7 +1228,8 @@
     "issues": {
       "duplicates": "Possible duplicates",
       "all": "Needs a look",
-      "clear": "Clear filter"
+      "clear": "Clear filter",
+      "numbers": "Numbers to check"
     },
     "list": {
       "countFiltered": "Showing {shown} of {total}",
@@ -1445,7 +1446,9 @@
           "off": "Not sent",
           "called": "Called",
           "call_queued": "On the call list",
-          "call_planned": "Planned"
+          "call_planned": "Planned",
+          "dead_number": "Not sent - number not connected",
+          "wrong_person": "Not sent - someone else's number"
         },
         "callOutcome": {
           "no_answer": "No answer",
@@ -1460,7 +1463,9 @@
             "no_phone": "Add a phone number in Details to send it",
             "sms_abroad": "This message goes by SMS, which reaches Israeli numbers only",
             "event_over": "The event is over",
-            "sending_off": "Sending is not on for this event yet"
+            "sending_off": "Sending is not on for this event yet",
+            "dead_number": "The number is not connected - fix it in Details to send",
+            "wrong_person": "The number belongs to someone else - fix it in Details to send"
           },
           "confirmTitle": "Send {schedule} to {name}?",
           "confirmBody": "{name} gets the same message the other guests got, now",
@@ -1561,6 +1566,19 @@
       "left": "{count} left",
       "full": "Package is full",
       "over": "{count} outside the package"
+    },
+    "numberProblem": {
+      "tag": {
+        "dead_number": "Not connected",
+        "wrong_person": "Wrong number",
+        "unreachable_by_message": "Messages don't arrive"
+      },
+      "notice": {
+        "dead_number": "The number is not connected - check for another number",
+        "wrong_person": "The number belongs to someone else - check for another number",
+        "unreachable_by_message": "Messages don't reach this number - check for another number"
+      },
+      "editNumber": "Edit number"
     }
   },
   "home": {
@@ -1662,6 +1680,10 @@
         "planAsk": {
           "label": "Choose when to invite your guests",
           "why": "No invitation or RSVP request goes out until you pick a date"
+        },
+        "numbers": {
+          "label": "{count, plural, one {One number needs checking} other {# numbers need checking}}",
+          "why": "Nothing more goes to numbers that are disconnected or wrong - fix them to reach your guests"
         }
       },
       "testMessage": {
@@ -2107,7 +2129,9 @@
           "failed": "Delivery failed",
           "no_phone": "No phone number",
           "outside_package": "Outside the package",
-          "none": "No message"
+          "none": "No message",
+          "dead_number": "Number not connected",
+          "wrong_person": "Someone else's number"
         },
         "rsvp": {
           "confirmed": "Confirmed",
@@ -2150,7 +2174,11 @@
         "outsidePackage": "Outside the package",
         "outsidePackageMeta": "Nothing was sent. The guest list is bigger than the record package",
         "confirmed": "Confirmed",
-        "declined": "Declined"
+        "declined": "Declined",
+        "deadNumber": "Not sent - the number is not connected",
+        "deadNumberMeta": "A call found the number is not connected. Fix it in the guest list",
+        "wrongPerson": "Not sent - the number belongs to someone else",
+        "wrongPersonMeta": "Someone who doesn't know you answered a call. Fix the number in the guest list"
       },
       "activity": {
         "title": "Message activity",
@@ -2836,7 +2864,8 @@
     "outcome": {
       "confirmed": "Confirmed",
       "declined": "Declined",
-      "noAnswer": "No answer"
+      "noAnswer": "No answer",
+      "wrongNumber": "Wrong number"
     },
     "rsvp": {
       "pending": "Waiting for reply",
@@ -2897,13 +2926,16 @@
         "confirmed": "Confirmed",
         "declined": "Not coming",
         "noAnswer": "No answer",
-        "hasNote": "Has a note"
+        "hasNote": "Has a note",
+        "wrongNumber": "Wrong number"
       },
       "status": {
         "confirmed": "Confirmed",
         "declined": "Not coming",
         "noAnswer": "No answer",
-        "notCalled": "Not called yet"
+        "notCalled": "Not called yet",
+        "notConnected": "Number not connected",
+        "wrongPerson": "Wrong person"
       },
       "answeredFirst": "Replied on WhatsApp first",
       "now": {

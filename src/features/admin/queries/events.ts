@@ -370,7 +370,7 @@ export const getEventTimeline = cache(async function getEventTimeline(
     pageAll((from, to) =>
       supabase
         .from('message_deliveries')
-        .select('id, schedule_id, guest_id, status, delivery_method, error_message, error_code, created_at, sent_at, triggered_by, guests(name, phone_number), message_delivery_attempts(channel, triggered_by)')
+        .select('id, schedule_id, guest_id, status, not_sent_reason, delivery_method, error_message, error_code, created_at, sent_at, triggered_by, guests(name, phone_number), message_delivery_attempts(channel, triggered_by)')
         .in('schedule_id', scheduleIds)
         // Every state a delivery can settle in. Filtering to sent/failed dropped a
         // delivery from the timeline the moment the webhook marked it delivered.
@@ -459,6 +459,7 @@ export const getEventTimeline = cache(async function getEventTimeline(
           channel: delivery.delivery_method,
           hasSmsAttempt: attempts.some((attempt) => attempt.channel === 'sms'),
           handDelivered: hasHandDelivery(attempts),
+          notSentReason: delivery.status === 'not_sent' ? delivery.not_sent_reason : null,
         };
       }),
       dueTimeEditable: dueTimeRejection(controlState) === null,

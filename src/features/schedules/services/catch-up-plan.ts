@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { loadOutsidePackageIds } from '@/features/billing/services';
+import { loadNumberProblems } from '@/features/guests/services/number-problems';
 import { embeddedOne, pageAll } from '@/lib/supabase/row-cap';
 import {
   gateScheduleForSend,
@@ -150,7 +151,7 @@ export async function buildCatchUpPlan(
 
   // Both paged: a large Event's guest list, and every delivery a Schedule has
   // ever made, can each pass PostgREST's row cap.
-  const [guests, deliveries, outsideIds] = await Promise.all([
+  const [guests, deliveries, outsideIds, numberProblems] = await Promise.all([
     pageAll<GuestRow>((from, to) => {
       let query = supabase
         .from('guests')
@@ -168,6 +169,7 @@ export async function buildCatchUpPlan(
       return query.order('id').range(from, to);
     }),
     loadOutsidePackageIds(supabase, gate.eventId),
+    loadNumberProblems(supabase, gate.eventId),
   ]);
   // Never send on a guess about the package (ADR 0027).
   if (!outsideIds) return { ok: false, reason: 'package_unknown' };
@@ -186,6 +188,8 @@ export async function buildCatchUpPlan(
     targetStatus: gate.targetStatus,
     outsideIds,
     phoneProblem: phoneProblemFor(gate.channel),
+    // A failed lookup offers them; the send itself checks again and skips them.
+    numberProblems: numberProblems ?? undefined,
     sentAt,
   });
 

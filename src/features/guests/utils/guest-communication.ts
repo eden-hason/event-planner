@@ -8,6 +8,7 @@
  */
 
 import type { CallOutcome } from '@/features/calls';
+import type { NumberProblem } from '../types';
 import type { GuestInteractionRow } from '@/features/schedules/utils/delivery-outcome';
 import type {
   GuestAnswer,
@@ -74,6 +75,8 @@ export type GuestCommunicationInput = {
    * in tests, so the rule is passed in as its answer).
    */
   catchUpPhoneProblem: CatchUpExclusion | null;
+  /** The current number's Number Problem (ADR 0061); a Dead Number or Wrong Person is not caught up */
+  numberProblem?: NumberProblem | null;
 };
 
 /** What one Outreach Item did, or will do, for this guest */
@@ -86,6 +89,8 @@ export type CommunicationState =
   | 'not_delivered'
   | 'no_phone'
   | 'outside_package'
+  | 'dead_number'
+  | 'wrong_person'
   // Message Schedules that went out without them
   | 'added_after'
   | 'not_in_audience'
@@ -153,6 +158,8 @@ function deliveryState(journey: GuestInteractionRow): CommunicationState {
     case 'not_delivered':
     case 'no_phone':
     case 'outside_package':
+    case 'dead_number':
+    case 'wrong_person':
       return journey.delivery;
     default:
       return 'on_its_way';
@@ -236,6 +243,7 @@ function catchUpOffer(
       targetStatus: schedule.targetStatus,
       outside: input.outsidePackage,
       phoneProblem: () => input.catchUpPhoneProblem,
+      numberProblem: input.numberProblem ?? null,
       sentAt: wentOutAt(schedule),
     },
   );

@@ -1,7 +1,11 @@
 import { cache } from 'react';
 import { getEffectiveClient, getImpersonation } from '@/lib/supabase/admin';
 import { getEventById } from '@/features/events/queries';
-import { getEventGuests, getEventGroupsWithGuests } from '@/features/guests/queries';
+import {
+  getEventGuests,
+  getEventGroupsWithGuests,
+  getEventNumberProblems,
+} from '@/features/guests/queries';
 import { getEffectiveUser, getUserProfile } from '@/features/auth/queries';
 import { getGlobalProgressCounts } from '@/features/seating/queries';
 import { findGuestIssues } from '@/features/guests';
@@ -178,6 +182,7 @@ export async function getFeaturedActionFacts(
     tableCount,
     expenseCount,
     noAskPlanned,
+    numberProblems,
   ] = await Promise.all([
     getHomeGuests(event.id),
     getHomeGroups(event.id),
@@ -186,6 +191,7 @@ export async function getFeaturedActionFacts(
     countRows('tables', event.id),
     countRows('expenses', event.id),
     hasNoAskPlannedForEvent(event),
+    getEventNumberProblems(event.id),
   ]);
 
   const issues = findGuestIssues(guests);
@@ -204,6 +210,7 @@ export async function getFeaturedActionFacts(
     giftingConfigured: isGiftingEnabled(event.eventSettings),
     expenseCount,
     noAskPlanned,
+    numberProblems: Object.keys(numberProblems).length,
   };
 }
 

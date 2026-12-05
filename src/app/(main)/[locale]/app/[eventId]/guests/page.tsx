@@ -1,6 +1,7 @@
 import {
   getEventGuestsWithGroups,
   getEventGuestPhones,
+  getEventNumberProblems,
 } from '@/features/guests/queries';
 import { getEventGroupsWithGuests } from '@/features/guests/queries/groups';
 import { getEventMessagedGuestIds } from '@/features/guests/queries/activity';
@@ -29,6 +30,7 @@ export default async function GuestsPage({
     recordPackage,
     missedCatchUpInput,
     changedAnswerSnapshots,
+    numberProblems,
   ] = await Promise.all([
     getEventGuestsWithGroups(eventId),
     getEventGroupsWithGuests(eventId),
@@ -39,6 +41,7 @@ export default async function GuestsPage({
     getGuestPackageView(eventId),
     getMissedCatchUpInput(eventId),
     getChangedAnswerSnapshots(eventId),
+    getEventNumberProblems(eventId),
   ]);
 
   const showDietary = event?.guestExperience?.dietaryOptions ?? false;
@@ -72,6 +75,7 @@ export default async function GuestsPage({
           : []
       }
       recordPackage={recordPackage}
+      numberProblems={numberProblems}
     />
   );
 }

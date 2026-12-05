@@ -13,7 +13,10 @@ export type CallOutcomeResult = { success: boolean; message: string };
  *
  * Only `confirmed` and `declined` move `rsvp_status`. `no_answer` is a fact
  * about the call, not about the guest's intention: writing it through would
- * silently reclassify a guest who has not actually decided.
+ * silently reclassify a guest who has not actually decided. `not_connected` and
+ * `wrong_person` are facts about the number (ADR 0061): they leave the RSVP
+ * alone, and `public.event_number_problems` reads them as a Dead Number or a
+ * Wrong Person, which stops sending until the Owner edits the number.
  *
  * Clearing an outcome (passing null) deliberately does **not** revert the RSVP.
  * The guest really did say yes on the phone; undoing the operator's bookkeeping

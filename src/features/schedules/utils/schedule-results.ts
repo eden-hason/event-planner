@@ -2,6 +2,7 @@ import { ADMIN_TIME_ZONE } from '@/lib/date-time';
 
 import type { SmsFallbackReason } from './send-helpers';
 import { isAsk } from './message-plan-kind';
+import { isNotSentOutcome } from './delivery-outcome';
 
 import type { GuestInteractionRow } from '../queries/guest-interactions';
 
@@ -31,6 +32,8 @@ export type MessageState =
   | 'failed'
   | 'no_phone'
   | 'outside_package'
+  | 'dead_number'
+  | 'wrong_person'
   | 'none';
 
 export function messageState(row: GuestInteractionRow): MessageState {
@@ -230,6 +233,8 @@ export type JourneyStepKind =
   | 'sms_on_its_way'
   | 'no_phone'
   | 'outside_package'
+  | 'dead_number'
+  | 'wrong_person'
   | 'confirmed'
   | 'declined';
 
@@ -251,8 +256,7 @@ export type JourneyStep = {
  * by SMS" - and never as attempts, which are not the Owner's word.
  */
 export function buildJourney(row: GuestInteractionRow): JourneyStep[] {
-  if (row.delivery === 'no_phone') return [{ kind: 'no_phone' }];
-  if (row.delivery === 'outside_package') return [{ kind: 'outside_package' }];
+  if (isNotSentOutcome(row.delivery)) return [{ kind: row.delivery }];
 
   const steps: JourneyStep[] = [];
   for (const step of row.steps) {

@@ -49,6 +49,9 @@ export {
   RSVP_LABEL_NAMESPACE,
   DIETARY_PRESETS,
   findGuestIssues,
+  isNumberProblem,
+  stopsSending,
+  toNumberProblemMap,
   type ValidatedRow,
   type FieldErrors,
   type ParsedCSV,
@@ -95,6 +98,12 @@ export {
   type GroupSide,
   type ImportGuestData,
 } from './schemas';
+
+// Types
+export { NUMBER_PROBLEMS, type NumberProblem } from './types';
+
+// Services: take their client as a parameter, so they carry no server-only import
+export { loadNumberProblems } from './services/number-problems';
 
 // Note: getEventGuests, getEventGuestsWithGroups, getEventGuestPhones,
 // getEventGroups, and getEventGroupsWithGuests are exported from

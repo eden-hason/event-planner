@@ -1,8 +1,28 @@
 // View-model types for the calls feature.
 // These are not Zod-backed DB schemas - use schemas/ for those.
 
-export const CALL_OUTCOMES = ['no_answer', 'confirmed', 'declined'] as const;
+export const CALL_OUTCOMES = [
+  'no_answer',
+  'confirmed',
+  'declined',
+  'not_connected',
+  'wrong_person',
+] as const;
 export type CallOutcome = (typeof CALL_OUTCOMES)[number];
+
+/**
+ * The two outcomes that say the number is wrong rather than anything about the
+ * Guest (ADR 0061): the line is dead, or it rings someone else. Neither moves
+ * the RSVP; each makes the number a Dead Number or a Wrong Person.
+ */
+export const WRONG_NUMBER_OUTCOMES = ['not_connected', 'wrong_person'] as const;
+export type WrongNumberOutcome = (typeof WRONG_NUMBER_OUTCOMES)[number];
+
+export function isWrongNumberOutcome(
+  outcome: CallOutcome | null | undefined,
+): outcome is WrongNumberOutcome {
+  return outcome === 'not_connected' || outcome === 'wrong_person';
+}
 
 // A round is in progress until whoever ran it declares it over. Derived
 // completion would leave a round with unreachable guests amber forever.
@@ -29,6 +49,8 @@ export type CallRoundSummary = {
   confirmed: number;
   declined: number;
   noAnswer: number;
+  /** Calls that found the number dead or someone else's, together */
+  wrongNumber: number;
 };
 
 /**
@@ -69,13 +91,14 @@ export type CallRoundPeople = {
   confirmed: number;
   declined: number;
   noAnswer: number;
+  wrongNumber: number;
   awaiting: number;
 };
 
 export type CallRoundResults = {
   summary: Pick<
     CallRoundSummary,
-    'total' | 'awaiting' | 'confirmed' | 'declined' | 'noAnswer'
+    'total' | 'awaiting' | 'confirmed' | 'declined' | 'noAnswer' | 'wrongNumber'
   >;
   people: CallRoundPeople;
   /**

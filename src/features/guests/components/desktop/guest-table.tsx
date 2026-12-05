@@ -25,6 +25,7 @@ import { SideBadge } from '../side-badge';
 import { AmountBadge } from '../amount-badge';
 import { GuestRowMenu, type RowAction } from './guest-row-menu';
 import { OutsidePackageTag } from '../package';
+import { NumberProblemTag } from '../number-problems';
 
 /** Fixed row height: the list is virtualized, so rows must never grow. */
 const ROW_HEIGHT = 44;
@@ -261,6 +262,7 @@ function GuestRow({
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate font-bold">{guest.name}</span>
             {outside && <OutsidePackageTag size="md" />}
+            <NumberProblemTag guestId={guest.id} size="md" />
           </span>
           {guest.notes && (
             <span className="text-muted-foreground truncate text-[11.5px]">

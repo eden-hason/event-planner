@@ -19,22 +19,23 @@ const row = (over: Partial<Row>): Row => ({
 // ─── roundProgress ────────────────────────────────────────────────────────────
 
 test('progress counts every guest with an outcome as handled', () => {
-  const p = roundProgress({ total: 38, awaiting: 14, confirmed: 15, declined: 5, noAnswer: 4 });
+  const p = roundProgress({ total: 38, awaiting: 14, confirmed: 15, declined: 5, noAnswer: 4, wrongNumber: 0 });
   assert.equal(p.handled, 24);
   assert.equal(p.total, 38);
 });
 
 test('progress segments are shares of the whole list, not of the handled part', () => {
-  const p = roundProgress({ total: 40, awaiting: 20, confirmed: 10, declined: 6, noAnswer: 4 });
+  const p = roundProgress({ total: 40, awaiting: 18, confirmed: 10, declined: 6, noAnswer: 4, wrongNumber: 2 });
   assert.deepEqual(p.segments, [
     { key: 'confirmed', percent: 25 },
     { key: 'declined', percent: 15 },
     { key: 'noAnswer', percent: 10 },
+    { key: 'wrongNumber', percent: 5 },
   ]);
 });
 
 test('an empty round has no segments and nothing handled', () => {
-  const p = roundProgress({ total: 0, awaiting: 0, confirmed: 0, declined: 0, noAnswer: 0 });
+  const p = roundProgress({ total: 0, awaiting: 0, confirmed: 0, declined: 0, noAnswer: 0, wrongNumber: 0 });
   assert.deepEqual(p, { handled: 0, total: 0, segments: [] });
 });
 
@@ -46,13 +47,15 @@ test('people are summed from the headcount on each record, per outcome', () => {
     row({ outcome: 'confirmed', amount: 2 }),
     row({ outcome: 'declined', amount: 2 }),
     row({ outcome: 'no_answer', amount: 3 }),
+    row({ outcome: 'not_connected', amount: 2 }),
+    row({ outcome: 'wrong_person', amount: 1 }),
     row({ outcome: null, amount: 6 }),
   ]);
-  assert.deepEqual(people, { confirmed: 6, declined: 2, noAnswer: 3, awaiting: 6 });
+  assert.deepEqual(people, { confirmed: 6, declined: 2, noAnswer: 3, wrongNumber: 3, awaiting: 6 });
 });
 
 test('no rows means no people', () => {
-  assert.deepEqual(peopleByOutcome([]), { confirmed: 0, declined: 0, noAnswer: 0, awaiting: 0 });
+  assert.deepEqual(peopleByOutcome([]), { confirmed: 0, declined: 0, noAnswer: 0, wrongNumber: 0, awaiting: 0 });
 });
 
 // ─── isAlreadyAnswered ────────────────────────────────────────────────────────
@@ -175,4 +178,36 @@ test('a filter is offered only when something would match it', () => {
 test('a round with nobody left to call does not offer the waiting filter', () => {
   const done = rows.filter((r) => r.outcome !== null);
   assert.ok(!availableFilters(done).includes('awaiting'));
+});
+
+// ─── Wrong-number outcomes (ADR 0061) ─────────────────────────────────────────
+
+test('a call that found the number dead or someone else\'s leads with that', () => {
+  assert.deepEqual(guestCallStatus(row({ outcome: 'not_connected' })), {
+    kind: 'notConnected',
+    now: null,
+    explain: null,
+  });
+  assert.equal(guestCallStatus(row({ outcome: 'wrong_person' })).kind, 'wrongPerson');
+});
+
+test('a wrong-number call followed by an answer reads as answered since, never changed', () => {
+  assert.deepEqual(
+    guestCallStatus(row({ outcome: 'not_connected', currentRsvpStatus: 'confirmed' })),
+    { kind: 'notConnected', now: 'confirmed', explain: 'answeredSince' },
+  );
+});
+
+test('the wrong-number filter keeps both outcomes and is offered only when one exists', () => {
+  const rows = [
+    row({ guestName: 'a', outcome: 'not_connected' }),
+    row({ guestName: 'b', outcome: 'wrong_person' }),
+    row({ guestName: 'c', outcome: 'no_answer' }),
+  ];
+  assert.deepEqual(
+    filterGuestRows(rows, { filter: 'wrongNumber', query: '' }).map((r) => r.guestName),
+    ['a', 'b'],
+  );
+  assert.ok(availableFilters(rows).includes('wrongNumber'));
+  assert.ok(!availableFilters([row({ outcome: 'no_answer' })]).includes('wrongNumber'));
 });

@@ -6,6 +6,7 @@ import type {
   CallRoundResults,
   CallRoundSummary,
 } from '../types';
+import { isWrongNumberOutcome } from '../types';
 import { peopleByOutcome } from '../utils/round-results';
 
 type LogOutcomeRow = { round_id: string; outcome: CallOutcome | null };
@@ -17,6 +18,7 @@ function summarise(logs: { outcome: CallOutcome | null }[]) {
     confirmed: logs.filter((l) => l.outcome === 'confirmed').length,
     declined: logs.filter((l) => l.outcome === 'declined').length,
     noAnswer: logs.filter((l) => l.outcome === 'no_answer').length,
+    wrongNumber: logs.filter((l) => isWrongNumberOutcome(l.outcome)).length,
   };
 }
 
@@ -131,8 +133,9 @@ export async function getCallRoundResults(
       confirmed: 0,
       declined: 0,
       noAnswer: 0,
+      wrongNumber: 0,
     },
-    people: { confirmed: 0, declined: 0, noAnswer: 0, awaiting: 0 },
+    people: { confirmed: 0, declined: 0, noAnswer: 0, wrongNumber: 0, awaiting: 0 },
     lastUpdatedAt: null,
     guests: [],
   };

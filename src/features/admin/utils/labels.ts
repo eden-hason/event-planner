@@ -84,9 +84,22 @@ const DELIVERY_STATUSES: Record<string, string> = {
   not_sent: 'לא נשלח',
 };
 
-/** A Delivery status, as stored on `message_deliveries.status`. */
-export function deliveryStatusLabel(status: string): string {
-  return DELIVERY_STATUSES[status] ?? status;
+/** Why a Delivery is not sent (`message_deliveries.not_sent_reason`). */
+const NOT_SENT_REASONS: Record<string, string> = {
+  no_phone: 'אין מספר טלפון תקין',
+  outside_package: 'מחוץ לחבילה',
+  dead_number: 'המספר לא מחובר',
+  wrong_person: 'המספר שייך למישהו אחר',
+};
+
+/**
+ * A Delivery status, as stored on `message_deliveries.status`, with the reason
+ * for one that was not sent: "לא נשלח - המספר לא מחובר".
+ */
+export function deliveryStatusLabel(status: string, notSentReason?: string | null): string {
+  const label = DELIVERY_STATUSES[status] ?? status;
+  const reason = status === 'not_sent' && notSentReason ? NOT_SENT_REASONS[notSentReason] : null;
+  return reason ? `${label} - ${reason}` : label;
 }
 
 /** "אירוע אחד", "1,204 אירועים" - a count with its noun. Hebrew has no plural suffix to bolt on. */
@@ -154,6 +167,8 @@ const CATCH_UP_EXCLUSIONS: Record<CatchUpExclusion, string> = {
     'מחוץ לחבילת הרשומות - צריך להגדיל את החבילה לפני שאפשר לשלוח',
   no_phone: 'אין מספר טלפון תקין',
   sms_abroad: 'מספר מחו"ל - התזמון הזה נשלח ב-SMS, שמגיע רק למספרים בישראל',
+  dead_number: 'המספר לא מחובר - בעלי האירוע צריכים לעדכן מספר',
+  wrong_person: 'המספר שייך למישהו אחר - בעלי האירוע צריכים לעדכן מספר',
 };
 
 export function catchUpExclusionLabel(reason: CatchUpExclusion): string {
@@ -163,6 +178,8 @@ export function catchUpExclusionLabel(reason: CatchUpExclusion): string {
 const CATCH_UP_NOTES: Record<CatchUpNote, string> = {
   no_phone: 'לא נשלח בזמנו - לא היה מספר טלפון',
   outside_package: 'לא נשלח בזמנו - הרשומה הייתה מחוץ לחבילה',
+  dead_number: 'לא נשלח בזמנו - המספר לא היה מחובר',
+  wrong_person: 'לא נשלח בזמנו - המספר היה של מישהו אחר',
   other: 'לא נשלח בזמנו',
 };
 

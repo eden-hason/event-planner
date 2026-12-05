@@ -4,6 +4,9 @@ import { assertAdmin } from '@/lib/supabase/admin';
 import { createServiceClient } from '@/lib/supabase/service';
 import { pageAll } from '@/lib/supabase/row-cap';
 import type { CallOutcome } from '@/features/calls/types';
+import type { NumberProblem } from '@/features/guests/types';
+import { loadNumberProblems } from '@/features/guests/services/number-problems';
+import { orderCallRoundRows } from '../utils/call-round-order';
 import { getTestScope } from './test-accounts';
 import { eventTitle, scheduleTypeName } from '../utils/labels';
 
@@ -18,6 +21,8 @@ export type RoundGuestRow = {
   amount: number;
   /** The Transportation Question answer: true / false, null when unanswered. */
   needsTransportation: boolean | null;
+  /** The current number's Number Problem (ADR 0061), or null */
+  numberProblem: NumberProblem | null;
 };
 
 export type RoundDetail = {
@@ -34,7 +39,13 @@ export type RoundDetail = {
   askTransportation: boolean;
   /** The Owner's Question Wording for it; null asks Kululu's. */
   transportationWording: string | null;
+  /** The worklist: every record to call, and every record this round called */
   guests: RoundGuestRow[];
+  /**
+   * Not called, because a call already proved the number dead or someone else's
+   * (ADR 0061). Out of the worklist until the Owner edits the number.
+   */
+  skipped: RoundGuestRow[];
 };
 
 export async function getRoundDetail(roundId: string): Promise<RoundDetail | null> {
@@ -94,14 +105,17 @@ export async function getRoundDetail(roundId: string): Promise<RoundDetail | nul
 
   // Paged: a round snapshots every targeted Guest Record, and one Event can hold
   // more than PostgREST's 1,000-row cap.
-  const logs = await pageAll((from, to) =>
-    supabase
-      .from('call_logs')
-      .select('id, guest_id, outcome, notes, guests!inner(name, phone_number, rsvp_status, amount, needs_transportation)')
-      .eq('round_id', roundId)
-      .order('id')
-      .range(from, to),
-  );
+  const [logs, problems] = await Promise.all([
+    pageAll((from, to) =>
+      supabase
+        .from('call_logs')
+        .select('id, guest_id, outcome, notes, guests!inner(name, phone_number, rsvp_status, amount, needs_transportation)')
+        .eq('round_id', roundId)
+        .order('id')
+        .range(from, to),
+    ),
+    loadNumberProblems(supabase, round.event_id),
+  ]);
 
   const guests: RoundGuestRow[] = logs.map((log) => {
     const guest = log.guests as unknown as {
@@ -121,15 +135,12 @@ export async function getRoundDetail(roundId: string): Promise<RoundDetail | nul
       notes: ((log.notes as string | null) ?? '').trim() || null,
       amount: guest?.amount ?? 1,
       needsTransportation: guest?.needs_transportation ?? null,
+      // A failed lookup shows every number as fine: the Operator still calls.
+      numberProblem: problems?.get(log.guest_id as string) ?? null,
     };
   });
 
-  // Stable order the Operator can work down. Not-yet-called first: this is a
-  // worklist, and the rows that still need a call are the ones being worked.
-  guests.sort((a, b) => {
-    const rank = (row: RoundGuestRow) => (row.outcome ? 1 : 0);
-    return rank(a) - rank(b) || a.name.localeCompare(b.name, 'he');
-  });
+  const ordered = orderCallRoundRows(guests);
 
   return {
     id: round.id,
@@ -141,6 +152,7 @@ export async function getRoundDetail(roundId: string): Promise<RoundDetail | nul
     targetStatus,
     askTransportation: event?.guests_experience?.ask_transportation ?? false,
     transportationWording: event?.guests_experience?.transportation_wording ?? null,
-    guests,
+    guests: ordered.worklist,
+    skipped: ordered.skipped,
   };
 }
