@@ -106,15 +106,15 @@
   --card-foreground: var(--palette-plum-950);
   --popover: var(--palette-white);
   --popover-foreground: var(--palette-plum-950);
-  --primary: var(--palette-pink-300);
+  --primary: var(--palette-lavender-300);
   --primary-foreground: var(--palette-plum-950);
   /*
-   * The brand pink is a fill: 1.99:1 on white, so it never carries text, a
+   * The brand lavender is a fill: 2.1:1 on white, so it never carries text, a
    * lone icon or the only sign of selection in light. Brand text, links,
    * selected borders and switch tracks use `--primary-strong`, its deep partner
-   * (6.8:1 on white). In dark the pink itself is strong enough.
+   * (6.6:1 on white). In dark the lavender itself is strong enough.
    */
-  --primary-strong: var(--palette-pink-700);
+  --primary-strong: var(--palette-lavender-700);
   --secondary: var(--palette-plum-100);
   --secondary-foreground: var(--palette-plum-900);
   --muted: var(--palette-plum-100);
@@ -176,7 +176,7 @@
   --channel-whatsapp: var(--palette-green-400);
   --channel-sms: var(--palette-blue-500);
   /*
-   * Home's second accent, beside the brand pink: the no-date state, the venue row,
+   * Home's second accent, beside the brand lavender: the no-date state, the venue row,
    * and the far end of the countdown gradient. `--home-wash` is the pink-violet-
    * peach field the Hero sits on.
    */
@@ -185,18 +185,18 @@
   --home-wash: linear-gradient(135deg, oklch(0.95 0.04 340) 0%, oklch(0.95 0.03 300) 55%, oklch(0.95 0.035 40) 100%);
   --border: var(--palette-plum-200);
   --input: var(--palette-plum-200);
-  --ring: var(--palette-pink-700);
+  --ring: var(--palette-lavender-700);
   --chart-2: oklch(0.6 0.118 184.704);
   --sidebar: var(--palette-white);
   --sidebar-foreground: var(--palette-plum-900);
   --sidebar-accent: var(--palette-plum-100);
   --sidebar-accent-foreground: var(--palette-plum-900);
   --sidebar-border: var(--palette-plum-200);
-  --sidebar-ring: var(--palette-pink-700);
+  --sidebar-ring: var(--palette-lavender-700);
   --app-shell: var(--palette-plum-50);
   --app-nav: var(--palette-plum-600);
-  --app-nav-active: var(--palette-pink-100);
-  --app-nav-active-foreground: var(--palette-pink-700);
+  --app-nav-active: var(--palette-lavender-100);
+  --app-nav-active-foreground: var(--palette-lavender-700);
   /*
    * The mobile bottom nav's height. A token rather than a local constant
    * because the nav is `fixed`: PageCard and the Seating workspace have to
@@ -213,9 +213,9 @@
   --card-foreground: var(--palette-plum-50);
   --popover: var(--palette-plum-900);
   --popover-foreground: var(--palette-plum-50);
-  --primary: var(--palette-pink-300);
+  --primary: var(--palette-lavender-300);
   --primary-foreground: var(--palette-plum-950);
-  --primary-strong: var(--palette-pink-300);
+  --primary-strong: var(--palette-lavender-300);
   --secondary: var(--palette-plum-800);
   --secondary-foreground: var(--palette-plum-50);
   --muted: var(--palette-plum-800);
@@ -263,18 +263,18 @@
   --home-wash: linear-gradient(135deg, oklch(0.59 0.25 333 / 28%) 0%, oklch(0.58 0.2 288 / 22%) 55%, oklch(0.72 0.17 40 / 18%) 100%);
   --border: var(--palette-plum-100-a10);
   --input: var(--palette-plum-100-a15);
-  --ring: var(--palette-pink-300);
+  --ring: var(--palette-lavender-300);
   --chart-2: oklch(0.696 0.17 162.48);
   --sidebar: var(--palette-plum-900);
   --sidebar-foreground: var(--palette-plum-100);
   --sidebar-accent: var(--palette-plum-800);
   --sidebar-accent-foreground: var(--palette-plum-100);
   --sidebar-border: var(--palette-plum-800);
-  --sidebar-ring: var(--palette-pink-300);
+  --sidebar-ring: var(--palette-lavender-300);
   --app-shell: var(--palette-plum-950);
   --app-nav: var(--palette-plum-300);
-  --app-nav-active: var(--palette-pink-300-a16);
-  --app-nav-active-foreground: var(--palette-pink-200);
+  --app-nav-active: var(--palette-lavender-300-a16);
+  --app-nav-active-foreground: var(--palette-lavender-200);
 }
 
 /*
@@ -544,14 +544,14 @@ a:focus-visible {
    The front door (ADR 0059) and the sheet that creates an Event (ADR 0060)
    share one palette, from the Event onboarding design. They follow the app's
    theme, and the brand is the app's own --primary so the one CTA on each
-   screen is the same pink the workspace uses, with the same dark label. Ink,
+   screen is the same lavender the workspace uses, with the same dark label. Ink,
    surfaces and borders are the app's plum ramp, light and dark. */
 [data-kt-flow] {
   --kt-brand: var(--primary);
-  --kt-brand-deep: var(--palette-pink-400);
-  --kt-brand-text: var(--palette-pink-700);
-  --kt-brand-soft: var(--palette-pink-50);
-  --kt-brand-ring: var(--palette-pink-300-a40);
+  --kt-brand-deep: var(--palette-lavender-400);
+  --kt-brand-text: var(--palette-lavender-700);
+  --kt-brand-soft: var(--palette-lavender-50);
+  --kt-brand-ring: var(--palette-lavender-300-a40);
   --kt-brand-shadow: 0 6px 16px color-mix(in oklch, var(--primary) 28%, transparent);
   --kt-ink: var(--palette-plum-950);
   --kt-ink-muted: var(--palette-plum-700);
@@ -579,9 +579,9 @@ a:focus-visible {
 }
 
 .dark [data-kt-flow] {
-  --kt-brand-text: var(--palette-pink-300);
-  --kt-brand-soft: var(--palette-pink-300-a16);
-  --kt-brand-ring: var(--palette-pink-300-a14);
+  --kt-brand-text: var(--palette-lavender-300);
+  --kt-brand-soft: var(--palette-lavender-300-a16);
+  --kt-brand-ring: var(--palette-lavender-300-a14);
   --kt-brand-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 30%, transparent);
   --kt-ink: var(--palette-plum-50);
   --kt-ink-muted: var(--palette-plum-300);

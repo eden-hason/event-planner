@@ -12,8 +12,9 @@
  * Tailwind's `@theme`, so there is no `bg-palette-*` utility on purpose.
  *
  * Seven regular ramps, steps 50 to 950, from the Kululu design system
- * (https://claude.ai/artifact/X6JiEzrTM8kE32AMzm8VTM, palette v3, 2026-12-05):
- * `plum` is the one neutral, `pink` the brand, and violet, blue, green, amber
+ * (https://claude.ai/artifact/X6JiEzrTM8kE32AMzm8VTM, palette v3, 2026-12-05;
+ * the brand moved to lavender #C4A1FF on 2026-12-11):
+ * `plum` is the one neutral, `lavender` the brand, and violet, blue, green, amber
  * and red are Tailwind v4's own steps (green is Tailwind's emerald). Every text
  * pair the semantic tokens make clears 4.5:1 in both themes.
  *
@@ -58,24 +59,25 @@
   --palette-plum-950-a42: oklch(0.141 0.025 310 / 42%);
 
   /*
-   * The brand, at the hue of #F59BD9. 300 is #F59BD9 itself: the button fill in
-   * both themes, always with a dark label (white on it is 1.99:1). 700
-   * (#AA008A) is its deep partner for brand text, links and focus in light.
+   * The brand, at the hue of #C4A1FF (lavender). 300 is #C4A1FF itself: the
+   * button fill in both themes, always with a dark label (white on it is
+   * 2.1:1). 700 (#773DBC) is its deep partner for brand text, links and focus
+   * in light (6.6:1 on white, and 5.7:1 or better on the lavender tints).
    */
-  --palette-pink-50: oklch(0.977 0.015 339.27); /* #fff4fb */
-  --palette-pink-100: oklch(0.952 0.032 339.27); /* #ffe7f6 */
-  --palette-pink-200: oklch(0.9 0.071 339.27); /* #ffccee */
-  --palette-pink-300: oklch(0.799 0.1316 339.27); /* #f59bd9 */
-  --palette-pink-300-a14: oklch(0.799 0.1316 339.27 / 14%);
-  --palette-pink-300-a16: oklch(0.799 0.1316 339.27 / 16%);
-  --palette-pink-300-a40: oklch(0.799 0.1316 339.27 / 40%);
-  --palette-pink-400: oklch(0.72 0.19 339.27); /* #ee6ecb */
-  --palette-pink-500: oklch(0.635 0.23 339.27); /* #dd3db7 */
-  --palette-pink-600: oklch(0.565 0.23 339.27); /* #c41ea1 */
-  --palette-pink-700: oklch(0.5 0.218 339.27); /* #aa008a */
-  --palette-pink-800: oklch(0.44 0.19 339.27); /* #8f0374 */
-  --palette-pink-900: oklch(0.38 0.155 339.27); /* #720c5c */
-  --palette-pink-950: oklch(0.28 0.11 339.27); /* #48083a */
+  --palette-lavender-50: oklch(0.977 0.0128 300.42); /* #f9f6ff */
+  --palette-lavender-100: oklch(0.952 0.0269 300.42); /* #f2ebff */
+  --palette-lavender-200: oklch(0.9 0.0572 300.42); /* #e4d6ff */
+  --palette-lavender-300: oklch(0.776 0.1353 300.42); /* #c4a1ff */
+  --palette-lavender-300-a14: oklch(0.776 0.1353 300.42 / 14%);
+  --palette-lavender-300-a16: oklch(0.776 0.1353 300.42 / 16%);
+  --palette-lavender-300-a40: oklch(0.776 0.1353 300.42 / 40%);
+  --palette-lavender-400: oklch(0.72 0.1641 300.42); /* #b689fb */
+  --palette-lavender-500: oklch(0.635 0.1987 300.42); /* #a066ee */
+  --palette-lavender-600: oklch(0.565 0.1987 300.42); /* #8b4fd6 */
+  --palette-lavender-700: oklch(0.5 0.19 300.42); /* #773dbc */
+  --palette-lavender-800: oklch(0.44 0.1641 300.42); /* #63339d */
+  --palette-lavender-900: oklch(0.38 0.1339 300.42); /* #4f2b7d */
+  --palette-lavender-950: oklch(0.28 0.095 300.42); /* #311a50 */
 
   /* Schedules' timed-and-waiting violet and Home's second accent. Tailwind's violet. */
   --palette-violet-50: oklch(0.969 0.016 293.756);
