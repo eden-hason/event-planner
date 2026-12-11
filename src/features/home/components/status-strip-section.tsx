@@ -11,7 +11,6 @@ function StripRow({
   label,
   value,
   started,
-  tone,
   bar,
 }: {
   href: string;
@@ -19,8 +18,6 @@ function StripRow({
   label: string;
   value: string;
   started: boolean;
-  /** The row's own colour, kept whether or not it has started. */
-  tone: string;
   bar?: { pct: number; tone: 'primary' | 'ok' | 'over' } | null;
 }) {
   return (
@@ -33,9 +30,7 @@ function StripRow({
         'hover:bg-primary/[0.03] focus-visible:ring-primary-strong transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
       )}
     >
-      <span
-        className={cn('flex size-[38px] shrink-0 items-center justify-center rounded-[10px]', tone)}
-      >
+      <span className="bg-primary/15 text-primary-strong flex size-[38px] shrink-0 items-center justify-center rounded-[10px]">
         {icon}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -113,7 +108,6 @@ export async function StatusStripSection({ eventId }: { eventId: string }) {
           label={t('budget')}
           value={budgetValue}
           started={Boolean(budget)}
-          tone="bg-warning-tint text-warning-strong"
           bar={
             budgetPct !== null && budget
               ? { pct: budgetPct, tone: budget.spent > (budget.total ?? 0) ? 'over' : budgetPct >= 100 ? 'ok' : 'primary' }
@@ -126,7 +120,6 @@ export async function StatusStripSection({ eventId }: { eventId: string }) {
           label={t('seating')}
           value={seating ? t('seatingValue', seating) : t('seatingEmpty')}
           started={Boolean(seating)}
-          tone="bg-home-violet-tint text-home-violet"
           bar={seating ? { pct: seatingPct, tone: seatingPct >= 100 ? 'ok' : 'primary' } : null}
         />
         <StripRow
@@ -135,7 +128,6 @@ export async function StatusStripSection({ eventId }: { eventId: string }) {
           label={t('messages')}
           value={scheduleValue}
           started={Boolean(schedule)}
-          tone="bg-chart-2/10 text-chart-2"
         />
       </div>
     </section>

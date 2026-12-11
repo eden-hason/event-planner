@@ -12,13 +12,11 @@ import { RsvpTriBar } from './rsvp-tri-bar';
 
 function HeroRow({
   icon,
-  iconClassName,
   dashed,
   href,
   children,
 }: {
   icon: ReactNode;
-  iconClassName: string;
   /** The empty state: one look for every missing value, whatever it links to. */
   dashed?: boolean;
   href?: string;
@@ -36,12 +34,7 @@ function HeroRow({
   );
   const content = (
     <>
-      <span
-        className={cn(
-          'flex size-[38px] shrink-0 items-center justify-center rounded-full',
-          iconClassName,
-        )}
-      >
+      <span className="bg-primary/15 text-primary-strong flex size-[38px] shrink-0 items-center justify-center rounded-full">
         {icon}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-px">{children}</div>
@@ -327,7 +320,6 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         {dateText ? (
           <HeroRow
             icon={<IconCalendar className="size-[17px]" />}
-            iconClassName="bg-primary/15 text-primary-strong"
           >
             <span className="text-muted-foreground text-[11.5px]">{t('hero.dateLabel')}</span>
             <span className="truncate text-[15px] font-semibold">{dateText}</span>
@@ -335,7 +327,6 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         ) : (
           <HeroRow
             icon={<IconCalendar className="size-[17px]" />}
-            iconClassName="bg-primary/15 text-primary-strong"
             dashed
             href={`/app/${eventId}/details`}
           >
@@ -347,7 +338,6 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         {event.location?.name ? (
           <HeroRow
             icon={<IconMapPin className="size-[17px]" />}
-            iconClassName="bg-home-violet-tint text-home-violet"
           >
             <span className="text-muted-foreground text-[11.5px]">{t('hero.venueLabel')}</span>
             <span className="truncate text-[15px] font-semibold">{event.location.name}</span>
@@ -355,7 +345,6 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         ) : (
           <HeroRow
             icon={<IconMapPin className="size-[17px]" />}
-            iconClassName="bg-primary/15 text-primary-strong"
             dashed
             href={`/app/${eventId}/details`}
           >
@@ -367,7 +356,6 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         {guests.length > 0 ? (
           <HeroRow
             icon={<IconUsers className="size-[17px]" />}
-            iconClassName="bg-rsvp-confirmed-tint text-rsvp-confirmed-strong"
           >
             <div className="flex flex-col gap-1">
               <div className="text-muted-foreground flex items-baseline justify-between text-[11.5px]">
@@ -387,7 +375,6 @@ export async function HomeHero({ eventId }: { eventId: string }) {
         ) : (
           <HeroRow
             icon={<IconUsers className="size-[17px]" />}
-            iconClassName="bg-primary/15 text-primary-strong"
             dashed
             href={`/app/${eventId}/guests`}
           >

@@ -246,12 +246,7 @@ export function FeaturedActionList({
 
         const inner = (
           <>
-            <span
-              className={cn(
-                'flex size-[42px] shrink-0 items-center justify-center rounded-xl',
-                urgent ? 'bg-warning-tint text-warning-strong' : 'bg-primary/15 text-primary-strong',
-              )}
-            >
+            <span className="bg-primary/15 text-primary-strong flex size-[42px] shrink-0 items-center justify-center rounded-xl">
               <IconComponent className="size-[21px]" strokeWidth={1.9} />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-start">
@@ -287,11 +282,7 @@ export function FeaturedActionList({
             className={cn(
               'bg-card hover:bg-primary/[0.03] overflow-hidden rounded-2xl border transition-colors',
               fullRow && 'home-wide:col-span-2',
-              urgent
-                ? 'border-warning hover:border-warning-strong'
-                : open
-                  ? 'border-primary-strong'
-                  : 'border-border hover:border-primary-strong/40',
+              open ? 'border-primary-strong' : 'border-border hover:border-primary-strong/40',
             )}
           >
             {href ? (
