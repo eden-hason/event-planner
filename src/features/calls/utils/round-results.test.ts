@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 // @ts-expect-error Node's type-stripping test runner requires the source extension
-import { availableFilters, filterGuestRows, guestCallStatus, isAlreadyAnswered, peopleByOutcome, roundProgress } from './round-results.ts';
+import { availableFilters, filterGuestRows, guestCallStatus, peopleByOutcome, roundProgress } from './round-results.ts';
 
 type Row = Parameters<typeof filterGuestRows>[0][number];
 
@@ -58,21 +58,6 @@ test('no rows means no people', () => {
   assert.deepEqual(peopleByOutcome([]), { confirmed: 0, declined: 0, noAnswer: 0, wrongNumber: 0, awaiting: 0 });
 });
 
-// ─── isAlreadyAnswered ────────────────────────────────────────────────────────
-
-test('a guest who confirmed by WhatsApp before the call is flagged', () => {
-  assert.equal(isAlreadyAnswered(row({ outcome: null, currentRsvpStatus: 'confirmed' })), true);
-  assert.equal(isAlreadyAnswered(row({ outcome: null, currentRsvpStatus: 'declined' })), true);
-});
-
-test('a guest still pending, or called, is not flagged', () => {
-  assert.equal(isAlreadyAnswered(row({ outcome: null, currentRsvpStatus: 'pending' })), false);
-  assert.equal(
-    isAlreadyAnswered(row({ outcome: 'no_answer', currentRsvpStatus: 'confirmed' })),
-    false,
-  );
-});
-
 // ─── guestCallStatus ──────────────────────────────────────────────────────────
 
 test('a call that matches the RSVP leads with the call and explains nothing', () => {
@@ -88,16 +73,16 @@ test('a call that matches the RSVP leads with the call and explains nothing', ()
   });
 });
 
-test('no outcome splits into waiting for the call and answered first', () => {
-  assert.equal(
-    guestCallStatus(row({ outcome: null, currentRsvpStatus: 'pending' })).kind,
-    'notCalled',
-  );
-  assert.deepEqual(guestCallStatus(row({ outcome: null, currentRsvpStatus: 'declined' })), {
-    kind: 'answeredFirst',
-    now: null,
-    explain: 'answeredFirst',
-  });
+test('no outcome is always a call still to make, whatever the RSVP says', () => {
+  // A guest who answered before the round reached them is not in it (ADR 0062), and a
+  // round targeting confirmed guests calls guests whose RSVP is already confirmed.
+  for (const currentRsvpStatus of ['pending', 'confirmed', 'declined'] as const) {
+    assert.deepEqual(guestCallStatus(row({ outcome: null, currentRsvpStatus })), {
+      kind: 'notCalled',
+      now: null,
+      explain: 'notCalled',
+    });
+  }
 });
 
 test('an RSVP that moved after an unanswered call shows as the answer now', () => {

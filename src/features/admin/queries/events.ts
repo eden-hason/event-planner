@@ -27,6 +27,7 @@ import type {
   EventWorkspaceSignal,
 } from '../types';
 import { eventDaysFromToday, israelWallClockParts } from '@/lib/date-time';
+import { loadRoundRosters } from '@/features/calls/services/round-roster';
 import { getTestScope } from './test-accounts';
 import { parseMessagePlan, scheduleChannel } from '@/features/schedules/utils/message-plan-kind';
 import { isNoAskPlanned } from '../utils/no-ask-planned';
@@ -41,7 +42,6 @@ import {
 } from '../utils/schedule-controls';
 
 const PAGE_SIZE = 50;
-const STALE_ROUND_MS = 3 * 86_400_000;
 
 function unwrap<T>(result: { data: T | null; error: { message: string } | null }): T {
   if (result.error) throw new Error(result.error.message);
@@ -380,11 +380,22 @@ export const getEventTimeline = cache(async function getEventTimeline(
     ),
     supabase
       .from('call_rounds')
-      .select('id, schedule_id, created_at, completed_at, call_logs(id, notes, outcome)')
+      .select('id, schedule_id, created_at, completed_at')
       .in('schedule_id', scheduleIds),
   ]);
   const rounds = unwrap(roundsResult);
   const roundBySchedule = new Map(rounds.map((row) => [row.schedule_id, row]));
+
+  // Each round's live audience (ADR 0062), so its counts match its calling surface.
+  const rosters = await loadRoundRosters(
+    supabase,
+    eventId,
+    rounds.map((round) => ({
+      id: round.id,
+      targetStatus: schedules.find((row) => row.id === round.schedule_id)?.target_status ?? null,
+      open: !round.completed_at,
+    })),
+  );
 
   // What the ConvertDialog warns about: the plan as it would read with each
   // convertible Invitation already a Confirmation.
@@ -399,7 +410,9 @@ export const getEventTimeline = cache(async function getEventTimeline(
     const isCall = scheduleType?.execution_kind === 'phone_call';
     const kind = isCall ? 'call' : 'message';
     const round = roundBySchedule.get(schedule.id);
-    const logs = (round?.call_logs ?? []) as { id: string; notes: string | null; outcome: string | null }[];
+    const roster = round ? rosters.get(round.id) : undefined;
+    const members = roster?.members ?? [];
+    const notedLogs = [...members, ...(roster?.answeredOnOwn ?? [])].filter((entry) => entry.log?.notes?.trim());
     const target = guests.filter((guest) => inAudience(schedule.target_status, guest.rsvp_status));
     const scheduleDeliveries = deliveries.filter((delivery) => delivery.schedule_id === schedule.id);
     const template = schedule.message_templates as unknown as { channel: string | null } | null;
@@ -439,9 +452,9 @@ export const getEventTimeline = cache(async function getEventTimeline(
       roundId: round?.id ?? null,
       roundStartedAt: round?.created_at ?? null,
       roundCompletedAt: round?.completed_at ?? null,
-      calledCount: logs.filter((log) => log.outcome !== null).length,
-      roundGuestCount: logs.length,
-      notesCount: logs.filter((log) => !!log.notes?.trim()).length,
+      calledCount: members.filter((entry) => entry.log?.outcome).length,
+      roundGuestCount: members.length,
+      notesCount: notedLogs.length,
       deliveries: scheduleDeliveries.map((delivery) => {
         const guest = delivery.guests as unknown as { name: string; phone_number: string | null } | null;
         const attempts = (delivery.message_delivery_attempts ?? []) as { channel: string; triggered_by: string | null }[];
@@ -531,15 +544,6 @@ export async function getEventSignals(eventId: string): Promise<EventWorkspaceSi
       ).length;
       firstFailedSchedule ??= row;
     }
-    if (row.status === 'in_progress' && row.roundStartedAt && now - new Date(row.roundStartedAt).getTime() > STALE_ROUND_MS) {
-      signals.push({
-        id: `stale:${row.roundId}`,
-        kind: 'stale_call_round',
-        headline: `${row.title} עדיין פתוח`,
-        detail: `התקשרנו ל-${row.calledCount} מתוך ${row.roundGuestCount} רשומות אורחים`,
-        href: `#schedule-${row.id}`,
-      });
-    }
   }
   if (
     event
@@ -571,7 +575,6 @@ export async function getEventSignals(eventId: string): Promise<EventWorkspaceSi
     overdue_schedule: 0,
     failed_delivery: 1,
     no_ask_planned: 2,
-    stale_call_round: 3,
   } as const;
   return signals.sort((a, b) => severity[a.kind] - severity[b.kind]);
 }

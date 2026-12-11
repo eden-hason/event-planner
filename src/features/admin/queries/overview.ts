@@ -14,12 +14,6 @@ import { isNoAskPlanned, NO_ASK_PLANNED_DAYS } from '../utils/no-ask-planned';
 import { israelMonthStart, tallyPayments } from '../utils/payments';
 import { responseRate } from '../utils/response-rate';
 
-/**
- * A Call Round is ended by a deliberate act of Round Completion, so an old open
- * round means a human forgot rather than that guests were unreachable. Three
- * days is a judgement call and lives here so it moves in one place.
- */
-const STALE_CALL_ROUND_DAYS = 3;
 const FAILED_DELIVERY_LOOKBACK_DAYS = 30;
 const UPCOMING_WINDOW_DAYS = 30;
 
@@ -64,7 +58,6 @@ const SEVERITY: Record<Signal['kind'], number> = {
   overdue_schedule: 0,
   failed_delivery: 1,
   no_ask_planned: 2,
-  stale_call_round: 3,
 };
 
 export async function getOverviewStats(): Promise<OverviewStats> {
@@ -164,7 +157,7 @@ export async function getSignals(): Promise<Signal[]> {
   const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const askWindowEndUtc = new Date(todayUtc.getTime() + (NO_ASK_PLANNED_DAYS + 1) * 86_400_000);
 
-  const [overdue, failed, stale, askEvents] = await Promise.all([
+  const [overdue, failed, askEvents] = await Promise.all([
     // Overdue Schedule: due, not finished, and never handed to the queue.
     //
     // `dispatched_at is null` is the load-bearing half. A Schedule is no longer
@@ -197,20 +190,6 @@ export async function getSignals(): Promise<Signal[]> {
         .gte('created_at', daysAgo(FAILED_DELIVERY_LOOKBACK_DAYS))
         .order('id')
         .range(from, to),
-    ),
-
-    // A round's call_logs are its immutable audience snapshot - comparing against
-    // today's whole event list invents progress changes after the round started.
-    // Counted here: one round of a large Event can pass the 1,000-row cap.
-    excludeIds(
-      supabase
-        .from('call_rounds')
-        .select('id, created_at, event_id, schedule_id, events(title), snapshot:call_logs(count), called:call_logs(count)')
-        .is('completed_at', null)
-        .lt('created_at', daysAgo(STALE_CALL_ROUND_DAYS))
-        .not('called.outcome', 'is', null),
-      'event_id',
-      test.eventIds,
     ),
 
     // No Ask Planned: Events that can send, inside the window, with their asks.
@@ -313,45 +292,6 @@ export async function getSignals(): Promise<Signal[]> {
       detail: codes || 'לא נרשם קוד שגיאה',
       occurredAt: entry.oldest,
       href: `/admin/events/${eventId}#schedule-${entry.scheduleId}-failures`,
-    });
-  }
-
-  const staleRounds = unwrap(stale);
-
-  const labels = new Map<string, string>();
-  if (staleRounds.length) {
-    const siblingRows = unwrap(
-      await supabase
-        .from('schedules')
-        .select('id, event_id, schedule_type_id, schedule_types(key, name)')
-        .in('event_id', [...new Set(staleRounds.map((round) => round.event_id))])
-        .order('scheduled_date', { ascending: true }),
-    );
-    for (const round of staleRounds) {
-      if (!round.schedule_id) continue;
-      const schedule = siblingRows.find((row) => row.id === round.schedule_id);
-      if (!schedule) continue;
-      const sameType = siblingRows.filter((row) => row.event_id === schedule.event_id && row.schedule_type_id === schedule.schedule_type_id);
-      const type = schedule.schedule_types as unknown as { key: string | null; name: string | null } | null;
-      const base = scheduleTypeName(type?.key, type?.name);
-      labels.set(round.id, sameType.length > 1 ? `${base} ${sameType.findIndex((row) => row.id === schedule.id) + 1}` : base);
-    }
-  }
-
-  for (const row of staleRounds) {
-    const event = row.events as unknown as { title: string | null } | null;
-    const called = embeddedCount(row.called);
-    const total = embeddedCount(row.snapshot);
-    const label = labels.get(row.id) ?? scheduleTypeName('phone_call');
-    signals.push({
-      id: `stale_call_round:${row.id}`,
-      kind: 'stale_call_round',
-      eventId: row.event_id,
-      eventTitle: eventTitle(event?.title),
-      headline: `${label} פתוח כבר ${duration(row.created_at)}`,
-      detail: `התקשרנו ל-${called} מתוך ${total} רשומות אורחים`,
-      occurredAt: row.created_at,
-      href: `/admin/events/${row.event_id}#schedule-${row.schedule_id}`,
     });
   }
 

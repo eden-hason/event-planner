@@ -393,15 +393,25 @@ function TransportationCell({
  * or someone else's (ADR 0061). Collapsed: there is nothing to do with them here -
  * the Owner edits the number, and the record comes back on its own.
  */
-function SkippedRecords({ rows }: { rows: RoundGuestRow[] }) {
+/**
+ * Records out of the worklist, folded away: skipped for a proved-wrong number
+ * (ADR 0061), or answered on their own before the round called them (ADR 0062).
+ */
+function SetAsideRecords({
+  title,
+  caption,
+  rows,
+}: {
+  title: string;
+  caption: string;
+  rows: RoundGuestRow[];
+}) {
   return (
     <details className="group bg-card rounded-lg border">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[13px] font-medium">
         <ChevronDown className="text-muted-foreground size-3.5 transition-transform group-open:rotate-180" />
-        דולגו: <span className="tabular-nums">{rows.length}</span>
-        <span className="text-muted-foreground text-[12px] font-normal">
-          מספר לא מחובר או של מישהו אחר - חוזרים לסבב כשבעלי האירוע מעדכנים מספר
-        </span>
+        {title}: <span className="tabular-nums">{rows.length}</span>
+        <span className="text-muted-foreground text-[12px] font-normal">{caption}</span>
       </summary>
       <ul className="border-t">
         {rows.map((row) => (
@@ -417,6 +427,9 @@ function SkippedRecords({ rows }: { rows: RoundGuestRow[] }) {
               <span className="bg-warning-tint text-warning-strong inline-flex h-5 items-center rounded-md px-1.5 text-[11px] font-bold">
                 {NUMBER_PROBLEM_LABELS[row.numberProblem]}
               </span>
+            )}
+            {row.currentRsvpStatus !== 'pending' && (
+              <span className="text-muted-foreground text-[12px]">{rsvpLabel(row.currentRsvpStatus)}</span>
             )}
           </li>
         ))}
@@ -575,7 +588,8 @@ export function CallingSurface({ round }: { round: RoundDetail }) {
             </span>
           </div>
           <p className="text-muted-foreground text-[13px]">
-            צילום מצב של {audienceCountLabel(round.targetStatus, total)}, נלקח
+            {audienceCountLabel(round.targetStatus, total)}
+            {inProgress && ', רשומות חדשות בקהל היעד מצטרפות עד שהסבב מסתיים'}. התחיל
             ב-{new Date(round.startedAt).toLocaleString('he-IL', {
               timeZone: ADMIN_TIME_ZONE,
               day: 'numeric',
@@ -809,7 +823,21 @@ export function CallingSurface({ round }: { round: RoundDetail }) {
         </table>
       </Surface>
 
-      {round.skipped.length > 0 && <SkippedRecords rows={round.skipped} />}
+      {round.answeredOnOwn.length > 0 && (
+        <SetAsideRecords
+          title="ענו בעצמם"
+          caption="ענו לפני שהגענו אליהם, אין צורך להתקשר"
+          rows={round.answeredOnOwn}
+        />
+      )}
+
+      {round.skipped.length > 0 && (
+        <SetAsideRecords
+          title="דולגו"
+          caption="מספר לא מחובר או של מישהו אחר - חוזרים לסבב כשבעלי האירוע מעדכנים מספר"
+          rows={round.skipped}
+        />
+      )}
 
       <p className="text-muted-foreground flex items-start gap-2 text-[12.5px]">
         <Info className="mt-px size-3.5 shrink-0" />

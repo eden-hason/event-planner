@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CalendarX, ClockAlert, MessageSquareX, Phone } from 'lucide-react';
+import { CalendarX, ClockAlert, MessageSquareX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Signal, SignalKind } from '../types';
 import { hoursText, relativeEventDate } from '../utils/format';
@@ -8,9 +8,8 @@ import { hoursText, relativeEventDate } from '../utils/format';
  * Severity is carried by icon shape, weight and order - not by three alarm
  * colours. The system has --destructive and --success and no --warning, and a
  * page where everything is red teaches the Operator to scroll past it. Only the
- * two failure kinds take colour; a stale round is bookkeeping and stays grey,
- * and so is an Event with no ask planned - an Owner who has not chosen yet, not
- * something Kululu failed to do.
+ * two failure kinds take colour; an Event with no ask planned stays grey - an
+ * Owner who has not chosen yet, not something Kululu failed to do.
  */
 const KIND: Record<
   SignalKind,
@@ -33,12 +32,6 @@ const KIND: Record<
     tone: 'text-muted-foreground',
     weight: 'font-medium',
     label: 'אין בקשת אישור מתוכננת',
-  },
-  stale_call_round: {
-    icon: Phone,
-    tone: 'text-muted-foreground',
-    weight: 'font-medium',
-    label: 'סבב שיחות תקוע',
   },
 };
 

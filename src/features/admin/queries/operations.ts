@@ -12,7 +12,8 @@ import type {
   PlannedWorkRow,
 } from '../types';
 import { excludeIds, getTestScope } from './test-accounts';
-import { ADMIN_TIME_ZONE, israelWallClockParts } from '@/lib/date-time';
+import { ADMIN_TIME_ZONE, eventDaysFromToday, israelWallClockParts } from '@/lib/date-time';
+import { loadRoundRosters } from '@/features/calls/services/round-roster';
 import { inAudience, numberPlan, planEntryFromRow, type PlanEntry } from '@/features/schedules';
 import { audienceCountLabel, eventTitle, scheduleTypeName } from '../utils/labels';
 import { daysText, formatShortDate, hoursText } from '../utils/format';
@@ -288,19 +289,32 @@ type CallPlanRow = {
   scheduled_date: string;
   target_status: string | null;
   status: string | null;
-  events: { title: string | null; can_create_schedules: boolean | null } | null;
+  events: { title: string | null; can_create_schedules: boolean | null; event_date: string | null } | null;
   schedule_types: { key: string | null; name: string | null } | null;
 };
 
+type StartedRoundRow = {
+  id: string;
+  event_id: string;
+  schedule_id: string | null;
+  created_at: string;
+  completed_at: string | null;
+};
+
+const CALL_PLAN_COLUMNS =
+  'id, event_id, scheduled_date, target_status, status, events!inner(title, status, can_create_schedules, event_date), schedule_types!inner(key, name, execution_kind)';
+
 /**
  * The Overview's Call Rounds band: every call plan dated from today through the
- * window in `callRoundDays`, with the round started from it if there is one.
+ * window in `callRoundDays`, with the round started from it if there is one -
+ * and every open round, whatever day it was planned for.
  *
- * The plan is the `schedules` row and its Due Time is the day it belongs to, so
- * this reads the same rows the Operations queue and the event timeline do - it
- * keeps nothing of its own. Cancelled plans are left out. So are unstarted
- * plans on events that cannot send, which offer no Start button anywhere; a
- * round already under way stays, since its calling surface still works.
+ * A Call Round is worked over as many days as it takes (ADR 0062), so a round still
+ * open shows under today until it is complete, past the Event date too. That is
+ * what keeps a round nobody finished in front of the Operator; there is no Signal
+ * for it. Cancelled plans are left out. So are unstarted plans on events that
+ * cannot send, which offer no Start button anywhere; a round already under way
+ * stays, since its calling surface still works.
  */
 export async function getOverviewCallRounds(): Promise<OverviewCallRounds> {
   await assertAdmin();
@@ -309,42 +323,85 @@ export async function getOverviewCallRounds(): Promise<OverviewCallRounds> {
 
   const days = callRoundDays();
   const range = callRoundWindow(days);
+  const today = days[0].key;
 
-  const plans = unwrap(
-    await excludeIds(
+  const [windowPlans, openRounds] = await Promise.all([
+    excludeIds(
       supabase
         .from('schedules')
-        .select(
-          'id, event_id, scheduled_date, target_status, status, events!inner(title, status, can_create_schedules), schedule_types!inner(key, name, execution_kind)',
-        )
+        .select(CALL_PLAN_COLUMNS)
         .eq('schedule_types.execution_kind', 'phone_call')
         .eq('events.status', 'published')
         .or('status.is.null,status.neq.cancelled')
         .gte('scheduled_date', range.from)
-        .lt('scheduled_date', range.to)
-        .order('scheduled_date', { ascending: true })
-        .order('id', { ascending: true }),
+        .lt('scheduled_date', range.to),
       'event_id',
       test.eventIds,
-    ),
-  ) as unknown as CallPlanRow[];
+    ).then(unwrap),
+    excludeIds(
+      supabase
+        .from('call_rounds')
+        .select('id, event_id, schedule_id, created_at, completed_at')
+        .is('completed_at', null)
+        .not('schedule_id', 'is', null),
+      'event_id',
+      test.eventIds,
+    ).then(unwrap),
+  ]);
 
+  // The plans of open rounds planned before today, which the window misses.
+  const inWindow = new Set((windowPlans as unknown as CallPlanRow[]).map((row) => row.id));
+  const carriedIds = (openRounds as StartedRoundRow[])
+    .map((round) => round.schedule_id as string)
+    .filter((id) => !inWindow.has(id));
+  const carriedPlans = carriedIds.length
+    ? (unwrap(
+        await supabase
+          .from('schedules')
+          .select(CALL_PLAN_COLUMNS)
+          .in('id', carriedIds)
+          .eq('events.status', 'published'),
+      ) as unknown as CallPlanRow[])
+    : [];
+
+  const plans = [...(windowPlans as unknown as CallPlanRow[]), ...carriedPlans];
   if (!plans.length) return { days, rounds: [] };
 
   const eventIds = [...new Set(plans.map((row) => row.event_id))];
 
-  // A round's call_logs are its audience snapshot, counted here because one
-  // round of a large Event can pass the 1,000-row cap.
-  const [numbers, tally, startedResult] = await Promise.all([
+  const [numbers, tally, started] = await Promise.all([
     planNumbers(supabase, eventIds),
     audienceTallies(supabase, eventIds),
     supabase
       .from('call_rounds')
-      .select('id, schedule_id, completed_at, snapshot:call_logs(count), called:call_logs(count)')
+      .select('id, event_id, schedule_id, created_at, completed_at')
       .in('schedule_id', plans.map((row) => row.id))
-      .not('called.outcome', 'is', null),
+      .then(unwrap),
   ]);
-  const roundBySchedule = new Map(unwrap(startedResult).map((round) => [round.schedule_id, round]));
+  const startedRounds = started as StartedRoundRow[];
+  const roundBySchedule = new Map(startedRounds.map((round) => [round.schedule_id, round]));
+  const planById = new Map(plans.map((row) => [row.id, row]));
+
+  // How far each started round has got, out of its live audience (ADR 0062).
+  const progress = new Map<string, { called: number; total: number }>();
+  await Promise.all(
+    eventIds.map(async (eventId) => {
+      const rounds = startedRounds
+        .filter((round) => round.event_id === eventId)
+        .map((round) => ({
+          id: round.id,
+          targetStatus: planById.get(round.schedule_id ?? '')?.target_status ?? null,
+          open: !round.completed_at,
+        }));
+      const rosters = await loadRoundRosters(supabase, eventId, rounds);
+      for (const [roundId, roster] of rosters) {
+        progress.set(roundId, {
+          called: roster.members.filter((entry) => entry.log?.outcome).length,
+          total: roster.members.length,
+        });
+      }
+    }),
+  );
 
   const now = Date.now();
 
@@ -357,6 +414,10 @@ export async function getOverviewCallRounds(): Promise<OverviewCallRounds> {
     const baseName = scheduleTypeName(row.schedule_types?.key, row.schedule_types?.name);
     const number = numbers.get(row.id);
     const title = number && number.total > 1 ? `${baseName} ${number.index}` : baseName;
+    const open = !!round && !round.completed_at;
+    const planDay = callRoundDayKey(row.scheduled_date);
+    const carried = open && planDay < today;
+    const counts = round ? progress.get(round.id) : undefined;
 
     const audience = audienceCountLabel(
       row.target_status,
@@ -369,12 +430,14 @@ export async function getOverviewCallRounds(): Promise<OverviewCallRounds> {
         eventId: row.event_id,
         eventTitle: eventTitle(row.events?.title),
         title,
-        day: callRoundDayKey(row.scheduled_date),
+        day: carried ? today : planDay,
         scheduledTime: israelWallClockParts(row.scheduled_date).time,
         status: round ? (round.completed_at ? 'completed' : 'in_progress') : 'planned',
         late: !round && new Date(row.scheduled_date).getTime() < now,
+        startedOn: carried && round ? formatDayMonth(round.created_at) : null,
+        eventPassed: open && (eventDaysFromToday(row.events?.event_date ?? null) ?? 0) < 0,
         detail: round
-          ? `התקשרנו ל-${embeddedCount(round.called)} מתוך ${embeddedCount(round.snapshot)} רשומות אורחים`
+          ? `התקשרנו ל-${counts?.called ?? 0} מתוך ${counts?.total ?? 0} רשומות אורחים`
           : `שיחות ל-${audience}`,
         // The plan's row on the event page carries its Start button; once
         // started, the round has a page of its own.
@@ -385,7 +448,19 @@ export async function getOverviewCallRounds(): Promise<OverviewCallRounds> {
     ];
   });
 
+  rounds.sort((a, b) => a.day.localeCompare(b.day) || a.scheduledTime.localeCompare(b.scheduledTime) || a.id.localeCompare(b.id));
   return { days, rounds };
+}
+
+const DAY_MONTH = new Intl.DateTimeFormat('he-IL', {
+  timeZone: ADMIN_TIME_ZONE,
+  day: 'numeric',
+  month: 'numeric',
+});
+
+/** "8.12" - the Israel calendar day an instant falls on. */
+function formatDayMonth(iso: string): string {
+  return DAY_MONTH.format(new Date(iso));
 }
 
 /** Published events an Operator can plan a call round against, with today's audience sizes. */

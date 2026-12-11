@@ -34,8 +34,7 @@ export type OverviewStats = {
 export type SignalKind =
   | 'overdue_schedule'
   | 'failed_delivery'
-  | 'no_ask_planned'
-  | 'stale_call_round';
+  | 'no_ask_planned';
 
 /**
  * A condition derived at read time that an Operator should look at. Never
@@ -400,6 +399,13 @@ export type OverviewCallRound = {
   status: CallRoundStatus;
   /** Not started and its Due Time has passed */
   late: boolean;
+  /**
+   * Open, and planned for a day before today: carried to today until it is complete
+   * (ADR 0062). The day it started, "8.12"; null on any other round.
+   */
+  startedOn: string | null;
+  /** Open after its Event has passed - still shown, so it can be finished */
+  eventPassed: boolean;
   /** Who it targets, or how far the round has got */
   detail: string;
   /** The plan's Start button on the event page, or the round's calling surface */

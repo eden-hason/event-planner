@@ -116,11 +116,10 @@ rather than in a design file:
   the remainder as a "N more in Operations" link. A flat wall of 20 rows is a failure of the
   page, not of the data. The overflow is always a link - never a dismiss.
 - **Severity is carried by icon, weight and order, not by colour.** There is `--destructive`
-  and `--success` and no `--warning`. Only the two failure kinds take colour; a Stale Call
-  Round is bookkeeping and stays grey. A page where everything is red teaches the Operator to
-  scroll past it.
+  and `--success` and no `--warning`. Only the two failure kinds take colour; No Ask Planned
+  stays grey. A page where everything is red teaches the Operator to scroll past it.
 
-### The four predicates
+### The three predicates
 
 These are the definitions. If a page shows something that does not match one of these
 exactly, the page is lying to the Operator.
@@ -130,14 +129,16 @@ exactly, the page is lying to the Operator.
 | **Overdue Schedule** | `schedules.status IS NULL AND scheduled_date < now()` | The send should have gone out and did not. Almost always a failure in cron or message processing - the product silently let a paying customer down. |
 | **Failed Delivery** | `message_deliveries.status = 'failed'`, created within the last 30 days, grouped by Event | Specific Guests never received the message. `error_code` carries the WhatsApp reason. |
 | **No Ask Planned** | `events.can_create_schedules` and `event_date` within the next 21 days, and every Initial Invitation / Confirmation has `scheduled_date IS NULL` | Those Schedules start undated and never send until the Owner dates one (ADR 0029), so the Event is weeks out and no Guest will ever be asked to RSVP. Not a system failure, so it stays grey. |
-| **Stale Call Round** | `call_rounds.completed_at IS NULL AND created_at < now() - interval '3 days'` | A round somebody started and walked away from. Round Completion is a deliberate act (see `CONTEXT.md`), so an old open round means a human forgot, not that Guests are unreachable. |
+
+There is no Stale Call Round Signal (ADR 0062). A Call Round may be worked over many days, and
+an open round is carried to today in the Overview's Call Rounds band until it is complete, so
+it is never out of sight.
 
 No grace period on Overdue Schedule: if the clock has passed and the row is not `sent`, it is
 overdue. An undated row is never overdue - it has no clock to pass. The 21-day window on No
 Ask Planned is when an Owner's silence becomes worth a call, not a threshold on how a campaign
 is going: the fact underneath is that nothing will be sent at all. It lives in
-`NO_ASK_PLANNED_DAYS` (`utils/no-ask-planned.ts`). The 3-day threshold on Stale Call Round is a judgement call, not a fact - it lives in
-one named constant so it can be changed in one place.
+`NO_ASK_PLANNED_DAYS` (`utils/no-ask-planned.ts`).
 
 ---
 

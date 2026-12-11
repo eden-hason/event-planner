@@ -8,8 +8,7 @@ import type {
 } from '../types';
 import { isWrongNumberOutcome } from '../types';
 import { peopleByOutcome } from '../utils/round-results';
-
-type LogOutcomeRow = { round_id: string; outcome: CallOutcome | null };
+import { loadRoundRosters } from '../services/round-roster';
 
 function summarise(logs: { outcome: CallOutcome | null }[]) {
   return {
@@ -22,11 +21,32 @@ function summarise(logs: { outcome: CallOutcome | null }[]) {
   };
 }
 
+type RoundRow = {
+  id: string;
+  event_id: string;
+  schedule_id: string | null;
+  round_number: number | null;
+  created_at: string;
+  completed_at: string | null;
+  schedules: { target_status: string | null } | { target_status: string | null }[] | null;
+};
+
+const ROUND_COLUMNS = 'id, event_id, schedule_id, round_number, created_at, completed_at, schedules(target_status)';
+
+function rosterRound(round: RoundRow) {
+  const plan = Array.isArray(round.schedules) ? round.schedules[0] : round.schedules;
+  return { id: round.id, targetStatus: plan?.target_status ?? null, open: !round.completed_at };
+}
+
 /**
  * Call rounds for an event, as the Owner sees them.
  *
  * Goes through the RLS-bound client, so a user without Owner access simply
  * gets an empty list and the schedules page renders no call results at all.
+ *
+ * Counts are of the round's live audience (ADR 0062): a Guest who answered on
+ * their own before being called is left out, and while the round is open a Guest
+ * who came to match its target is in.
  *
  * Deliberately unordered: a round is now attached to its planned schedule by
  * `scheduleId`, and the page orders by the plan's date. `round_number` is
@@ -38,9 +58,9 @@ export async function getCallRoundsForEvent(
 ): Promise<CallRoundSummary[]> {
   const { supabase } = await getEffectiveClient();
 
-  const { data: rounds, error } = await supabase
+  const { data, error } = await supabase
     .from('call_rounds')
-    .select('id, schedule_id, round_number, created_at, completed_at')
+    .select(ROUND_COLUMNS)
     .eq('event_id', eventId);
 
   if (error) {
@@ -48,28 +68,14 @@ export async function getCallRoundsForEvent(
     return [];
   }
 
-  if (!rounds || rounds.length === 0) return [];
+  const rounds = (data ?? []) as unknown as RoundRow[];
+  if (rounds.length === 0) return [];
 
-  const { data: logs, error: logsError } = await supabase
-    .from('call_logs')
-    .select('round_id, outcome')
-    .in(
-      'round_id',
-      rounds.map((r) => r.id),
-    );
-
-  if (logsError) {
-    console.error('Error fetching call logs:', logsError);
-  }
-
-  const logsByRound = new Map<string, LogOutcomeRow[]>();
-  for (const log of (logs ?? []) as LogOutcomeRow[]) {
-    const existing = logsByRound.get(log.round_id);
-    if (existing) {
-      existing.push(log);
-    } else {
-      logsByRound.set(log.round_id, [log]);
-    }
+  let rosters: Awaited<ReturnType<typeof loadRoundRosters>> = new Map();
+  try {
+    rosters = await loadRoundRosters(supabase, eventId, rounds.map(rosterRound));
+  } catch (rosterError) {
+    console.error('Error fetching call round audiences:', rosterError);
   }
 
   return rounds.map((round) => ({
@@ -79,7 +85,9 @@ export async function getCallRoundsForEvent(
     createdAt: round.created_at,
     completedAt: round.completed_at ?? null,
     status: round.completed_at ? ('completed' as const) : ('in_progress' as const),
-    ...summarise(logsByRound.get(round.id) ?? []),
+    ...summarise(
+      (rosters.get(round.id)?.members ?? []).map((entry) => ({ outcome: entry.log?.outcome ?? null })),
+    ),
   }));
 }
 
@@ -109,22 +117,16 @@ export async function getCallRoundsByScheduleId(
 }
 
 /**
- * Per-guest results for one round, as the Owner sees them.
+ * Per-guest results for one round, as the Owner sees them: the round's live
+ * audience (ADR 0062). A Guest who answered on their own before being called is
+ * not part of it, so the Owner's list and total leave them out.
  *
- * Selects columns explicitly - `called_by` is revoked from the authenticated
- * role, so a `select('*')` here would fail outright.
+ * Never reads `called_by` - it is revoked from the authenticated role.
  */
 export async function getCallRoundResults(
   roundId: string,
 ): Promise<CallRoundResults> {
   const { supabase } = await getEffectiveClient();
-
-  const { data, error } = await supabase
-    .from('call_logs')
-    .select(
-      'guest_id, outcome, notes, updated_at, guests!inner(name, phone_number, rsvp_status, amount)',
-    )
-    .eq('round_id', roundId);
 
   const empty: CallRoundResults = {
     summary: {
@@ -140,32 +142,38 @@ export async function getCallRoundResults(
     guests: [],
   };
 
+  const { data, error } = await supabase
+    .from('call_rounds')
+    .select(ROUND_COLUMNS)
+    .eq('id', roundId)
+    .maybeSingle();
+
   if (error || !data) {
-    if (error) console.error('Error fetching call round results:', error);
+    if (error) console.error('Error fetching call round:', error);
     return empty;
   }
 
-  const guests: CallRoundGuestRow[] = data.map((log) => {
-    const guest = log.guests as unknown as {
-      name: string;
-      phone_number: string | null;
-      rsvp_status: string | null;
-      amount: number | null;
-    };
+  const round = data as unknown as RoundRow;
+  let members;
+  try {
+    const rosters = await loadRoundRosters(supabase, round.event_id, [rosterRound(round)]);
+    members = rosters.get(round.id)?.members ?? [];
+  } catch (rosterError) {
+    console.error('Error fetching call round results:', rosterError);
+    return empty;
+  }
 
-    return {
-      guestId: log.guest_id as string,
-      guestName: guest?.name ?? '',
-      phone: guest?.phone_number || null,
-      outcome: (log.outcome ?? null) as CallOutcome | null,
-      currentRsvpStatus: (guest?.rsvp_status ??
-        'pending') as CallRoundGuestRow['currentRsvpStatus'],
-      amount: guest?.amount ?? 1,
-      // Empty string and null both mean "nothing to show", so they collapse
-      // here rather than in every cell that renders it.
-      notes: ((log.notes as string | null) ?? '').trim() || null,
-    };
-  });
+  const guests: CallRoundGuestRow[] = members.map(({ guest, log }) => ({
+    guestId: guest.id,
+    guestName: guest.name ?? '',
+    phone: guest.phone_number || null,
+    outcome: log?.outcome ?? null,
+    currentRsvpStatus: (guest.rsvp_status ?? 'pending') as CallRoundGuestRow['currentRsvpStatus'],
+    amount: guest.amount ?? 1,
+    // Empty string and null both mean "nothing to show", so they collapse
+    // here rather than in every cell that renders it.
+    notes: (log?.notes ?? '').trim() || null,
+  }));
 
   // Reached guests first, then the ones still awaiting a call.
   guests.sort((a, b) => {
@@ -181,9 +189,9 @@ export async function getCallRoundResults(
   // `updated_at` moves when an outcome or a remark is recorded, and a log row
   // that has never been touched still carries its creation time, so only the
   // rows that have an outcome say anything about freshness.
-  const lastUpdatedAt = data
-    .filter((log) => log.outcome)
-    .map((log) => log.updated_at as string)
+  const lastUpdatedAt = members
+    .filter(({ log }) => log?.outcome)
+    .map(({ log }) => log!.updated_at)
     .sort()
     .at(-1) ?? null;
 

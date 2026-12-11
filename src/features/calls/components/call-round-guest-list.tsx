@@ -3,7 +3,6 @@
 import { useMemo, useState, type ComponentType } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
-  IconBrandWhatsapp,
   IconCheck,
   IconChevronLeft,
   IconChevronRight,
@@ -115,7 +114,7 @@ const TONE: Record<Tone, { disc: string; text: string }> = {
   },
 };
 
-const KIND_ICON: Record<Exclude<GuestCallStatus['kind'], 'answeredFirst'>, Icon> = {
+const KIND_ICON: Record<GuestCallStatus['kind'], Icon> = {
   confirmed: IconCheck,
   declined: IconX,
   noAnswer: IconPhoneOff,
@@ -145,26 +144,9 @@ const DISC_SIZE = {
   detail: 'size-7',
 } as const;
 
-/**
- * What a guest's row leads with: the call when there was one, else the RSVP
- * the guest gave on WhatsApp before we reached them, marked as such by the
- * WhatsApp glyph rather than a check that would read as "confirmed on the call".
- */
-function primaryOf(row: CallRoundGuestRow, status: GuestCallStatus): { tone: Tone; icon: Icon } {
-  if (status.kind === 'answeredFirst') {
-    return {
-      tone: row.currentRsvpStatus === 'declined' ? 'declined' : 'confirmed',
-      icon: IconBrandWhatsapp,
-    };
-  }
+/** What a guest's row leads with: how the call went, or that it is still to make. */
+function primaryOf(status: GuestCallStatus): { tone: Tone; icon: Icon } {
   return { tone: status.kind, icon: KIND_ICON[status.kind] };
-}
-
-function primaryLabelKey(row: CallRoundGuestRow, status: GuestCallStatus) {
-  if (status.kind === 'answeredFirst') {
-    return row.currentRsvpStatus === 'declined' ? 'declined' : 'confirmed';
-  }
-  return status.kind;
 }
 
 function StatusDisc({
@@ -191,23 +173,15 @@ function StatusDisc({
 }
 
 /** The status word, and the RSVP after it when it says something the call did not. */
-function StatusLine({ row, status }: { row: CallRoundGuestRow; status: GuestCallStatus }) {
+function StatusLine({ status }: { status: GuestCallStatus }) {
   const t = useTranslations('calls.guests');
-  const { tone } = primaryOf(row, status);
+  const { tone } = primaryOf(status);
 
   return (
     <>
       <span className={cn('shrink-0 font-medium whitespace-nowrap', TONE[tone].text)}>
-        {t(`status.${primaryLabelKey(row, status)}`)}
+        {t(`status.${status.kind}`)}
       </span>
-      {status.kind === 'answeredFirst' && (
-        <>
-          <span aria-hidden className="text-muted-foreground shrink-0">
-            ·
-          </span>
-          <span className="text-muted-foreground min-w-0 truncate">{t('answeredFirst')}</span>
-        </>
-      )}
       {status.now && (
         <>
           <span aria-hidden className="text-muted-foreground shrink-0">
@@ -229,14 +203,13 @@ function firstLine(notes: string) {
 /**
  * Every guest the round was put to, one line each: how the call ended, the RSVP
  * when it has moved since, and whether the caller left a note. Everything else -
- * the full note, why a guest was skipped - waits in a details sheet framed like
+ * the full note, why the call and the RSVP differ - waits in a details sheet framed like
  * the Guests page drawer: rising from the bottom on a phone, floating in from the
  * end side on a wide screen.
  *
- * The call and the RSVP stay separate on purpose. A guest on the call list can
- * confirm by WhatsApp the next day and be skipped, leaving the call outcome
- * empty for good; showing only the outcome would read as "your planner never
- * called them", so the row says they answered first.
+ * The call and the RSVP stay separate on purpose: a guest who did not pick up can
+ * answer on WhatsApp afterwards. A guest who answered before the round reached
+ * them is not on the list at all - they left the round's audience (ADR 0062).
  *
  * Built for a hundred guests: search and outcome filters narrow the list, a
  * phone reveals it in steps, and a wide screen pages a table.
@@ -386,7 +359,7 @@ export function CallRoundGuestList({ guests }: { guests: CallRoundGuestRow[] }) 
             <ItemGroup className="border-t">
               {phoneRows.map((row) => {
                 const status = guestCallStatus(row);
-                const { tone, icon } = primaryOf(row, status);
+                const { tone, icon } = primaryOf(status);
                 return (
                   <div key={row.guestId} role="listitem" className="border-b">
                     <Item
@@ -415,7 +388,7 @@ export function CallRoundGuestList({ guests }: { guests: CallRoundGuestRow[] }) 
                             )}
                           </ItemTitle>
                           <div className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-[13px] leading-[18px]">
-                            <StatusLine row={row} status={status} />
+                            <StatusLine status={status} />
                             {row.notes && (
                               <>
                                 <span aria-hidden className="shrink-0">
@@ -495,7 +468,7 @@ export function CallRoundGuestList({ guests }: { guests: CallRoundGuestRow[] }) 
               <TableBody>
                 {tableRows.map((row) => {
                   const status = guestCallStatus(row);
-                  const { tone, icon } = primaryOf(row, status);
+                  const { tone, icon } = primaryOf(status);
                   return (
                     <TableRow
                       key={row.guestId}
@@ -533,7 +506,7 @@ export function CallRoundGuestList({ guests }: { guests: CallRoundGuestRow[] }) 
                       <TableCell className="px-3">
                         <span className="flex min-w-0 items-center gap-2 text-sm">
                           <StatusDisc tone={tone} icon={icon} size="sm" />
-                          <StatusLine row={row} status={status} />
+                          <StatusLine status={status} />
                         </span>
                       </TableCell>
                       <TableCell className="px-3">
@@ -621,9 +594,7 @@ function GuestDetails({ row, compact }: { row: CallRoundGuestRow; compact: boole
   const t = useTranslations('calls.guests');
   const tRsvp = useTranslations('calls.rsvp');
   const status = guestCallStatus(row);
-  const primary = primaryOf(row, status);
-  const skipped = status.kind === 'answeredFirst';
-  const call = skipped ? { tone: 'notCalled' as const, icon: IconBrandWhatsapp } : primary;
+  const call = primaryOf(status);
   const rsvp = row.currentRsvpStatus;
 
   return (
@@ -688,7 +659,7 @@ function GuestDetails({ row, compact }: { row: CallRoundGuestRow; compact: boole
             <dd className="flex items-center gap-2 text-sm">
               <StatusDisc tone={call.tone} icon={call.icon} size="detail" />
               <span className={cn('font-medium', TONE[call.tone].text)}>
-                {skipped ? t('details.skipped') : t(`status.${primaryLabelKey(row, status)}`)}
+                {t(`status.${status.kind}`)}
               </span>
             </dd>
           </div>
@@ -703,21 +674,12 @@ function GuestDetails({ row, compact }: { row: CallRoundGuestRow; compact: boole
 
         {status.explain && (
           <div className="bg-muted flex gap-2.5 rounded-xl px-3.5 py-3 text-sm leading-[21px]">
-            {skipped ? (
-              <IconBrandWhatsapp
-                size={18}
-                stroke={1.75}
-                aria-hidden
-                className="text-muted-foreground mt-px shrink-0"
-              />
-            ) : (
-              <IconInfoCircle
-                size={18}
-                stroke={1.75}
-                aria-hidden
-                className="text-muted-foreground mt-px shrink-0"
-              />
-            )}
+            <IconInfoCircle
+              size={18}
+              stroke={1.75}
+              aria-hidden
+              className="text-muted-foreground mt-px shrink-0"
+            />
             <span>{t(`details.explain.${status.explain}`)}</span>
           </div>
         )}
