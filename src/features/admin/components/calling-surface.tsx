@@ -90,7 +90,7 @@ const OUTCOME_STYLES: Record<CallOutcome, { idle: string; active: string }> = {
    */
   no_answer: {
     idle: 'bg-card hover:bg-accent',
-    active: 'border-primary bg-primary text-primary-foreground',
+    active: 'border-primary-strong bg-primary text-primary-foreground',
   },
   confirmed: {
     idle: callOutcomePresentation('confirmed').chip,
@@ -377,7 +377,7 @@ function TransportationCell({
             onClick={() => onSave(active ? null : option)}
             className={cn(
               'rounded-md border px-2 py-1 text-[12.5px] font-medium whitespace-nowrap disabled:opacity-60',
-              active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
+              active ? 'border-primary-strong bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
             )}
           >
             {option ? 'כן' : 'לא'}
@@ -715,7 +715,7 @@ export function CallingSurface({ round }: { round: RoundDetail }) {
             onClick={() => setFilter(option)}
             className={cn(
               'rounded-md border px-2.5 py-1 text-[12.5px] font-medium',
-              filter === option ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
+              filter === option ? 'border-primary-strong bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
             )}
           >
             {option}

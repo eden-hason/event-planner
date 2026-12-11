@@ -258,7 +258,7 @@ export function GuestsDesktop({
             `data-page-fill` in `PageCard`. */}
         <div data-page-fill className="flex flex-1 items-center justify-center p-10">
           <div className="flex max-w-[520px] flex-col items-center gap-3.5 text-center">
-            <span className="bg-primary/10 text-primary flex size-16 items-center justify-center rounded-[20px]">
+            <span className="bg-primary/10 text-primary-strong flex size-16 items-center justify-center rounded-[20px]">
               <IconUsers size={30} stroke={1.8} />
             </span>
             <h2 className="text-2xl leading-tight font-extrabold">

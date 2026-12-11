@@ -193,7 +193,7 @@ export function GroupFormFields({
                   active
                     ? form.side
                       ? cn(sideTintClass(form.side), 'border-current')
-                      : 'border-primary bg-primary/10 text-primary'
+                      : 'border-primary-strong bg-primary/10 text-primary-strong'
                     : 'border-border text-muted-foreground',
                 )}
               >

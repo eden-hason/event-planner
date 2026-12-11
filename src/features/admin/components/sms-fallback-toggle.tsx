@@ -50,12 +50,12 @@ export function SmsFallbackToggle({ eventId, smsFallbackEnabled }: { eventId: st
         isPending && 'pointer-events-none opacity-60',
       )}
     >
-      <MessageSquareOff className={cn('size-4', whatsAppOnly ? 'text-primary' : 'text-muted-foreground')} />
+      <MessageSquareOff className={cn('size-4', whatsAppOnly ? 'text-primary-strong' : 'text-muted-foreground')} />
       <span className="text-[13px] font-medium">וואטסאפ בלבד - בלי SMS</span>
       <span
         className={cn(
           'relative block h-[18px] w-8 rounded-full transition-colors',
-          whatsAppOnly ? 'bg-primary' : 'bg-muted-foreground/20',
+          whatsAppOnly ? 'bg-primary-strong' : 'bg-muted-foreground/20',
         )}
       >
         <span

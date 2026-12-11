@@ -71,7 +71,7 @@ export function StatCards({ stats }: { stats: OverviewStats }) {
                 'flex size-7 shrink-0 items-center justify-center rounded-lg',
                 card.tone === 'success'
                   ? 'bg-success/10 text-success'
-                  : 'bg-primary/10 text-primary',
+                  : 'bg-primary/10 text-primary-strong',
               )}
             >
               <card.icon className="size-4" aria-hidden />

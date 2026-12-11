@@ -196,7 +196,7 @@ export function GuestWriteConfirmCard({
             'size-4',
             toolName === 'proposeDeleteGuest'
               ? 'text-destructive'
-              : 'text-primary',
+              : 'text-primary-strong',
           )}
         />
         {t(TITLE_KEY[toolName])}

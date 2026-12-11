@@ -55,7 +55,7 @@ export async function SaveTheDatePage({ code }: { code: string }) {
           className={`${ACTION_CLASS} reminder-rise mt-8 min-h-[62px] text-lg font-semibold tracking-[-0.01em]`}
           style={{ animationDelay: '0.38s' }}
         >
-          <CalendarPlus className="text-primary size-[26px] shrink-0" />
+          <CalendarPlus className="text-primary-strong size-[26px] shrink-0" />
           <span>הוספה ליומן</span>
         </a>
       ) : null}

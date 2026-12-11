@@ -56,7 +56,7 @@ export function WhatsAppLinkStep({
   if (state.status === 'requesting' || state.status === 'linked') {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
-        <Spinner className="text-primary size-8" />
+        <Spinner className="text-primary-strong size-8" />
         <div className="flex flex-col gap-1">
           <span className="text-[16px] font-bold">
             {state.status === 'requesting' ? t('requesting') : t('reading')}
@@ -189,7 +189,7 @@ function CodeView({ code, onCancel }: { code: string; onCancel: () => void }) {
         </li>
       </ol>
 
-      <p className="bg-primary/5 text-primary rounded-xl p-3 text-center text-[13px] font-medium">
+      <p className="bg-primary/5 text-primary-strong rounded-xl p-3 text-center text-[13px] font-medium">
         {t('returnHint')}
       </p>
 
@@ -206,7 +206,7 @@ function CodeView({ code, onCancel }: { code: string; onCancel: () => void }) {
 
 function StepNumber({ n }: { n: number }) {
   return (
-    <span className="bg-primary/10 text-primary flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+    <span className="bg-primary/10 text-primary-strong flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">
       {n}
     </span>
   );

@@ -426,10 +426,10 @@ export function GiftsTab({
             <SelectTrigger
               className={cn(
                 'gap-[7px] rounded-[10px] px-3 text-[13.5px] font-semibold',
-                methodFilter && 'border-primary bg-primary/8 text-primary hover:bg-primary/12',
+                methodFilter && 'border-primary-strong bg-primary/8 text-primary-strong hover:bg-primary/12',
               )}
             >
-              <IconFilter2 size={16} className={methodFilter ? 'text-primary' : 'text-foreground'} />
+              <IconFilter2 size={16} className={methodFilter ? 'text-primary-strong' : 'text-foreground'} />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -614,7 +614,7 @@ function GiftListRow({ gift, onOpen }: { gift: LocalGiftEntry; onOpen: () => voi
         </span>
       </div>
       {amount === null ? (
-        <span className="text-primary shrink-0 text-sm font-semibold">{t('giftList.addAmount')}</span>
+        <span className="text-primary-strong shrink-0 text-sm font-semibold">{t('giftList.addAmount')}</span>
       ) : (
         <span className="shrink-0 text-base font-bold tabular-nums">{formatCurrency(amount)}</span>
       )}

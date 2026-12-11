@@ -178,15 +178,13 @@ export function AppSidebar({
       side={isRTL ? 'right' : 'left'}
       collapsible="icon"
       {...props}
-      // `app-sidebar` scopes the design's sidebar tokens (see globals.css) to
-      // this sidebar alone - the admin back office shares the primitive. The
-      // primitive draws the hairline on the container's content-facing edge;
+      // The primitive draws the hairline on the container's content-facing edge;
       // `border-sidebar-border` gives it the sidebar's own tint instead of the
       // app-wide neutral `--border`. The `py-3` breathing room sits on this
       // container, outside the primitive's inner panel, so the container
       // needs the panel's fill too or the shell shows through the padding.
       className={cn(
-        'app-sidebar bg-sidebar border-sidebar-border md:py-3',
+        'bg-sidebar border-sidebar-border md:py-3',
         props.className,
       )}
     >

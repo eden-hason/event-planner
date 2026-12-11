@@ -146,7 +146,7 @@ export function UnassignedPanel({
       ref={setNodeRef}
       className={cn(
         'bg-card border-border flex min-h-0 flex-col rounded-xl border transition-colors',
-        isOver && 'border-primary bg-primary/5',
+        isOver && 'border-primary-strong bg-primary/5',
         className,
       )}
     >

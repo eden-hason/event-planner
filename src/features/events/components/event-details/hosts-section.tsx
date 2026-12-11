@@ -45,9 +45,9 @@ function PersonSummary({
       <div
         aria-hidden
         className={cn(
-          'bg-background border-primary/15 flex shrink-0 items-center justify-center rounded-full border font-extrabold',
+          'bg-background border-primary-strong/15 flex shrink-0 items-center justify-center rounded-full border font-extrabold',
           stacked ? 'size-13 text-lg lg:size-[54px] lg:text-xl' : 'size-15 text-[22px] lg:size-[54px] lg:text-xl',
-          accent === 'violet' ? 'text-home-violet' : 'text-primary',
+          accent === 'violet' ? 'text-home-violet' : 'text-primary-strong',
         )}
       >
         {initial}
@@ -124,10 +124,10 @@ export function HostsSection() {
     <section
       id={SECTION_IDS.hosts}
       aria-labelledby={TITLE_ID}
-      className="border-primary/10 flex scroll-mt-20 flex-col gap-3.5 rounded-2xl border px-3.5 py-4 [background:var(--home-wash)] lg:flex-row lg:items-center lg:gap-6 lg:px-5.5 lg:py-5"
+      className="border-primary-strong/10 flex scroll-mt-20 flex-col gap-3.5 rounded-2xl border px-3.5 py-4 [background:var(--home-wash)] lg:flex-row lg:items-center lg:gap-6 lg:px-5.5 lg:py-5"
     >
       {/* The row of names says who they are on desktop; the phone needs the word. */}
-      <h2 id={TITLE_ID} className="text-primary text-xs font-bold lg:sr-only">
+      <h2 id={TITLE_ID} className="text-primary-strong text-xs font-bold lg:sr-only">
         {title}
       </h2>
 
@@ -144,7 +144,7 @@ export function HostsSection() {
           />
           <span
             aria-hidden
-            className="text-primary/45 pt-4 text-xl font-bold lg:pt-0 lg:text-[22px]"
+            className="text-primary-strong/45 pt-4 text-xl font-bold lg:pt-0 lg:text-[22px]"
           >
             &amp;
           </span>
@@ -181,7 +181,7 @@ export function HostsSection() {
         <>
           <div aria-hidden className="bg-primary/20 hidden h-12 w-px shrink-0 lg:block" />
           <div className="hidden shrink-0 flex-col gap-0.5 lg:flex">
-            <span className="text-primary text-[11.5px] font-bold">
+            <span className="text-primary-strong text-[11.5px] font-bold">
               {t('momentLabel')}
             </span>
             <span className="text-base font-extrabold">{dateText}</span>
@@ -197,7 +197,7 @@ export function HostsSection() {
       <Button
         type="button"
         variant="outline"
-        className="border-primary/25 bg-background/70 text-primary hover:bg-background hover:text-primary h-9 w-full shrink-0 rounded-[11px] font-bold lg:w-auto lg:px-4"
+        className="border-primary-strong/25 bg-background/70 text-primary-strong hover:bg-background hover:text-primary-strong h-9 w-full shrink-0 rounded-[11px] font-bold lg:w-auto lg:px-4"
         onClick={() => setEditing(true)}
       >
         {editLabel}

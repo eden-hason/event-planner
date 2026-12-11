@@ -37,7 +37,7 @@ export function GiftButtonsCard({
     <Card>
       <CardContent className="flex flex-col gap-4">
         <div className="flex items-start gap-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">
             <Gift className="size-4" />
           </span>
           <div className="flex flex-col gap-0.5">

@@ -41,7 +41,7 @@ export function SummaryStep({
   if (isPending || !result) {
     return (
       <div className="flex min-h-[200px] flex-col items-center justify-center space-y-4">
-        <IconLoader2 size={48} className="text-primary animate-spin" />
+        <IconLoader2 size={48} className="text-primary-strong animate-spin" />
         <div className="text-center">
           <p className="font-medium">{t('import.summary.importing')}</p>
           <p className="text-muted-foreground text-sm">

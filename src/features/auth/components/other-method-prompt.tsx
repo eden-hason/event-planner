@@ -37,7 +37,7 @@ export function OtherMethodPrompt({ usedMethod }: { usedMethod: SignInMethod }) 
         type="button"
         onClick={handleSwitch}
         disabled={isSwitching}
-        className="font-semibold text-[var(--kt-brand)] hover:text-[var(--kt-brand-deep)] disabled:cursor-wait"
+        className="font-semibold text-[var(--kt-brand-text)] hover:underline hover:underline-offset-4 disabled:cursor-wait"
       >
         {t(`switchTo.${other}`)}
       </button>

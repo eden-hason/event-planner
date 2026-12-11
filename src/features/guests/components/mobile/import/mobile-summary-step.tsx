@@ -40,7 +40,7 @@ export function MobileSummaryStep({
   if (status === 'importing') {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-6 text-center">
-        <IconLoader2 size={44} className="text-primary animate-spin" />
+        <IconLoader2 size={44} className="text-primary-strong animate-spin" />
         <p className="font-semibold">{t('summary.importing')}</p>
       </div>
     );
@@ -112,7 +112,7 @@ export function MobileSummaryStep({
             </span>
           </div>
           <div className="bg-card flex flex-col items-center gap-0.5 rounded-xl border p-3">
-            <span className="text-primary text-xl font-bold">{newGroups}</span>
+            <span className="text-primary-strong text-xl font-bold">{newGroups}</span>
             <span className="text-muted-foreground text-xs">
               {ts('statNewGroups')}
             </span>
@@ -136,7 +136,7 @@ export function MobileSummaryStep({
           </div>
         )}
 
-        <div className="bg-primary/5 border-primary/20 rounded-xl border p-3 text-sm leading-relaxed">
+        <div className="bg-primary/5 border-primary-strong/20 rounded-xl border p-3 text-sm leading-relaxed">
           {ts('pendingNote')}
         </div>
       </div>

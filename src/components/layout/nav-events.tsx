@@ -224,7 +224,7 @@ export function NavEvents({ events, currentUserId, eventId, disabled }: NavEvent
                         <span className="text-muted-foreground truncate text-xs">
                           {getEventTypeLabel(event.eventType)}
                           {isShared && (
-                            <span className="text-primary ms-1.5 font-medium">
+                            <span className="text-primary-strong ms-1.5 font-medium">
                               · {t('shared')}
                             </span>
                           )}

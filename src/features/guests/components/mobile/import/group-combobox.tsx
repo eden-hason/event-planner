@@ -90,7 +90,7 @@ export function GroupCombobox({ groups, side, value, onChange }: GroupComboboxPr
                 <button
                   type="button"
                   onClick={() => select(term)}
-                  className="text-primary flex w-full items-center gap-2 px-2 py-1.5 text-sm"
+                  className="text-primary-strong flex w-full items-center gap-2 px-2 py-1.5 text-sm"
                 >
                   <Plus className="size-4" />
                   {t('groupCreateOption', { name: term })}
@@ -112,8 +112,8 @@ export function GroupCombobox({ groups, side, value, onChange }: GroupComboboxPr
               ))}
               {term && !exactMatch && (
                 <CommandItem value={`create:${term}`} onSelect={() => select(term)}>
-                  <Plus className="text-primary size-4" />
-                  <span className="text-primary">
+                  <Plus className="text-primary-strong size-4" />
+                  <span className="text-primary-strong">
                     {t('groupCreateOption', { name: term })}
                   </span>
                 </CommandItem>

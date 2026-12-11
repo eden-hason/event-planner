@@ -35,7 +35,7 @@ export function OtpCodeInput({
               invalid
                 ? 'border-[1.5px] border-[var(--kt-danger)]'
                 : i === value.length
-                  ? 'border-2 border-[var(--kt-brand)] shadow-[0_0_0_4px_var(--kt-brand-ring)]'
+                  ? 'border-2 border-primary-strong shadow-[0_0_0_4px_var(--kt-brand-ring)]'
                   : 'border-[1.5px] border-[var(--kt-border)]',
             )}
           >

@@ -53,7 +53,7 @@ export function CollaborateTab({
       <div className="flex flex-col items-center px-2 py-10 sm:px-6 sm:py-14">
         <div className="relative mb-6">
           <div className="flex h-28 w-28 items-center justify-center rounded-full bg-primary/10">
-            <IconUserPlus className="h-14 w-14 text-primary" strokeWidth={1.5} />
+            <IconUserPlus className="h-14 w-14 text-primary-strong" strokeWidth={1.5} />
           </div>
           <span className="absolute -right-1 -top-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
             <span className="text-lg font-bold leading-none">+</span>
@@ -72,7 +72,7 @@ export function CollaborateTab({
               key={feature.title}
               className="flex flex-col items-center rounded-xl border bg-card px-3 py-5 text-center shadow-sm"
             >
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary-strong">
                 <feature.icon className="h-5 w-5" />
               </div>
               <span className="text-xs font-medium">{feature.title}</span>

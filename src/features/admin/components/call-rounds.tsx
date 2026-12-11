@@ -113,7 +113,7 @@ function CallRoundRow({ round }: { round: OverviewCallRound }) {
         className={cn(
           'shrink-0 rounded-full border px-2 py-px text-[10px] font-semibold',
           round.status === 'in_progress'
-            ? 'border-primary/40 text-primary'
+            ? 'border-primary-strong/40 text-primary-strong'
             : 'text-muted-foreground',
         )}
       >

@@ -66,7 +66,7 @@ export function ImportWizardShell({
                 className={cn(
                   'truncate text-[11px] transition-colors duration-300',
                   i === stepIndex
-                    ? 'text-primary font-semibold'
+                    ? 'text-primary-strong font-semibold'
                     : 'text-muted-foreground',
                 )}
               >

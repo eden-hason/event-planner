@@ -70,7 +70,7 @@ export async function ReminderPage({ code }: { code: string }) {
           <div className="flex items-center gap-3.5">
             <span className="bg-border h-px flex-1" />
             <span className="text-muted-foreground flex items-center gap-2 text-[13px] font-medium tracking-[0.14em] whitespace-nowrap">
-              <Gift className="text-primary size-4 shrink-0" />
+              <Gift className="text-primary-strong size-4 shrink-0" />
               <span>הענקת מתנה</span>
             </span>
             <span className="bg-border h-px flex-1" />

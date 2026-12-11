@@ -75,6 +75,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -100,24 +101,31 @@
 .theme-locked-light {
   --radius: 0.65rem;
   --background: var(--palette-white);
-  --foreground: var(--palette-zinc-950);
+  --foreground: var(--palette-plum-950);
   --card: var(--palette-white);
-  --card-foreground: var(--palette-zinc-950);
+  --card-foreground: var(--palette-plum-950);
   --popover: var(--palette-white);
-  --popover-foreground: var(--palette-zinc-950);
-  --primary: var(--palette-magenta-500);
-  --primary-foreground: var(--palette-magenta-50);
-  --secondary: var(--palette-zinc-100);
-  --secondary-foreground: var(--palette-zinc-900);
-  --muted: var(--palette-zinc-100);
-  --muted-foreground: var(--palette-zinc-500);
-  --accent: var(--palette-zinc-100);
-  --accent-foreground: var(--palette-zinc-900);
+  --popover-foreground: var(--palette-plum-950);
+  --primary: var(--palette-lavender-300);
+  --primary-foreground: var(--palette-plum-950);
+  /*
+   * The brand lavender is a fill: 2.1:1 on white, so it never carries text, a
+   * lone icon or the only sign of selection in light. Brand text, links,
+   * selected borders and switch tracks use `--primary-strong`, its deep partner
+   * (6.6:1 on white). In dark the lavender itself is strong enough.
+   */
+  --primary-strong: var(--palette-lavender-700);
+  --secondary: var(--palette-plum-100);
+  --secondary-foreground: var(--palette-plum-900);
+  --muted: var(--palette-plum-100);
+  --muted-foreground: var(--palette-plum-500);
+  --accent: var(--palette-plum-100);
+  --accent-foreground: var(--palette-plum-900);
   --destructive: var(--palette-red-600);
-  --destructive-foreground: var(--palette-zinc-50);
-  --success: var(--palette-green-600);
-  --success-foreground: var(--palette-green-50);
-  --warning: var(--palette-amber-550);
+  --destructive-foreground: var(--palette-white);
+  --success: var(--palette-green-700);
+  --success-foreground: var(--palette-white);
+  --warning: var(--palette-amber-700);
   --rsvp-confirmed: var(--palette-green-500);
   --rsvp-declined: var(--palette-red-400);
   --rsvp-pending: var(--palette-amber-400);
@@ -140,18 +148,18 @@
    * on the tint, ink for the smaller chip text (tint #FBF0CF, border #F2D889,
    * solid #F2B21B, ink #A8730A, strong #7A5306).
    */
-  --warning-tint: var(--palette-amber-150);
-  --warning-tint-border: var(--palette-amber-250);
-  --warning-solid: var(--palette-amber-450);
-  --warning-ink: var(--palette-amber-600);
-  --warning-strong: var(--palette-amber-700);
+  --warning-tint: var(--palette-amber-100);
+  --warning-tint-border: var(--palette-amber-200);
+  --warning-solid: var(--palette-amber-400);
+  --warning-ink: var(--palette-amber-700);
+  --warning-strong: var(--palette-amber-800);
   /*
    * The violet of a Schedule that is timed and waiting, lifted from the
    * Schedules design (tint #E8E4F9, strong #5B47B8). A tint and a strong to
    * pair, like the RSVP tokens: strong clears 4.5:1 on the tint.
    */
   --violet-tint: var(--palette-violet-100);
-  --violet-strong: var(--palette-violet-600);
+  --violet-strong: var(--palette-violet-700);
   /*
    * The blue of a call round being worked and of the notes that explain the
    * service, lifted from the Call Rounds design (tint #E8F1FB, border
@@ -168,27 +176,27 @@
   --channel-whatsapp: var(--palette-green-400);
   --channel-sms: var(--palette-blue-500);
   /*
-   * Home's second accent, beside the magenta: the no-date state, the venue row,
+   * Home's second accent, beside the brand lavender: the no-date state, the venue row,
    * and the far end of the countdown gradient. `--home-wash` is the pink-violet-
    * peach field the Hero sits on.
    */
   --home-violet: var(--palette-violet-500);
   --home-violet-tint: var(--palette-violet-500-a10);
   --home-wash: linear-gradient(135deg, oklch(0.95 0.04 340) 0%, oklch(0.95 0.03 300) 55%, oklch(0.95 0.035 40) 100%);
-  --border: var(--palette-zinc-200);
-  --input: var(--palette-zinc-200);
-  --ring: var(--palette-magenta-500);
+  --border: var(--palette-plum-200);
+  --input: var(--palette-plum-200);
+  --ring: var(--palette-lavender-700);
   --chart-2: oklch(0.6 0.118 184.704);
   --sidebar: var(--palette-white);
-  --sidebar-foreground: var(--palette-zinc-950);
-  --sidebar-accent: var(--palette-zinc-100);
-  --sidebar-accent-foreground: var(--palette-zinc-900);
-  --sidebar-border: var(--palette-zinc-200);
-  --sidebar-ring: var(--palette-magenta-500);
+  --sidebar-foreground: var(--palette-plum-900);
+  --sidebar-accent: var(--palette-plum-100);
+  --sidebar-accent-foreground: var(--palette-plum-900);
+  --sidebar-border: var(--palette-plum-200);
+  --sidebar-ring: var(--palette-lavender-700);
   --app-shell: var(--palette-plum-50);
   --app-nav: var(--palette-plum-600);
-  --app-nav-active: var(--palette-magenta-100);
-  --app-nav-active-foreground: var(--palette-magenta-600);
+  --app-nav-active: var(--palette-lavender-100);
+  --app-nav-active-foreground: var(--palette-lavender-700);
   /*
    * The mobile bottom nav's height. A token rather than a local constant
    * because the nav is `fixed`: PageCard and the Seating workspace have to
@@ -199,100 +207,74 @@
 }
 
 .dark {
-  --background: var(--palette-zinc-950);
-  --foreground: var(--palette-zinc-50);
-  --card: var(--palette-zinc-900);
-  --card-foreground: var(--palette-zinc-50);
-  --popover: var(--palette-zinc-900);
-  --popover-foreground: var(--palette-zinc-50);
-  --primary: var(--palette-magenta-400);
-  --primary-foreground: var(--palette-magenta-950);
-  --secondary: var(--palette-zinc-800);
-  --secondary-foreground: var(--palette-zinc-50);
-  --muted: var(--palette-zinc-800);
-  --muted-foreground: var(--palette-zinc-400);
-  --accent: var(--palette-zinc-800);
-  --accent-foreground: var(--palette-zinc-50);
+  --background: var(--palette-plum-950);
+  --foreground: var(--palette-plum-50);
+  --card: var(--palette-plum-900);
+  --card-foreground: var(--palette-plum-50);
+  --popover: var(--palette-plum-900);
+  --popover-foreground: var(--palette-plum-50);
+  --primary: var(--palette-lavender-300);
+  --primary-foreground: var(--palette-plum-950);
+  --primary-strong: var(--palette-lavender-300);
+  --secondary: var(--palette-plum-800);
+  --secondary-foreground: var(--palette-plum-50);
+  --muted: var(--palette-plum-800);
+  --muted-foreground: var(--palette-plum-400);
+  --accent: var(--palette-plum-800);
+  --accent-foreground: var(--palette-plum-50);
   --destructive: var(--palette-red-400);
-  --destructive-foreground: var(--palette-zinc-50);
-  --success: var(--palette-green-550);
-  --success-foreground: var(--palette-green-50);
-  --warning: var(--palette-amber-500);
+  --destructive-foreground: var(--palette-plum-950);
+  --success: var(--palette-green-400);
+  --success-foreground: var(--palette-plum-950);
+  --warning: var(--palette-amber-400);
   /*
    * The RSVP trio had no dark values at all - `bg-rsvp-confirmed` rendered its
    * light oklch on a dark surface everywhere seating and the Back Office used
    * it. Lifted the same way --success and --warning are above.
    */
-  --rsvp-confirmed: var(--palette-green-425);
-  --rsvp-declined: var(--palette-red-350);
-  --rsvp-pending: var(--palette-amber-350);
-  --rsvp-confirmed-tint: var(--palette-green-900);
+  --rsvp-confirmed: var(--palette-green-400);
+  --rsvp-declined: var(--palette-red-400);
+  --rsvp-pending: var(--palette-amber-400);
+  --rsvp-confirmed-tint: var(--palette-green-950);
   --rsvp-confirmed-strong: var(--palette-green-300);
-  --rsvp-declined-tint: var(--palette-red-900);
+  --rsvp-declined-tint: var(--palette-red-950);
   --rsvp-declined-strong: var(--palette-red-300);
-  --rsvp-pending-tint: var(--palette-amber-900);
+  --rsvp-pending-tint: var(--palette-amber-950);
   --rsvp-pending-strong: var(--palette-amber-300);
   /* The design has no dark amber; these keep its hue and lift it the way the
      RSVP tokens above are lifted. */
-  --warning-tint: var(--palette-amber-925);
-  --warning-tint-border: var(--palette-amber-850);
-  --warning-solid: var(--palette-amber-450);
-  --warning-ink: var(--palette-amber-425);
+  --warning-tint: var(--palette-amber-950);
+  --warning-tint-border: var(--palette-amber-900);
+  --warning-solid: var(--palette-amber-400);
+  --warning-ink: var(--palette-amber-300);
   --warning-strong: var(--palette-amber-200);
   /* No dark violet in the design; same hue, lifted like the tokens around it. */
-  --violet-tint: var(--palette-violet-900);
+  --violet-tint: var(--palette-violet-950);
   --violet-strong: var(--palette-violet-300);
   /* No dark blue in the design; same hue, lifted like the tokens around it. */
-  --info-tint: var(--palette-blue-900);
-  --info-tint-border: var(--palette-blue-800);
+  --info-tint: var(--palette-blue-950);
+  --info-tint-border: var(--palette-blue-900);
   --info-strong: var(--palette-blue-300);
   /* No dark channel colours in the design; same hues, lifted slightly. */
-  --channel-whatsapp: var(--palette-green-350);
+  --channel-whatsapp: var(--palette-green-400);
   --channel-sms: var(--palette-blue-400);
   --home-violet: var(--palette-violet-400);
   --home-violet-tint: var(--palette-violet-400-a14);
   --home-wash: linear-gradient(135deg, oklch(0.59 0.25 333 / 28%) 0%, oklch(0.58 0.2 288 / 22%) 55%, oklch(0.72 0.17 40 / 18%) 100%);
-  --border: var(--palette-white-a10);
-  --input: var(--palette-white-a15);
-  --ring: var(--palette-magenta-400);
+  --border: var(--palette-plum-100-a10);
+  --input: var(--palette-plum-100-a15);
+  --ring: var(--palette-lavender-300);
   --chart-2: oklch(0.696 0.17 162.48);
-  --sidebar: var(--palette-zinc-900);
-  --sidebar-foreground: var(--palette-zinc-50);
-  --sidebar-accent: var(--palette-zinc-800);
-  --sidebar-accent-foreground: var(--palette-zinc-50);
-  --sidebar-border: var(--palette-white-a10);
-  --sidebar-ring: var(--palette-magenta-400);
+  --sidebar: var(--palette-plum-900);
+  --sidebar-foreground: var(--palette-plum-100);
+  --sidebar-accent: var(--palette-plum-800);
+  --sidebar-accent-foreground: var(--palette-plum-100);
+  --sidebar-border: var(--palette-plum-800);
+  --sidebar-ring: var(--palette-lavender-300);
   --app-shell: var(--palette-plum-950);
   --app-nav: var(--palette-plum-300);
-  --app-nav-active: var(--palette-magenta-450-a16);
-  --app-nav-active-foreground: var(--palette-magenta-300);
-}
-
-/*
- * The event app's sidebar, from the Guests Desktop design: a solid panel the
- * full height of the viewport, divided from the shell by a hairline rather
- * than floating on it. Scoped to `.app-sidebar` (see `AppSidebar`) instead of
- * redefining the `--sidebar-*` tokens globally; the admin back office opts
- * in with the same class rather than inheriting it.
- *
- * The nav item colors (`--app-nav*`, defined with the other tokens above)
- * are not scoped here: below `md` the sidebar renders in a Sheet the
- * primitive gives no class to, and its nav items need them too.
- */
-.app-sidebar {
-  --sidebar: var(--palette-white);
-  --sidebar-foreground: var(--palette-plum-900);
-  --sidebar-border: var(--palette-plum-200);
-  --sidebar-accent: var(--palette-plum-150);
-  --sidebar-accent-foreground: var(--palette-plum-900);
-}
-
-.dark .app-sidebar {
-  --sidebar: var(--palette-plum-925);
-  --sidebar-foreground: var(--palette-plum-100);
-  --sidebar-border: var(--palette-plum-800);
-  --sidebar-accent: var(--palette-plum-850);
-  --sidebar-accent-foreground: var(--palette-plum-100);
+  --app-nav-active: var(--palette-lavender-300-a16);
+  --app-nav-active-foreground: var(--palette-lavender-200);
 }
 
 /*
@@ -429,7 +411,7 @@
   }
   18% {
     background-color: color-mix(in oklch, var(--primary) 9%, transparent);
-    box-shadow: inset 3px 0 0 color-mix(in oklch, var(--primary) 45%, transparent);
+    box-shadow: inset 3px 0 0 color-mix(in oklch, var(--primary-strong) 45%, transparent);
   }
   100% {
     background-color: transparent;
@@ -448,7 +430,7 @@
   }
   18% {
     background-color: color-mix(in oklch, var(--primary) 9%, transparent);
-    box-shadow: inset -3px 0 0 color-mix(in oklch, var(--primary) 45%, transparent);
+    box-shadow: inset -3px 0 0 color-mix(in oklch, var(--primary-strong) 45%, transparent);
   }
   100% {
     background-color: transparent;
@@ -562,34 +544,34 @@ a:focus-visible {
    The front door (ADR 0059) and the sheet that creates an Event (ADR 0060)
    share one palette, from the Event onboarding design. They follow the app's
    theme, and the brand is the app's own --primary so the one CTA on each
-   screen is the same pink the workspace uses. The rest is the design's
-   purple-tinted ink and borders, light and dark. */
+   screen is the same lavender the workspace uses, with the same dark label. Ink,
+   surfaces and borders are the app's plum ramp, light and dark. */
 [data-kt-flow] {
   --kt-brand: var(--primary);
-  --kt-brand-deep: color-mix(in oklch, var(--primary), black 12%);
-  --kt-brand-text: var(--kt-brand-deep);
-  --kt-brand-soft: color-mix(in oklch, var(--primary) 9%, white);
-  --kt-brand-ring: color-mix(in oklch, var(--primary) 14%, transparent);
+  --kt-brand-deep: var(--palette-lavender-400);
+  --kt-brand-text: var(--palette-lavender-700);
+  --kt-brand-soft: var(--palette-lavender-50);
+  --kt-brand-ring: var(--palette-lavender-300-a40);
   --kt-brand-shadow: 0 6px 16px color-mix(in oklch, var(--primary) 28%, transparent);
-  --kt-ink: var(--palette-ink-950);
-  --kt-ink-muted: var(--palette-ink-700);
-  --kt-ink-faint: var(--palette-ink-600);
-  --kt-ink-ghost: var(--palette-ink-550);
-  --kt-surface: var(--palette-zinc-50);
+  --kt-ink: var(--palette-plum-950);
+  --kt-ink-muted: var(--palette-plum-700);
+  --kt-ink-faint: var(--palette-plum-600);
+  --kt-ink-ghost: var(--palette-plum-500);
+  --kt-surface: var(--palette-plum-50);
   --kt-card: var(--palette-white);
   --kt-field: var(--palette-white);
-  --kt-icon-soft: var(--palette-ink-150);
-  --kt-border: var(--palette-ink-950-a10);
-  --kt-border-strong: var(--palette-ink-950-a18);
-  --kt-track: var(--palette-ink-950-a10);
-  --kt-card-shadow: 0 1px 2px var(--palette-ink-950-a4), 0 8px 24px var(--palette-ink-950-a6);
-  --kt-button-shadow: 0 1px 2px var(--palette-ink-950-a6);
-  --kt-disabled: var(--palette-ink-200);
-  --kt-on-disabled: var(--palette-white);
+  --kt-icon-soft: var(--palette-plum-100);
+  --kt-border: var(--palette-plum-950-a10);
+  --kt-border-strong: var(--palette-plum-950-a18);
+  --kt-track: var(--palette-plum-950-a10);
+  --kt-card-shadow: 0 1px 2px var(--palette-plum-950-a4), 0 8px 24px var(--palette-plum-950-a6);
+  --kt-button-shadow: 0 1px 2px var(--palette-plum-950-a6);
+  --kt-disabled: var(--palette-plum-200);
+  --kt-on-disabled: var(--palette-plum-600);
   --kt-danger: var(--destructive);
-  --kt-danger-soft: color-mix(in oklch, var(--destructive) 7%, transparent);
-  --kt-danger-border: color-mix(in oklch, var(--destructive) 18%, transparent);
-  --kt-scrim: var(--palette-ink-950-a42);
+  --kt-danger-soft: var(--palette-red-600-a7);
+  --kt-danger-border: var(--palette-red-600-a18);
+  --kt-scrim: var(--palette-plum-950-a42);
   --kt-wash:
     radial-gradient(70% 40% at 15% 0%, rgba(255, 200, 238, 0.5) 0%, transparent 60%),
     radial-gradient(60% 35% at 90% 8%, rgba(210, 194, 255, 0.45) 0%, transparent 60%),
@@ -597,26 +579,27 @@ a:focus-visible {
 }
 
 .dark [data-kt-flow] {
-  --kt-brand-text: var(--palette-magenta-250);
-  --kt-brand-soft: color-mix(in oklch, var(--primary) 16%, transparent);
+  --kt-brand-text: var(--palette-lavender-300);
+  --kt-brand-soft: var(--palette-lavender-300-a16);
+  --kt-brand-ring: var(--palette-lavender-300-a14);
   --kt-brand-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 30%, transparent);
-  --kt-ink: var(--palette-ink-50);
-  --kt-ink-muted: var(--palette-ink-300);
-  --kt-ink-faint: var(--palette-ink-400);
-  --kt-ink-ghost: var(--palette-ink-450);
-  --kt-surface: var(--palette-ink-900);
-  --kt-card: var(--palette-ink-850);
-  --kt-field: var(--palette-ink-850);
-  --kt-icon-soft: var(--palette-ink-100-a8);
-  --kt-border: var(--palette-ink-100-a10);
-  --kt-border-strong: var(--palette-ink-100-a22);
-  --kt-track: var(--palette-ink-100-a14);
+  --kt-ink: var(--palette-plum-50);
+  --kt-ink-muted: var(--palette-plum-300);
+  --kt-ink-faint: var(--palette-plum-400);
+  --kt-ink-ghost: var(--palette-plum-400);
+  --kt-surface: var(--palette-plum-950);
+  --kt-card: var(--palette-plum-900);
+  --kt-field: var(--palette-plum-900);
+  --kt-icon-soft: var(--palette-plum-100-a8);
+  --kt-border: var(--palette-plum-100-a10);
+  --kt-border-strong: var(--palette-plum-100-a22);
+  --kt-track: var(--palette-plum-100-a14);
   --kt-card-shadow: 0 1px 2px var(--palette-black-a30), 0 8px 24px var(--palette-black-a25);
   --kt-button-shadow: 0 1px 2px var(--palette-black-a30);
-  --kt-disabled: var(--palette-ink-800);
-  --kt-on-disabled: var(--palette-ink-500);
-  --kt-danger-soft: color-mix(in oklch, var(--destructive) 12%, transparent);
-  --kt-danger-border: color-mix(in oklch, var(--destructive) 26%, transparent);
+  --kt-disabled: var(--palette-plum-800);
+  --kt-on-disabled: var(--palette-plum-400);
+  --kt-danger-soft: var(--palette-red-400-a12);
+  --kt-danger-border: var(--palette-red-400-a26);
   --kt-scrim: var(--palette-black-a60);
   --kt-wash:
     radial-gradient(70% 40% at 15% 0%, rgba(210, 60, 194, 0.2) 0%, transparent 60%),
@@ -673,10 +656,10 @@ a:focus-visible {
   --kt-ink-faint: var(--muted-foreground);
   --kt-surface: var(--app-shell);
   --kt-field: var(--card);
-  --kt-border: var(--palette-ink-950-a16);
+  --kt-border: var(--palette-plum-950-a16);
 }
 
 .dark [data-kt-flow][data-save-page] {
   --kt-ink: var(--foreground);
-  --kt-border: var(--palette-ink-100-a20);
+  --kt-border: var(--palette-plum-100-a20);
 }

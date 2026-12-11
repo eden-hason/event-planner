@@ -169,7 +169,7 @@ export function MobileAnalyzeStep({
       </div>
 
       <div className="flex flex-1 flex-col items-center gap-5 pt-4 text-center">
-        <span className="border-primary/15 border-t-primary size-14 shrink-0 animate-spin rounded-full border-4" />
+        <span className="border-primary-strong/15 border-t-primary size-14 shrink-0 animate-spin rounded-full border-4" />
         <div className="flex flex-col gap-1">
           <p className="text-lg font-bold">{tm('identifyingColumns')}</p>
         </div>
@@ -196,7 +196,7 @@ export function MobileAnalyzeStep({
                   done
                     ? 'bg-success text-success-foreground'
                     : busy
-                      ? 'bg-primary/15 text-primary'
+                      ? 'bg-primary/15 text-primary-strong'
                       : 'bg-border text-muted-foreground',
                 )}
               >

@@ -57,7 +57,7 @@ function PersonFields({
       <div className="flex items-center gap-2">
         <div
           aria-hidden
-          className="bg-primary/15 text-primary flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+          className="bg-primary/15 text-primary-strong flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold"
         >
           {initial}
         </div>

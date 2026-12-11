@@ -37,7 +37,7 @@ export function JoinedDialog() {
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <div className="bg-primary/10 text-primary mx-auto mb-2 flex size-14 items-center justify-center rounded-full sm:mx-0">
+          <div className="bg-primary/10 text-primary-strong mx-auto mb-2 flex size-14 items-center justify-center rounded-full sm:mx-0">
             <IconConfetti className="size-7" />
           </div>
           <AlertDialogTitle>{t('title')}</AlertDialogTitle>

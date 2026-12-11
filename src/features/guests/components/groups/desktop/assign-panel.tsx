@@ -246,7 +246,7 @@ function AssignColumn({
           <span className="text-[15px] font-extrabold">
             {isOut ? t('mobile.outTab') : t('mobile.inTab')}
           </span>
-          <span className="text-primary text-sm font-bold tabular-nums">
+          <span className="text-primary-strong text-sm font-bold tabular-nums">
             {guests.length}
           </span>
         </span>

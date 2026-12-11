@@ -162,7 +162,7 @@ export function RecordPackageSheet({
             onOpenChange(false);
             onShowOutside();
           }}
-          className="text-primary -mt-2 flex h-10 items-center justify-center text-[14.5px] font-bold"
+          className="text-primary-strong -mt-2 flex h-10 items-center justify-center text-[14.5px] font-bold"
         >
           {t('showOutside')}
         </button>

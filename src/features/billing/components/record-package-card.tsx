@@ -39,7 +39,7 @@ export function RecordPackageCard({
         <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-[10px]"
+            className="bg-primary/10 text-primary-strong flex size-10 shrink-0 items-center justify-center rounded-[10px]"
           >
             <IconPackage size={20} stroke={1.9} />
           </span>
@@ -56,7 +56,7 @@ export function RecordPackageCard({
           {canSeePayments && (
             <Link
               href={`/app/${eventId}/package`}
-              className="text-primary flex h-9 items-center gap-0.5 px-1.5 text-[13.5px] font-bold"
+              className="text-primary-strong flex h-9 items-center gap-0.5 px-1.5 text-[13.5px] font-bold"
             >
               {t('packageCard.details')}
               <IconChevronRight

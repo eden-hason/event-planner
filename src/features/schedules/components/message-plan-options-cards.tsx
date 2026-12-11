@@ -39,7 +39,7 @@ export function MessagePlanAttachmentCard({ lockBadge }: { lockBadge?: ReactNode
             aria-hidden="true"
             className={cn(
               'flex size-9 shrink-0 items-center justify-center rounded-lg',
-              chosen === 'none' ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary',
+              chosen === 'none' ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary-strong',
             )}
           >
             <Icon size={18} />
@@ -52,7 +52,7 @@ export function MessagePlanAttachmentCard({ lockBadge }: { lockBadge?: ReactNode
         {editable && (
           <Link
             href={`/app/${event.id}/details`}
-            className="text-primary shrink-0 text-xs font-semibold underline underline-offset-2"
+            className="text-primary-strong shrink-0 text-xs font-semibold underline underline-offset-2"
           >
             {t('change')}
           </Link>
@@ -91,7 +91,7 @@ export function MessagePlanGiftCard({ lockBadge }: { lockBadge?: ReactNode }) {
       {!available && (
         <Link
           href={`/app/${event.id}/gifting`}
-          className="text-primary text-xs font-semibold underline underline-offset-2"
+          className="text-primary-strong text-xs font-semibold underline underline-offset-2"
         >
           {t('setUp')}
         </Link>

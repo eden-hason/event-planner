@@ -101,7 +101,7 @@ function tokenElement(field: MessageFieldKey, look: TokenLook): HTMLSpanElement 
     'mx-px inline-block rounded-md px-1.5 py-px align-baseline text-[0.92em] font-semibold select-none',
     look.empty
       ? 'bg-destructive/10 text-destructive ring-destructive/40 ring-1'
-      : 'bg-primary/10 text-primary',
+      : 'bg-primary/10 text-primary-strong',
   );
   if (look.empty) span.setAttribute('aria-invalid', 'true');
   return span;
@@ -308,7 +308,7 @@ export function PersonalTextEditor({ lockBadge }: { lockBadge?: React.ReactNode 
                   disabled={field === 'tableNumber' && doc.tableSentence !== null}
                   className={cn(
                     'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors',
-                    'hover:border-primary/60 disabled:opacity-50',
+                    'hover:border-primary-strong/60 disabled:opacity-50',
                     isEmpty && 'border-dashed',
                   )}
                   title={isEmpty ? t('palette.emptyHint') : undefined}
@@ -433,9 +433,9 @@ function TableSentenceRow({
 }) {
   const t = useTranslations('schedules.messagePlan.editor.tableSentence');
   return (
-    <div className="border-primary/40 bg-primary/5 flex flex-col gap-1.5 rounded-lg border border-dashed p-2.5">
+    <div className="border-primary-strong/40 bg-primary/5 flex flex-col gap-1.5 rounded-lg border border-dashed p-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-primary flex items-center gap-1 text-xs font-bold">
+        <span className="text-primary-strong flex items-center gap-1 text-xs font-bold">
           <IconTable size={13} />
           {t('title')}
         </span>
@@ -458,7 +458,7 @@ function TableSentenceRow({
           aria-label={t('before')}
           className="h-8 min-w-0 flex-1 text-sm"
         />
-        <span className="bg-primary/10 text-primary shrink-0 rounded-md px-1.5 py-px text-sm font-semibold">
+        <span className="bg-primary/10 text-primary-strong shrink-0 rounded-md px-1.5 py-px text-sm font-semibold">
           {tokenLabel}
         </span>
         <Input

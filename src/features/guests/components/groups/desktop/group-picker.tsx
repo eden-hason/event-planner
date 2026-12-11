@@ -81,7 +81,7 @@ export function GroupPicker({
         <button
           type="button"
           onClick={onNewGroup}
-          className="text-primary hover:bg-muted mt-0.5 flex h-10 items-center gap-2.5 rounded-lg border-t px-2 text-sm font-bold"
+          className="text-primary-strong hover:bg-muted mt-0.5 flex h-10 items-center gap-2.5 rounded-lg border-t px-2 text-sm font-bold"
         >
           <IconPlus size={16} stroke={2.4} />
           {t('newGroupButton')}

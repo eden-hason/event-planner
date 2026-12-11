@@ -46,7 +46,7 @@ export const MOVE = {
     Icon: IconPlus,
     label: 'groups.desktop.addOne',
     className:
-      'bg-primary/10 text-primary hover:bg-primary/15 border-transparent',
+      'bg-primary/10 text-primary-strong hover:bg-primary/15 border-transparent',
   },
   in: {
     Icon: IconMinus,

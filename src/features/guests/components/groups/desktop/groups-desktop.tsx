@@ -369,7 +369,7 @@ export function GroupsDesktop({
                   <span
                     className={cn(
                       'text-xs font-semibold',
-                      on ? 'text-primary' : 'text-muted-foreground',
+                      on ? 'text-primary-strong' : 'text-muted-foreground',
                     )}
                   >
                     {chip.count}

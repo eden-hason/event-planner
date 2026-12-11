@@ -33,7 +33,7 @@ export function JoinCoPlannerPage({ token, preview, signedIn, failed }: JoinCoPl
     <div className="theme-locked-light flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardContent className="space-y-6 pt-8 text-center">
-          <div className="bg-primary/10 text-primary mx-auto flex size-16 items-center justify-center rounded-full">
+          <div className="bg-primary/10 text-primary-strong mx-auto flex size-16 items-center justify-center rounded-full">
             <IconUsersGroup className="size-8" />
           </div>
 

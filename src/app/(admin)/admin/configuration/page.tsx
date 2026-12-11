@@ -37,7 +37,7 @@ async function MessagePlanBand() {
       <Band title="תוכנית ההודעות" action={<NewEventMessagePlanControl plan={plan} />}>
         <BandRow className="flex flex-col gap-1">
           <p className="text-muted-foreground text-[11.5px]">אירועים חדשים מתחילים על</p>
-          <p className={plan === 'current' ? 'text-primary text-[15px] font-semibold' : 'text-[15px] font-semibold'}>
+          <p className={plan === 'current' ? 'text-primary-strong text-[15px] font-semibold' : 'text-[15px] font-semibold'}>
             {MESSAGE_PLAN_NAMES[plan]}
           </p>
           {setting.updatedAt && (

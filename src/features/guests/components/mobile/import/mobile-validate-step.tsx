@@ -121,7 +121,7 @@ export function MobileValidateStep({
               className={cn(
                 'flex h-11 flex-1 items-center justify-center gap-1.5 border-b-2 text-sm font-semibold',
                 active
-                  ? 'border-primary text-primary'
+                  ? 'border-primary-strong text-primary-strong'
                   : 'text-muted-foreground border-transparent',
               )}
             >
@@ -129,7 +129,7 @@ export function MobileValidateStep({
               <span
                 className={cn(
                   'rounded-full px-1.5 py-0.5 text-[11px] font-bold',
-                  active ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground',
+                  active ? 'bg-primary/15 text-primary-strong' : 'bg-muted text-muted-foreground',
                 )}
               >
                 {count}
@@ -195,7 +195,7 @@ export function MobileValidateStep({
                     'flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold',
                     !row.isValid
                       ? 'bg-destructive/10 text-destructive'
-                      : 'bg-primary/10 text-primary',
+                      : 'bg-primary/10 text-primary-strong',
                   )}
                 >
                   {initial}

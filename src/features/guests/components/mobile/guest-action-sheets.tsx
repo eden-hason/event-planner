@@ -152,11 +152,11 @@ export function GroupSheet({
       </div>
       <form onSubmit={submit} className="flex flex-col gap-1.5">
         <div className="flex gap-2">
-          <label className="border-input focus-within:border-primary focus-within:ring-ring/50 flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border px-3 focus-within:ring-[3px]">
+          <label className="border-input focus-within:border-primary-strong focus-within:ring-ring/50 flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border px-3 focus-within:ring-[3px]">
             <IconPlus
               size={17}
               stroke={2.2}
-              className="text-primary shrink-0"
+              className="text-primary-strong shrink-0"
             />
             <input
               value={name}
@@ -300,7 +300,7 @@ export function ImportSheet({
         type="button"
         onClick={template.download}
         disabled={template.isDownloading}
-        className="text-primary flex min-h-11 items-center border-t pt-1 text-start text-sm font-semibold disabled:opacity-60"
+        className="text-primary-strong flex min-h-11 items-center border-t pt-1 text-start text-sm font-semibold disabled:opacity-60"
       >
         {t('sample')}
       </button>
@@ -335,7 +335,7 @@ export function IplanExportSheet({
             label={option.label}
             sub={option.hint}
             icon={<IconTable size={ICON} />}
-            iconClassName="text-primary"
+            iconClassName="text-primary-strong"
             disabled={option.records === 0}
             aside={
               <span className="bg-muted rounded-full px-2.5 py-0.5 text-[13px] font-semibold tabular-nums">
