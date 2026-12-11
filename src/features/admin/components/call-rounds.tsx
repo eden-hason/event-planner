@@ -93,15 +93,19 @@ function CallRoundRow({ round }: { round: OverviewCallRound }) {
           'w-11 shrink-0 text-[13px] tabular-nums',
           round.late ? 'text-destructive' : 'text-muted-foreground',
         )}
+        // A round carried over from an earlier day leads with the day it started.
+        title={round.startedOn ? `התחיל ב-${round.startedOn}` : undefined}
       >
-        {round.scheduledTime}
+        {round.startedOn ?? round.scheduledTime}
       </span>
 
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate font-medium">{round.eventTitle}</span>
         <span className="text-muted-foreground truncate text-[12.5px]">
-          {round.title} · {round.detail}
+          {round.title}
+          {round.startedOn ? `, התחיל ב-${round.startedOn}` : ''} · {round.detail}
           {round.late ? ', לא התחיל' : ''}
+          {round.eventPassed && <span className="text-destructive">, האירוע כבר עבר</span>}
         </span>
       </span>
 

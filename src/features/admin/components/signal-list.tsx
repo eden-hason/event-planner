@@ -18,7 +18,6 @@ const RANK: SignalKind[] = [
   'overdue_schedule',
   'failed_delivery',
   'no_ask_planned',
-  'stale_call_round',
 ];
 
 export function SignalList({ signals }: { signals: Signal[] }) {

@@ -2,8 +2,12 @@
 
 import { assertAdmin } from '@/lib/supabase/admin';
 import { createServiceClient } from '@/lib/supabase/service';
-import { pageAll } from '@/lib/supabase/row-cap';
 import type { CallOutcome } from '@/features/calls/types';
+import {
+  loadRoundRosters,
+  type RosterGuest,
+  type RosterLog,
+} from '@/features/calls/services/round-roster';
 import type { NumberProblem } from '@/features/guests/types';
 import { loadNumberProblems } from '@/features/guests/services/number-problems';
 import { orderCallRoundRows } from '../utils/call-round-order';
@@ -33,19 +37,24 @@ export type RoundDetail = {
   title: string;
   startedAt: string;
   completedAt: string | null;
-  /** The audience the plan targeted, snapshotted at start */
+  /** The audience the plan targets */
   targetStatus: string | null;
   /** The Event asks the Transportation Question, so the caller asks it too. */
   askTransportation: boolean;
   /** The Owner's Question Wording for it; null asks Kululu's. */
   transportationWording: string | null;
-  /** The worklist: every record to call, and every record this round called */
+  /** The worklist: every record to call, and every record this round called (ADR 0062) */
   guests: RoundGuestRow[];
   /**
    * Not called, because a call already proved the number dead or someone else's
    * (ADR 0061). Out of the worklist until the Owner edits the number.
    */
   skipped: RoundGuestRow[];
+  /**
+   * Not called, and no longer in the round's target: they answered by other means
+   * first (ADR 0062). Done, so out of the worklist and counted as handled.
+   */
+  answeredOnOwn: RoundGuestRow[];
 };
 
 export async function getRoundDetail(roundId: string): Promise<RoundDetail | null> {
@@ -103,42 +112,32 @@ export async function getRoundDetail(roundId: string): Promise<RoundDetail | nul
     }
   }
 
-  // Paged: a round snapshots every targeted Guest Record, and one Event can hold
-  // more than PostgREST's 1,000-row cap.
-  const [logs, problems] = await Promise.all([
-    pageAll((from, to) =>
-      supabase
-        .from('call_logs')
-        .select('id, guest_id, outcome, notes, guests!inner(name, phone_number, rsvp_status, amount, needs_transportation)')
-        .eq('round_id', roundId)
-        .order('id')
-        .range(from, to),
-    ),
+  // The live audience (ADR 0062): the round's calls, plus newcomers while it is open.
+  const [rosters, problems] = await Promise.all([
+    loadRoundRosters(supabase, round.event_id, [
+      { id: round.id, targetStatus, open: !round.completed_at },
+    ]),
     loadNumberProblems(supabase, round.event_id),
   ]);
+  const roster = rosters.get(round.id);
 
-  const guests: RoundGuestRow[] = logs.map((log) => {
-    const guest = log.guests as unknown as {
-      name: string | null;
-      phone_number: string | null;
-      rsvp_status: string | null;
-      amount: number | null;
-      needs_transportation: boolean | null;
-    };
-
-    return {
-      guestId: log.guest_id as string,
-      name: guest?.name ?? 'רשומה ללא שם',
-      phone: guest?.phone_number ?? null,
-      currentRsvpStatus: (guest?.rsvp_status ?? 'pending') as RoundGuestRow['currentRsvpStatus'],
-      outcome: (log.outcome ?? null) as CallOutcome | null,
-      notes: ((log.notes as string | null) ?? '').trim() || null,
-      amount: guest?.amount ?? 1,
-      needsTransportation: guest?.needs_transportation ?? null,
-      // A failed lookup shows every number as fine: the Operator still calls.
-      numberProblem: problems?.get(log.guest_id as string) ?? null,
-    };
+  const toRow = ({ guest, log }: { guest: RosterGuest; log: RosterLog | null }): RoundGuestRow => ({
+    guestId: guest.id,
+    name: guest.name ?? 'רשומה ללא שם',
+    phone: guest.phone_number ?? null,
+    currentRsvpStatus: (guest.rsvp_status ?? 'pending') as RoundGuestRow['currentRsvpStatus'],
+    outcome: log?.outcome ?? null,
+    notes: (log?.notes ?? '').trim() || null,
+    amount: guest.amount ?? 1,
+    needsTransportation: guest.needs_transportation ?? null,
+    // A failed lookup shows every number as fine: the Operator still calls.
+    numberProblem: problems?.get(guest.id) ?? null,
   });
+
+  const guests = (roster?.members ?? []).map(toRow);
+  const answeredOnOwn = (roster?.answeredOnOwn ?? [])
+    .map(toRow)
+    .sort((a, b) => a.name.localeCompare(b.name, 'he'));
 
   const ordered = orderCallRoundRows(guests);
 
@@ -154,5 +153,6 @@ export async function getRoundDetail(roundId: string): Promise<RoundDetail | nul
     transportationWording: event?.guests_experience?.transportation_wording ?? null,
     guests: ordered.worklist,
     skipped: ordered.skipped,
+    answeredOnOwn,
   };
 }

@@ -64,20 +64,11 @@ export function peopleByOutcome(rows: CallRoundGuestRow[]) {
 }
 
 /**
- * A guest who was put on the call list, answered on WhatsApp first, and was
- * therefore skipped. Their outcome stays empty for good, which without this
- * flag would read as "your planner never called them".
- */
-export function isAlreadyAnswered(row: CallRoundGuestRow): boolean {
-  return row.outcome === null && row.currentRsvpStatus !== 'pending';
-}
-
-/**
  * What a guest's row leads with, and what the details explain.
  *
- * `kind` is the call when there was one. Without one it splits on the RSVP: a
- * guest still pending is waiting for the call, and a guest who already answered
- * was skipped on purpose (`answeredFirst`), which is never "not called".
+ * `kind` is the call when there was one, and `notCalled` without one. A guest who
+ * answered before the round reached them is not in it to show (ADR 0062), so a
+ * guest with no call is always one still to call.
  *
  * `now` is the RSVP only when it says something the call did not: a guest who
  * did not pick up and confirmed on WhatsApp later, or one who changed their
@@ -90,10 +81,9 @@ export type GuestCallStatus = {
     | 'noAnswer'
     | 'notConnected'
     | 'wrongPerson'
-    | 'notCalled'
-    | 'answeredFirst';
+    | 'notCalled';
   now: 'confirmed' | 'declined' | null;
-  explain: 'answeredFirst' | 'answeredSince' | 'notCalled' | 'changed' | null;
+  explain: 'answeredSince' | 'notCalled' | 'changed' | null;
 };
 
 const OUTCOME_KIND = {
@@ -106,11 +96,7 @@ const OUTCOME_KIND = {
 
 export function guestCallStatus(row: CallRoundGuestRow): GuestCallStatus {
   const rsvp = row.currentRsvpStatus;
-  if (row.outcome === null) {
-    return rsvp === 'pending'
-      ? { kind: 'notCalled', now: null, explain: 'notCalled' }
-      : { kind: 'answeredFirst', now: null, explain: 'answeredFirst' };
-  }
+  if (row.outcome === null) return { kind: 'notCalled', now: null, explain: 'notCalled' };
 
   const kind = OUTCOME_KIND[row.outcome];
   const now = rsvp !== 'pending' && rsvp !== row.outcome ? rsvp : null;

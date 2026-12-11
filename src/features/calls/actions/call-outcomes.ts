@@ -5,6 +5,8 @@ import { createServiceClient } from '@/lib/supabase/service';
 import { revalidateOutreach } from '@/features/schedules/services/revalidate-outreach';
 import { CALL_OUTCOMES, type CallOutcome } from '../types';
 import { callTransportationRefusal } from '../utils/transportation';
+import { inAudience } from '@/features/schedules/utils/audience';
+import { loadOutsidePackageIds } from '@/features/billing/services';
 
 export type CallOutcomeResult = { success: boolean; message: string };
 
@@ -37,6 +39,9 @@ export async function recordCallOutcome(input: {
   }
 
   try {
+    const refusal = await ensureRoundLog(supabase, input.roundId, input.guestId);
+    if (refusal) return { success: false, message: refusal };
+
     const now = new Date().toISOString();
 
     const { error: logError } = await supabase
@@ -118,6 +123,9 @@ export async function saveCallNote(input: {
   const supabase = createServiceClient();
 
   try {
+    const refusal = await ensureRoundLog(supabase, input.roundId, input.guestId);
+    if (refusal) return { success: false, message: refusal };
+
     const trimmed = input.notes.trim();
 
     const { error } = await supabase
@@ -206,4 +214,68 @@ export async function saveCallTransportation(input: {
     console.error('saveCallTransportation failed:', error);
     return { success: false, message: 'שמירת ההסעה נכשלה' };
   }
+}
+
+type ServiceClient = ReturnType<typeof createServiceClient>;
+
+/**
+ * Makes sure a Guest has a log row in the round before anything is written to it, and
+ * returns why not when it cannot.
+ *
+ * A round's audience is live while it is open (ADR 0062): a Guest who came to match its
+ * target after Start is in it without a row until the first outcome or note. The row is
+ * created only on the same terms the roster offers them - the round is open, the Guest
+ * is the Event's, matches the target and is inside the Record Package.
+ */
+async function ensureRoundLog(
+  supabase: ServiceClient,
+  roundId: string,
+  guestId: string,
+): Promise<string | null> {
+  const { data: existing, error: existingError } = await supabase
+    .from('call_logs')
+    .select('id')
+    .eq('round_id', roundId)
+    .eq('guest_id', guestId)
+    .maybeSingle();
+
+  if (existingError) {
+    console.error('Failed to read the call log:', existingError);
+    return 'שמירת השיחה נכשלה';
+  }
+  if (existing) return null;
+
+  const [{ data: round }, { data: guest }] = await Promise.all([
+    supabase
+      .from('call_rounds')
+      .select('event_id, completed_at, schedules(target_status)')
+      .eq('id', roundId)
+      .maybeSingle(),
+    supabase.from('guests').select('event_id, rsvp_status').eq('id', guestId).maybeSingle(),
+  ]);
+
+  if (!round || !guest || guest.event_id !== round.event_id) return 'הרשומה לא נמצאה בסבב';
+  if (round.completed_at) return 'הסבב הסתיים, אפשר לפתוח אותו מחדש';
+
+  const plan = (Array.isArray(round.schedules) ? round.schedules[0] : round.schedules) as
+    | { target_status: string | null }
+    | null;
+  if (!inAudience(plan?.target_status, guest.rsvp_status ?? 'pending')) {
+    return 'הרשומה כבר לא בקהל היעד של הסבב';
+  }
+
+  const outside = await loadOutsidePackageIds(supabase, round.event_id);
+  if (!outside) return 'לא הצלחנו לבדוק את חבילת הרשומות';
+  if (outside.has(guestId)) return 'הרשומה מחוץ לחבילת הרשומות';
+
+  // Two Operators on the same newcomer: the second insert is a no-op, not an error.
+  const { error } = await supabase
+    .from('call_logs')
+    .upsert({ round_id: roundId, guest_id: guestId }, { onConflict: 'round_id,guest_id', ignoreDuplicates: true });
+
+  if (error) {
+    console.error('Failed to add the newcomer to the round:', error);
+    return 'שמירת השיחה נכשלה';
+  }
+  return null;
 }

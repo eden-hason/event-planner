@@ -2,8 +2,11 @@
 
 import { assertAdmin } from '@/lib/supabase/admin';
 import { createServiceClient } from '@/lib/supabase/service';
+import { pageAll } from '@/lib/supabase/row-cap';
+import { ADMIN_TIME_ZONE } from '@/lib/date-time';
 import { revalidateOutreach } from '@/features/schedules/services/revalidate-outreach';
 import { loadOutsidePackageIds } from '@/features/billing/services';
+import { inAudience } from '@/features/schedules/utils/audience';
 
 export type StartCallRoundResult = {
   success: boolean;
@@ -15,7 +18,9 @@ export type StartCallRoundResult = {
 export type DeleteCallRoundResult = { success: boolean; message: string };
 
 /**
- * Starts a planned round: claims the plan and snapshots its audience.
+ * Starts a planned round: claims the plan and writes a log row for everyone it targets
+ * now. That is where the round starts, not a fixed list: while it is open its audience
+ * is live (ADR 0062, see `buildRoundRoster`), and only one round per Event may be open.
  *
  * The claim is an optimistic `status IS NULL -> 'sent'` update rather than a
  * read-then-write, so two Operators clicking Start at the same moment cannot
@@ -52,6 +57,9 @@ export async function startCallRound(scheduleId: string): Promise<StartCallRound
     if (plan.status === 'cancelled') {
       return { success: false, message: 'התוכנית הזו בוטלה' };
     }
+    if (plan.status === 'sent') {
+      return { success: false, message: 'הסבב הזה כבר התחיל' };
+    }
 
     // A plan made before the Event paid for WhatsApp, or handed back by deleting its round,
     // is not called: that Plan has no Call Rounds (ADR 0034).
@@ -61,6 +69,11 @@ export async function startCallRound(scheduleId: string): Promise<StartCallRound
     if (!event?.plan_includes_calls) {
       return { success: false, message: 'החבילה של האירוע הזה לא כוללת סבבי שיחות' };
     }
+
+    // One open Call Round per Event (ADR 0062): its audience is live, so a newcomer
+    // needs one place to go. The partial unique index is the backstop for a race.
+    const blocker = await openRoundBlocking(supabase, plan.event_id, null);
+    if (blocker) return { success: false, message: blocker };
 
     const { data: claimed, error: claimError } = await supabase
       .from('schedules')
@@ -78,17 +91,27 @@ export async function startCallRound(scheduleId: string): Promise<StartCallRound
       return { success: false, message: 'הסבב הזה כבר התחיל' };
     }
 
-    // The audience is the plan's own target_status, never a hardcoded
-    // 'pending'. A seating round targets confirmed records and snapshotting
-    // pending ones would call the wrong half of the guest list.
-    let guestsQuery = supabase.from('guests').select('id').eq('event_id', plan.event_id);
-    if (plan.target_status) {
-      guestsQuery = guestsQuery.eq('rsvp_status', plan.target_status);
-    }
-    const [{ data: targeted, error: guestsError }, outsideIds] = await Promise.all([
-      guestsQuery,
+    // The audience is the plan's own target_status, never a hardcoded 'pending': a
+    // seating round targets confirmed records. Read the way the send engine reads a
+    // target, so 'not_declined' means what it says. Paged: an Event can hold more Guest Records than PostgREST's 1,000-row cap.
+    const [guestsResult, outsideIds] = await Promise.all([
+      pageAll<{ id: string; rsvp_status: string | null }>((from, to) =>
+        supabase
+          .from('guests')
+          .select('id, rsvp_status')
+          .eq('event_id', plan.event_id)
+          .order('id')
+          .range(from, to),
+      ).then(
+        (rows) => ({ data: rows, error: null }),
+        (error: unknown) => ({ data: null, error }),
+      ),
       loadOutsidePackageIds(supabase, plan.event_id),
     ]);
+    const guestsError = guestsResult.error;
+    const targeted = guestsResult.data?.filter((guest) =>
+      inAudience(plan.target_status, guest.rsvp_status ?? 'pending'),
+    );
 
     if (guestsError) {
       await releasePlan(supabase, scheduleId);
@@ -101,7 +124,7 @@ export async function startCallRound(scheduleId: string): Promise<StartCallRound
     }
 
     // A call is a send like any other, so a round calls only Guest Records inside the
-    // Record Package (ADR 0027). The rest are left out of the snapshot, not called.
+    // Record Package (ADR 0027). The rest are left out, not called.
     const guests = (targeted ?? []).filter((guest) => !outsideIds.has(guest.id));
     const leftOut = (targeted?.length ?? 0) - guests.length;
 
@@ -131,6 +154,9 @@ export async function startCallRound(scheduleId: string): Promise<StartCallRound
 
     if (roundError || !round) {
       await releasePlan(supabase, scheduleId);
+      if (roundError?.code === '23505') {
+        return { success: false, message: 'סבב שיחות אחר באירוע הזה כבר פתוח. צריך לסיים אותו קודם' };
+      }
       console.error('Failed to create the round:', roundError);
       return { success: false, message: 'לא הצלחנו להתחיל את הסבב' };
     }
@@ -143,7 +169,7 @@ export async function startCallRound(scheduleId: string): Promise<StartCallRound
       // all - it would sit "in progress" with nothing to call.
       await supabase.from('call_rounds').delete().eq('id', round.id);
       await releasePlan(supabase, scheduleId);
-      console.error('Failed to snapshot the round audience:', logsError);
+      console.error('Failed to write the round audience:', logsError);
       return { success: false, message: 'לא הצלחנו להתחיל את הסבב' };
     }
 
@@ -211,6 +237,37 @@ export async function deleteCallRound(roundId: string): Promise<DeleteCallRoundR
 
 type ServiceClient = ReturnType<typeof createServiceClient>;
 
+/**
+ * Why a round cannot be opened on this Event right now: another one is open (ADR 0062).
+ * Names that round, so the Operator knows which one to finish. Null when nothing blocks.
+ */
+async function openRoundBlocking(
+  supabase: ServiceClient,
+  eventId: string,
+  exceptRoundId: string | null,
+): Promise<string | null> {
+  let query = supabase
+    .from('call_rounds')
+    .select('id, created_at')
+    .eq('event_id', eventId)
+    .is('completed_at', null);
+  if (exceptRoundId) query = query.neq('id', exceptRoundId);
+
+  const { data, error } = await query.limit(1).maybeSingle();
+  if (error) {
+    console.error('Failed to check for an open round:', error);
+    return 'לא הצלחנו לבדוק אם יש סבב פתוח';
+  }
+  if (!data) return null;
+
+  const started = new Intl.DateTimeFormat('he-IL', {
+    timeZone: ADMIN_TIME_ZONE,
+    day: 'numeric',
+    month: 'numeric',
+  }).format(new Date(data.created_at));
+  return `סבב השיחות שהתחיל ב-${started} עדיין פתוח. צריך לסיים אותו קודם`;
+}
+
 /** Returns a claimed plan to unstarted. Never call this on a message schedule. */
 async function releasePlan(supabase: ServiceClient, scheduleId: string) {
   const { error } = await supabase
@@ -230,8 +287,24 @@ export async function finishCallRound(roundId: string): Promise<DeleteCallRoundR
   return setRoundCompletion(roundId, new Date().toISOString(), 'הסבב הסתיים');
 }
 
-/** Reopens a finished round, because finishing early is an easy mistake to make. */
+/**
+ * Reopens a finished round, because finishing early is an easy mistake to make - unless
+ * another round on the Event is open by now (ADR 0062).
+ */
 export async function reopenCallRound(roundId: string): Promise<DeleteCallRoundResult> {
+  await assertAdmin();
+  const supabase = createServiceClient();
+
+  const { data: round } = await supabase
+    .from('call_rounds')
+    .select('event_id')
+    .eq('id', roundId)
+    .maybeSingle();
+  if (!round) return { success: false, message: 'הסבב הזה כבר לא קיים' };
+
+  const blocker = await openRoundBlocking(supabase, round.event_id, roundId);
+  if (blocker) return { success: false, message: blocker };
+
   return setRoundCompletion(roundId, null, 'הסבב נפתח מחדש');
 }
 
@@ -251,6 +324,9 @@ async function setRoundCompletion(
       .select('event_id')
       .maybeSingle();
 
+    if (error?.code === '23505') {
+      return { success: false, message: 'סבב שיחות אחר באירוע הזה כבר פתוח. צריך לסיים אותו קודם' };
+    }
     if (error || !round) {
       console.error('Failed to change round completion:', error);
       return { success: false, message: 'עדכון הסבב נכשל' };

@@ -56,10 +56,9 @@ export type CallRoundSummary = {
 /**
  * One guest's row in a round, as the Owner sees it.
  *
- * Carries both the call outcome and the guest's RSVP status right now: a
- * guest snapshotted into the round can confirm by WhatsApp the next day and
- * be correctly skipped, leaving `outcome` null forever. Showing the outcome
- * alone would read as "your planner never called 12 people".
+ * Carries both the call outcome and the guest's RSVP status right now: a guest
+ * who did not pick up can answer on WhatsApp afterwards. One who answered before
+ * the round reached them is not a row at all - they left its audience (ADR 0062).
  *
  * Deliberately without `calledBy` - which operator placed the call is internal.
  * See the column grants in 20260811000000_call_rounds_owner_visibility.sql and

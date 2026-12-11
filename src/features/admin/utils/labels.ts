@@ -129,7 +129,6 @@ export const SIGNAL_GROUP_LABELS: Record<SignalKind, string> = {
   overdue_schedule: 'תזמונים באיחור',
   failed_delivery: 'שליחות שנכשלו',
   no_ask_planned: 'אין בקשת אישור מתוכננת',
-  stale_call_round: 'סבבי שיחות תקועים',
 };
 
 // Catch-up and send-gate codes (features/schedules), worded for an Operator.

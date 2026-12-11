@@ -5,7 +5,6 @@ export {
 export {
   availableFilters,
   filterGuestRows,
-  isAlreadyAnswered,
   peopleByOutcome,
   roundProgress,
   type GuestFilter,

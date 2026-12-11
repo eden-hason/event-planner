@@ -686,6 +686,20 @@ the WhatsApp Plan gets none. Call Rounds are a service Kululu performs,
 not a feature the Couple operates - this distinction matters in all customer-facing copy.
 The Owner watches a Call Round; they never run one.
 
+A Call Round may be worked over several days. An Operator stops whenever they like and
+comes back to the same round later - stopping is not an act and leaves no record, and the
+round stays one round, one of the two the Plan includes, until **Round Completion**. An
+Event has at most one open Call Round: the next cannot start until the last is complete.
+
+Each Guest is called at most once per Call Round. A Guest who did not answer is done for
+that round, however many days it runs, and is tried again in the next one.
+
+A Call Round's audience is the Guests matching its target, and it keeps growing while the
+round is open: a Guest who comes to match it later - added to the Event, say - joins the
+round. A Guest not yet called who stops matching it - answered on their own - leaves the
+calls still to make and counts as done. "Open" is the round's, not the day's.
+_Avoid_: split round, session, sitting, pause (there is no paused round - only an open one)
+
 ## Call Outcome
 
 How one Guest's call ended: no answer, confirmed, declined, not connected, or wrong person.
@@ -780,8 +794,8 @@ never merge - impersonation is a lens, not a change of identity.
 
 ## Signal
 
-A condition, derived at read time, that an Operator should look at. There are exactly four:
-an **Overdue Schedule**, a **Failed Delivery**, a **Stale Call Round**, and **No Ask
+A condition, derived at read time, that an Operator should look at. There are exactly three:
+an **Overdue Schedule**, a **Failed Delivery**, and **No Ask
 Planned** (an Event that can send, 21 days or less away, with no **Ask** dated or
 sent - see **Undated Schedule**).
 

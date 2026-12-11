@@ -2937,7 +2937,6 @@
         "notConnected": "Number not connected",
         "wrongPerson": "Wrong person"
       },
-      "answeredFirst": "Replied on WhatsApp first",
       "now": {
         "confirmed": "Now confirmed",
         "declined": "Now not coming"
@@ -2969,12 +2968,10 @@
         "noPhone": "No number",
         "call": "On the call",
         "rsvp": "RSVP now",
-        "skipped": "Skipped, replied first",
         "note": "Note from the call",
         "noNote": "No note",
         "close": "Close",
         "explain": {
-          "answeredFirst": "They replied on WhatsApp before we reached them, so we skipped them on purpose. No call needed",
           "answeredSince": "No one picked up, and they replied on WhatsApp afterwards",
           "notCalled": "Still in the queue for this round",
           "changed": "Their RSVP changed after the call"
