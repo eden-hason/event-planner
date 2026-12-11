@@ -284,9 +284,13 @@ function TimelineCard({
         className={cn(
           RAIL_NODE,
           RAIL_CENTER,
+          // Outlined, not filled. The page colour still masks the rail line
+          // behind the node; the colour override for the Timeline's own
+          // completed state has to be repeated under the same variant.
+          'bg-background border',
           isDone(item.status)
-            ? 'bg-success text-success-foreground'
-            : 'bg-muted text-muted-foreground',
+            ? 'border-success/50 group-data-completed/timeline-item:border-success/50 text-success'
+            : 'border-border group-data-completed/timeline-item:border-border text-muted-foreground',
         )}
       >
         <Icon className="size-[15px]" />

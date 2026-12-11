@@ -262,8 +262,8 @@ export async function RecentActivityCard({ eventId }: { eventId: string }) {
             >
               <span
                 className={cn(
-                  'flex size-[34px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold',
-                  presentation.chip,
+                  'flex size-[34px] shrink-0 items-center justify-center rounded-full border text-[13px] font-bold',
+                  presentation.outline,
                 )}
               >
                 {row.name.trim().charAt(0)}
