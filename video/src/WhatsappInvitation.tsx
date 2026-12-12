@@ -6,7 +6,10 @@ import { EndCard } from './components/EndCard';
 import { GuestList } from './components/GuestList';
 import { LockScreen } from './components/LockScreen';
 import { Phone, PHONE } from './components/Phone';
-import { T } from './timeline';
+import { DURATION, T } from './timeline';
+
+// Music sits about 20dB under the voiceover so the narration stays clear.
+const MUSIC_LEVEL = 0.1;
 
 const FONTS: Array<[string, string]> = [
   ['Heebo', 'heebo-variable.woff2'],
@@ -61,6 +64,14 @@ export const WhatsappInvitation = () => {
     <AbsoluteFill style={{ fontFamily: FONT, direction: 'rtl', overflow: 'hidden' }}>
       <Background />
       <Audio src={staticFile('voiceover.mp3')} />
+      {/* Background music, kept well under the narration: a short fade in,
+          then a 2s fade out into the last frame. */}
+      <Audio
+        src={staticFile('music.mp3')}
+        volume={(f) =>
+          MUSIC_LEVEL * Math.min(1, f / 15, Math.max(0, (DURATION - f) / 60))
+        }
+      />
       {fontsReady && (
         <>
           {frame < T.endCardIn + 16 && (
