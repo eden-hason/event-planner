@@ -6,7 +6,7 @@ TypeScript and ESLint runs.
 
 ## WhatsApp invitation (`WhatsappInvitation`)
 
-About 36 seconds, 1080x1920, 30fps, with a Hebrew voiceover
+About 37 seconds, 1080x1920, 30fps, with a Hebrew voiceover
 (`public/voiceover.mp3`, made on ElevenLabs). A guest gets the invitation on the
 lock screen, opens it, taps "נגיע בשמחה", types how many are coming, says yes to
 the hosts' transportation question, and gets the summary. Then the host's guest list flips the row to
