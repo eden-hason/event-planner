@@ -202,7 +202,7 @@ const Header = () => (
       <ChevronBack />
       <span style={{ color: '#027eb5', fontSize: 16, marginInlineStart: -6 }}>12</span>
       <Img
-        src={staticFile('kululu-logo-mark.svg')}
+        src={staticFile('kululu-avatar.png')}
         style={{ width: 38, height: 38, borderRadius: '50%', marginInlineStart: 2 }}
       />
       <div style={{ flex: 1, lineHeight: 1.2 }}>

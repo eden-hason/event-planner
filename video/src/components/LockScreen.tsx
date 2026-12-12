@@ -59,7 +59,7 @@ export const LockScreen = ({ frame }: { frame: number }) => {
         }}
       >
         <div style={{ position: 'relative', width: 40, height: 40, flexShrink: 0 }}>
-          <Img src={staticFile('kululu-logo-mark.svg')} style={{ width: 40, height: 40, borderRadius: '50%' }} />
+          <Img src={staticFile('kululu-avatar.png')} style={{ width: 40, height: 40, borderRadius: '50%' }} />
           <div
             style={{
               position: 'absolute',
