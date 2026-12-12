@@ -10,7 +10,6 @@ import { T } from './timeline';
 
 const FONTS: Array<[string, string]> = [
   ['Heebo', 'heebo-variable.woff2'],
-  ['Rubik', 'rubik-variable.woff2'],
 ];
 
 function useFonts(): boolean {
