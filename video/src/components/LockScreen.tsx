@@ -67,7 +67,7 @@ export const LockScreen = ({ frame }: { frame: number }) => {
               left: -3,
               width: 20,
               height: 20,
-              borderRadius: 6,
+              borderRadius: '50%',
               background: WA.green,
               border: '1.5px solid #f6f2fb',
               display: 'flex',
