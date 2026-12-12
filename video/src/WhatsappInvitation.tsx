@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Audio, continueRender, delayRender, staticFile, useCurrentFrame } from 'remotion';
 import { BRAND, ease, FONT, mix, pop } from './anim';
 import { Chat } from './components/Chat';
 import { EndCard } from './components/EndCard';
@@ -39,17 +39,15 @@ export const WhatsappInvitation = () => {
   const fontsReady = useFonts();
 
   // Camera: lean in on the chat's action, back out for the host cut.
-  const zoom = 1 + 0.12 * ease(frame, 104, 30) * (1 - ease(frame, T.hostIn - 24, 26));
+  const zoom = 1 + 0.12 * ease(frame, T.zoomIn, 30) * (1 - ease(frame, T.hostIn - 24, 26));
 
   // Host cut: the phone steps aside and the guest list slides in.
   const aside = pop(frame, T.hostIn, 20);
   const cardIn = pop(frame, T.hostIn + 8, 17);
   const expand = ease(frame, T.expand, 22);
 
-  // End card, then back to the first frame.
+  // End card.
   const outro = ease(frame, T.endCardIn, 14);
-  const endOut = ease(frame, T.loopOut, 12);
-  const loopIn = ease(frame, T.loopOut + 8, 20);
 
   const appOpen = ease(frame, T.appOpen, 12);
   const showLock = frame < T.appOpen + 12;
@@ -62,6 +60,7 @@ export const WhatsappInvitation = () => {
   return (
     <AbsoluteFill style={{ fontFamily: FONT, direction: 'rtl', overflow: 'hidden' }}>
       <Background />
+      <Audio src={staticFile('voiceover.mp3')} />
       {fontsReady && (
         <>
           {frame < T.endCardIn + 16 && (
@@ -116,28 +115,11 @@ export const WhatsappInvitation = () => {
           )}
 
           {frame >= T.endCardIn && (
-            <div style={{ position: 'absolute', inset: 0, opacity: 1 - endOut }}>
+            <div style={{ position: 'absolute', inset: 0 }}>
               <EndCard frame={frame} />
             </div>
           )}
 
-          {frame >= T.loopOut + 8 && (
-            <div
-              style={{
-                position: 'absolute',
-                left: PHONE_LEFT,
-                top: PHONE_TOP,
-                opacity: loopIn,
-                transform: `translateY(${mix(60, 0, loopIn)}px)`,
-              }}
-            >
-              <div style={{ position: 'absolute', left: 0, top: 0, transform: `scale(${SCALE})`, transformOrigin: 'top left' }}>
-                <Phone>
-                  <LockScreen frame={0} />
-                </Phone>
-              </div>
-            </div>
-          )}
         </>
       )}
     </AbsoluteFill>

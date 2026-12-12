@@ -25,7 +25,7 @@ const VIEW_TOP = STATUS_BAR + HEADER;
 const VIEW_HEIGHT = SCREEN.height - VIEW_TOP - BOTTOM;
 const BUBBLE = 292;
 
-type Button = { label: string; tapAt?: number };
+type Button = { label: string; tapAt?: number; hintAt?: number };
 
 type Message =
   | { id: string; dir: 'in'; at: number; body: string; image?: boolean; buttons?: Button[] }
@@ -56,7 +56,7 @@ const MESSAGES: Message[] = [
     dir: 'in',
     at: T.summary,
     body: C.SUMMARY,
-    buttons: [{ label: C.CHANGE_ANSWER }],
+    buttons: [{ label: C.CHANGE_ANSWER, hintAt: T.changeHint }],
   },
 ];
 
@@ -314,7 +314,7 @@ const MessageView = ({ m, frame }: { m: Message; frame: number }) => {
               height: 42,
               borderRadius: 9,
               background: isPressed(frame, b.tapAt) ? '#eef1f3' : WA.incoming,
-              boxShadow: '0 1px 0.5px rgba(11,20,26,0.13)',
+              boxShadow: `0 1px 0.5px rgba(11,20,26,0.13), 0 0 0 ${hint(frame, b.hintAt) * 4}px rgba(83,189,235,${hint(frame, b.hintAt) * 0.55})`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -330,6 +330,14 @@ const MessageView = ({ m, frame }: { m: Message; frame: number }) => {
         ))}
     </div>
   );
+};
+
+// Two soft glow pulses that point at a button without tapping it.
+const hint = (frame: number, at?: number) => {
+  if (at === undefined || frame < at) return 0;
+  const t = (frame - at) / 22;
+  if (t >= 2) return 0;
+  return Math.sin((t % 1) * Math.PI);
 };
 
 const InputBar = ({ typed, focused, frame }: { typed: boolean; focused: boolean; frame: number }) => {

@@ -78,7 +78,7 @@ const ROW = 70;
 const DOT = 40;
 
 function stepAt(i: number): number {
-  return T.timelineStep + i * T.timelineGap;
+  return T.timelineSteps[i];
 }
 
 /** The confirmed guest's message history, opening under their row. */

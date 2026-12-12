@@ -6,12 +6,14 @@ TypeScript and ESLint runs.
 
 ## WhatsApp invitation (`WhatsappInvitation`)
 
-24 seconds, 1080x1920, 30fps, silent, loops. A guest gets the invitation on the
+About 36 seconds, 1080x1920, 30fps, with a Hebrew voiceover
+(`public/voiceover.mp3`, made on ElevenLabs). A guest gets the invitation on the
 lock screen, opens it, taps "נגיע בשמחה", types how many are coming, says yes to
 the hosts' transportation question, and gets the summary. Then the host's guest list flips the row to
 confirmed and opens it into the invitation's delivery timeline (sent,
-delivered, read, confirmed, transportation), and an end card fades back into
-the first frame.
+delivered, read, confirmed, transportation), and it ends on the logo card.
+The beats in `src/timeline.ts` are timed to the voiceover's sentences: if the
+voiceover is regenerated, retime them to the new pauses (`ffmpeg -af silencedetect`).
 
 - `src/timeline.ts` - every beat, in frames
 - `src/copy.ts` - the guest-facing text, copied from the app (sources named there).

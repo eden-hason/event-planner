@@ -5,7 +5,7 @@ import { T } from '../timeline';
 
 export const EndCard = ({ frame }: { frame: number }) => {
   const logo = pop(frame, T.endCardIn + 4, 14);
-  const line = pop(frame, T.endCardIn + 14, 18);
+  const line = pop(frame, T.endCardLine, 18);
   return (
     <div
       style={{
