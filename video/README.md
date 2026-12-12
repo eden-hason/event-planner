@@ -1,0 +1,29 @@
+# Kululu videos
+
+Motion videos of the Kululu product, built with [Remotion](https://www.remotion.dev).
+A standalone project with its own `package.json`, kept out of the Next.js app's
+TypeScript and ESLint runs.
+
+## WhatsApp invitation (`WhatsappInvitation`)
+
+24 seconds, 1080x1920, 30fps, silent, loops. A guest gets the invitation on the
+lock screen, opens it, taps "נגיע בשמחה", types how many are coming, picks a
+special meal, and gets the summary. Then the host's guest list flips the row to
+confirmed, and an end card fades back into the first frame.
+
+- `src/timeline.ts` - every beat, in frames
+- `src/copy.ts` - the guest-facing text, copied from the app (sources named there).
+  Change it there when the app's copy changes, and re-render.
+- `src/components/` - phone, lock screen, chat, guest list, end card
+
+## Commands
+
+```
+npm install
+npm run studio   # preview and scrub in the browser
+npm run render   # out/whatsapp-invitation.mp4
+npm run poster   # out/whatsapp-invitation-poster.png
+```
+
+Renders go to `out/`, which is not committed. In a container without Chrome
+downloads, add `--browser-executable=<path to chromium>`.
