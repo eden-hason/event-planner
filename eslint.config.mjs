@@ -17,6 +17,8 @@ const eslintConfig = [
       '.next/**',
       'out/**',
       'build/**',
+      // The Remotion project has its own package.json and dependencies.
+      'video/**',
       'next-env.d.ts',
       // Agent worktrees are whole checkouts of this repo living inside it,
       // build output and dependencies included. Without this, `npm run lint`
