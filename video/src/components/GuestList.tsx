@@ -118,7 +118,7 @@ export const GuestList = ({ frame }: { frame: number }) => {
                         transform: `scale(${mix(0.6, 1, flip)})`,
                       }}
                     >
-                      🌱 1 טבעוני
+                      🚌 הסעה
                     </span>
                   )}
                 </div>

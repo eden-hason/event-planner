@@ -4,7 +4,6 @@
  * - The invitation is the `invitation_kululu_image` template
  *   (src/features/schedules/message-plan/meta-templates.fixture.ts).
  * - The conversation is src/features/confirmation/utils/conversation.ts.
- * - Meal labels are src/features/confirmation/utils/meal-options.ts.
  *
  * When that copy changes, change it here and re-render.
  */
@@ -24,24 +23,16 @@ export const NOT_COMING = 'לא נוכל להגיע';
 export const ASK_COUNT = 'איזה כיף! 🎉\nכמה תגיעו?\nהשיבו במספר בלבד';
 export const GUEST_COUNT = '2';
 
-export const ASK_MEAL = 'האם מישהו מכם צריך מנה מיוחדת?';
-export const MEAL_YES = 'כן';
-export const MEAL_NO = 'לא, תודה';
+/**
+ * The Transportation Question in the hosts' own Question Wording, which the
+ * Owner writes on the event details card. With no wording of theirs, Kululu asks
+ * "מעוניינים בהסעה לאירוע? 🚌" (src/features/events/utils/transportation-question.ts).
+ */
+export const ASK_TRANSPORT = 'תהיה הסעה מכיכר רבין, ת״א 🚌\nמעוניינים להצטרף?';
+export const TRANSPORT_YES = 'כן';
+export const TRANSPORT_NO = 'לא';
 
-export const ASK_MEAL_TYPE = 'איזו מנה מיוחדת?';
-export const MEAL_TYPE_BUTTON = 'בחירת מנה';
-export const MEAL_OPTIONS = ['צמחונית', 'טבעונית', 'ללא גלוטן', 'כשר למהדרין'];
-export const CHOSEN_MEAL = 'טבעונית';
-
-export const ASK_MEAL_COUNT = `כמה מנות ${CHOSEN_MEAL}?`;
-export const MEAL_COUNT_BUTTON = 'בחירת מספר';
-export const MEAL_COUNT_OPTIONS = ['1', '2'];
-
-export const ASK_MORE = `רשמנו: 1 ${CHOSEN_MEAL}.\nצריך עוד סוג של מנה מיוחדת?`;
-export const MORE_MEALS = 'מנה נוספת';
-export const DONE = 'זהו, סיימנו';
-
-export const SUMMARY = `תודה! אישרתם הגעה ל${EVENT.occasion} 🎉\n\nמספר אורחים: 2\nמנות מיוחדות: 1 ${CHOSEN_MEAL}`;
+export const SUMMARY = `תודה! אישרתם הגעה ל${EVENT.occasion} 🎉\n\nמספר אורחים: 2\nהסעה: כן`;
 export const CHANGE_ANSWER = 'שינוי התשובה';
 
 export const TAGLINE = 'תהנו מהאירוע שלכם, אנחנו נדאג לשאר';

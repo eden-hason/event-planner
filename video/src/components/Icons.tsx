@@ -87,15 +87,6 @@ export const ReplyArrow = ({ color = WA_LINK }: P) => (
   </svg>
 );
 
-export const ListIcon = ({ color = WA_LINK }: P) => (
-  <svg width="18" height="14" viewBox="0 0 18 14" stroke={color} strokeWidth="1.8" strokeLinecap="round">
-    <path d="M5 1.5h12M5 7h12M5 12.5h12" />
-    <circle cx="1.5" cy="1.5" r="0.6" fill={color} />
-    <circle cx="1.5" cy="7" r="0.6" fill={color} />
-    <circle cx="1.5" cy="12.5" r="0.6" fill={color} />
-  </svg>
-);
-
 export const DoubleTick = ({ color = '#53bdeb' }: P) => (
   <svg width="17" height="11" viewBox="0 0 17 11" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="m1 6 3.2 3.2L11 1.5" />

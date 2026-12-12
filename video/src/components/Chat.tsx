@@ -7,7 +7,6 @@ import {
   Camera,
   ChevronBack,
   DoubleTick,
-  ListIcon,
   Mic,
   PhoneIcon,
   Plus,
@@ -26,10 +25,10 @@ const VIEW_TOP = STATUS_BAR + HEADER;
 const VIEW_HEIGHT = SCREEN.height - VIEW_TOP - BOTTOM;
 const BUBBLE = 292;
 
-type Button = { label: string; tapAt?: number; fast?: boolean };
+type Button = { label: string; tapAt?: number };
 
 type Message =
-  | { id: string; dir: 'in'; at: number; body: string; image?: boolean; buttons?: Button[]; list?: Button }
+  | { id: string; dir: 'in'; at: number; body: string; image?: boolean; buttons?: Button[] }
   | { id: string; dir: 'out'; at: number; body: string; quote?: string };
 
 const MESSAGES: Message[] = [
@@ -45,37 +44,13 @@ const MESSAGES: Message[] = [
   { id: 'askCount', dir: 'in', at: T.askCount, body: C.ASK_COUNT },
   { id: 'count', dir: 'out', at: T.tapSend + 3, body: C.GUEST_COUNT },
   {
-    id: 'askMeal',
+    id: 'askTransport',
     dir: 'in',
-    at: T.askMeal,
-    body: C.ASK_MEAL,
-    buttons: [{ label: C.MEAL_YES, tapAt: T.tapMealYes }, { label: C.MEAL_NO }],
+    at: T.askTransport,
+    body: C.ASK_TRANSPORT,
+    buttons: [{ label: C.TRANSPORT_YES, tapAt: T.tapTransportYes }, { label: C.TRANSPORT_NO }],
   },
-  { id: 'mealYes', dir: 'out', at: T.tapMealYes + 6, body: C.MEAL_YES, quote: C.ASK_MEAL },
-  {
-    id: 'askMealType',
-    dir: 'in',
-    at: T.askMealType,
-    body: C.ASK_MEAL_TYPE,
-    list: { label: C.MEAL_TYPE_BUTTON, tapAt: T.tapListButton },
-  },
-  { id: 'mealType', dir: 'out', at: T.sheetClose + 2, body: C.CHOSEN_MEAL, quote: C.ASK_MEAL_TYPE },
-  {
-    id: 'askMealCount',
-    dir: 'in',
-    at: T.askMealCount,
-    body: C.ASK_MEAL_COUNT,
-    list: { label: C.MEAL_COUNT_BUTTON, tapAt: T.tapCountButton, fast: true },
-  },
-  { id: 'mealCount', dir: 'out', at: T.sheetClose2 + 2, body: '1', quote: C.ASK_MEAL_COUNT },
-  {
-    id: 'askMore',
-    dir: 'in',
-    at: T.askMore,
-    body: C.ASK_MORE,
-    buttons: [{ label: C.MORE_MEALS }, { label: C.DONE, tapAt: T.tapDone, fast: true }],
-  },
-  { id: 'done', dir: 'out', at: T.tapDone + 4, body: C.DONE, quote: C.ASK_MORE.split('\n')[1] },
+  { id: 'transportYes', dir: 'out', at: T.tapTransportYes + 6, body: C.TRANSPORT_YES, quote: C.ASK_TRANSPORT.split('\n')[0] },
   {
     id: 'summary',
     dir: 'in',
@@ -84,47 +59,6 @@ const MESSAGES: Message[] = [
     buttons: [{ label: C.CHANGE_ANSWER }],
   },
 ];
-
-type Sheet = {
-  title: string;
-  rows: string[];
-  chosen: number;
-  open: number;
-  tapRow: number;
-  tapSend: number;
-  close: number;
-  fast?: boolean;
-};
-
-const SHEETS: Sheet[] = [
-  {
-    title: C.MEAL_TYPE_BUTTON,
-    rows: C.MEAL_OPTIONS,
-    chosen: 1,
-    open: T.sheetOpen,
-    tapRow: T.tapVegan,
-    tapSend: T.tapSheetSend,
-    close: T.sheetClose,
-  },
-  {
-    title: C.MEAL_COUNT_BUTTON,
-    rows: C.MEAL_COUNT_OPTIONS,
-    chosen: 0,
-    open: T.sheetOpen2,
-    tapRow: T.tapOne,
-    tapSend: T.tapSheetSend2,
-    close: T.sheetClose2,
-    fast: true,
-  },
-];
-
-const SHEET_HEADER = 56;
-const SHEET_ROW = 54;
-const SHEET_FOOTER = 76;
-
-function sheetTop(sheet: Sheet): number {
-  return SCREEN.height - (SHEET_HEADER + sheet.rows.length * SHEET_ROW + SHEET_FOOTER + 30);
-}
 
 const INPUT_Y = SCREEN.height - 30 - INPUT_BAR / 2;
 const FIELD_X = (92 + (SCREEN.width - 46)) / 2;
@@ -185,17 +119,11 @@ export const Chat = ({ frame }: { frame: number }) => {
   for (const m of MESSAGES) {
     if (m.dir !== 'in') continue;
     m.buttons?.forEach((b, i) => {
-      if (b.tapAt !== undefined) taps.push({ at: b.tapAt, fast: b.fast, ...toScreen(`${m.id}:${i}`) });
+      if (b.tapAt !== undefined) taps.push({ at: b.tapAt, ...toScreen(`${m.id}:${i}`) });
     });
-    if (m.list?.tapAt !== undefined) taps.push({ at: m.list.tapAt, fast: m.list.fast, ...toScreen(`${m.id}:list`) });
   }
   taps.push({ at: T.tapInput, x: FIELD_X, y: INPUT_Y });
   taps.push({ at: T.tapSend, x: SEND_X, y: INPUT_Y });
-  for (const s of SHEETS) {
-    const top = sheetTop(s);
-    taps.push({ at: s.tapRow, fast: s.fast, x: 250, y: top + SHEET_HEADER + s.chosen * SHEET_ROW + SHEET_ROW / 2 });
-    taps.push({ at: s.tapSend, fast: s.fast, x: 46, y: top + SHEET_HEADER + s.rows.length * SHEET_ROW + 38 });
-  }
 
   const typed = frame >= T.typed && frame < T.tapSend + 2;
   const fieldFocused = frame >= T.tapInput && frame < T.tapSend + 2;
@@ -247,9 +175,6 @@ export const Chat = ({ frame }: { frame: number }) => {
 
       <Header />
       <InputBar typed={typed} focused={fieldFocused} frame={frame} />
-      {SHEETS.map((s, i) => (
-        <SheetView key={i} sheet={s} frame={frame} />
-      ))}
       <StatusBar />
       <HomeIndicator />
       {taps.map((t, i) => (
@@ -314,7 +239,7 @@ const MessageView = ({ m, frame }: { m: Message; frame: number }) => {
   const p = pop(frame, m.at, 18);
   const shown = frame >= m.at;
   const isIn = m.dir === 'in';
-  const fixedWidth = isIn && (m.image || m.buttons || m.list);
+  const fixedWidth = isIn && (m.image || m.buttons);
 
   const bubble: ReactNode = (
     <div
@@ -361,27 +286,6 @@ const MessageView = ({ m, frame }: { m: Message; frame: number }) => {
         <Meta out={!isIn} />
         <div style={{ clear: 'both' }} />
       </div>
-      {m.dir === 'in' && m.list && (
-        <div
-          data-target={`${m.id}:list`}
-          style={{
-            borderTop: `1px solid ${WA.divider}`,
-            margin: '6px -9px -7px',
-            height: 42,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            color: WA.link,
-            fontWeight: 500,
-            borderRadius: '0 0 10px 10px',
-            background: isPressed(frame, m.list.tapAt) ? '#eef1f3' : 'transparent',
-          }}
-        >
-          <ListIcon />
-          {m.list.label}
-        </div>
-      )}
     </div>
   );
 
@@ -487,100 +391,5 @@ const InputBar = ({ typed, focused, frame }: { typed: boolean; focused: boolean;
         )}
       </div>
     </div>
-  );
-};
-
-const SheetView = ({ sheet, frame }: { sheet: Sheet; frame: number }) => {
-  if (frame < sheet.open || frame > sheet.close + 10) return null;
-  const opening = pop(frame, sheet.open, 20);
-  const closing = ease(frame, sheet.close, 7);
-  const shown = opening * (1 - closing);
-  const top = sheetTop(sheet);
-  const selected = frame >= sheet.tapRow;
-
-  return (
-    <>
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.32)', opacity: shown, zIndex: 25 }} />
-      <div
-        style={{
-          position: 'absolute',
-          top,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: '#fff',
-          borderRadius: '14px 14px 0 0',
-          transform: `translateY(${(1 - shown) * (SCREEN.height - top)}px)`,
-          zIndex: 26,
-        }}
-      >
-        <div
-          style={{
-            height: SHEET_HEADER,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 600,
-            fontSize: 16.5,
-            borderBottom: `0.5px solid ${WA.divider}`,
-            position: 'relative',
-          }}
-        >
-          {sheet.title}
-          <span style={{ position: 'absolute', insetInlineStart: 18, fontSize: 22, color: WA.meta, fontWeight: 300 }}>✕</span>
-        </div>
-        {sheet.rows.map((row, i) => {
-          const chosen = selected && i === sheet.chosen;
-          return (
-            <div
-              key={row}
-              style={{
-                height: SHEET_ROW,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '0 22px',
-                fontSize: 16.5,
-                color: WA.text,
-                borderBottom: `0.5px solid ${WA.divider}`,
-                background: isPressed(frame, i === sheet.chosen ? sheet.tapRow : undefined) ? '#f2f4f5' : '#fff',
-              }}
-            >
-              {row}
-              <span
-                style={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: '50%',
-                  border: `2px solid ${chosen ? WA.green : '#b8c2c8'}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                {chosen && <span style={{ width: 12, height: 12, borderRadius: '50%', background: WA.green }} />}
-              </span>
-            </div>
-          );
-        })}
-        <div style={{ height: SHEET_FOOTER, display: 'flex', alignItems: 'center', padding: '0 24px' }}>
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              marginInlineStart: 'auto',
-              borderRadius: '50%',
-              background: selected ? WA.green : '#c9d1d5',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transform: `scale(${isPressed(frame, sheet.tapSend) ? 0.9 : 1})`,
-            }}
-          >
-            <SendArrow size={20} />
-          </div>
-        </div>
-      </div>
-    </>
   );
 };
