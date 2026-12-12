@@ -1,5 +1,5 @@
 import { Img, interpolate, staticFile } from 'remotion';
-import { mix, pop, WA } from '../anim';
+import { mix, pop } from '../anim';
 import { NOTIFICATION_BODY, SENDER } from '../copy';
 import { T } from '../timeline';
 import { HomeIndicator, SCREEN, StatusBar } from './Phone';
@@ -63,19 +63,20 @@ export const LockScreen = ({ frame }: { frame: number }) => {
           <div
             style={{
               position: 'absolute',
-              bottom: -3,
-              left: -3,
-              width: 20,
-              height: 20,
-              borderRadius: '50%',
-              background: WA.green,
+              bottom: -4,
+              left: -4,
+              width: 22,
+              height: 22,
+              borderRadius: 6,
+              // WhatsApp's own brand green.
+              background: '#25d366',
               border: '1.5px solid #f6f2fb',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <WhatsAppGlyph size={13} />
+            <WhatsAppGlyph size={12} />
           </div>
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
