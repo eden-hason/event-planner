@@ -1,9 +1,9 @@
 import { Img, interpolate, staticFile } from 'remotion';
 import { mix, pop, WA } from '../anim';
-import { NOTIFICATION_BODY } from '../copy';
+import { NOTIFICATION_BODY, SENDER } from '../copy';
 import { T } from '../timeline';
 import { HomeIndicator, SCREEN, StatusBar } from './Phone';
-import { ChatGlyph } from './Icons';
+import { WhatsAppGlyph } from './Icons';
 import { TouchDot, type Tap } from './TouchDot';
 
 const CARD_TOP = 318;
@@ -65,9 +65,9 @@ export const LockScreen = ({ frame }: { frame: number }) => {
               position: 'absolute',
               bottom: -3,
               left: -3,
-              width: 19,
-              height: 19,
-              borderRadius: 5,
+              width: 20,
+              height: 20,
+              borderRadius: 6,
               background: WA.green,
               border: '1.5px solid #f6f2fb',
               display: 'flex',
@@ -75,12 +75,12 @@ export const LockScreen = ({ frame }: { frame: number }) => {
               justifyContent: 'center',
             }}
           >
-            <ChatGlyph size={12} />
+            <WhatsAppGlyph size={13} />
           </div>
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span style={{ fontWeight: 700, fontSize: 16, color: '#111' }}>Kululu</span>
+            <span style={{ fontWeight: 700, fontSize: 16, color: '#111' }}>{SENDER}</span>
             <span style={{ fontSize: 13, color: '#55505c' }}>עכשיו</span>
           </div>
           <div

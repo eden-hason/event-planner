@@ -7,6 +7,9 @@
  *
  * When that copy changes, change it here and re-render.
  */
+/** The name guests see on Kululu's WhatsApp business account. */
+export const SENDER = 'אישורי הגעה Kululu';
+
 export const EVENT = {
   occasion: 'חתונה של נועה ודניאל',
   date: 'יום חמישי, 18 ביוני 2026',

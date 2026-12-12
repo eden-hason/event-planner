@@ -206,7 +206,7 @@ const Header = () => (
         style={{ width: 38, height: 38, borderRadius: '50%', marginInlineStart: 2 }}
       />
       <div style={{ flex: 1, lineHeight: 1.2 }}>
-        <div style={{ fontWeight: 600, fontSize: 16.5, color: WA.text }}>Kululu</div>
+        <div style={{ fontWeight: 600, fontSize: 16.5, color: WA.text }}>{C.SENDER}</div>
         <div style={{ fontSize: 12.5, color: WA.meta }}>חשבון עסקי</div>
       </div>
       <div style={{ display: 'flex', gap: 22, alignItems: 'center', direction: 'ltr' }}>
@@ -275,7 +275,7 @@ const MessageView = ({ m, frame }: { m: Message; frame: number }) => {
             minWidth: 150,
           }}
         >
-          <div style={{ color: WA.green, fontWeight: 600 }}>Kululu</div>
+          <div style={{ color: WA.green, fontWeight: 600 }}>{C.SENDER}</div>
           <div style={{ color: WA.meta, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220 }}>
             {m.quote}
           </div>
