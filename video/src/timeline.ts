@@ -7,11 +7,12 @@
  * 4. 8-11s    "כמה תגיעו?" is answered by typing 2
  * 5. 9-11s    the transportation question, in the hosts' own wording: כן
  * 6. 11-14s   the summary
- * 7. 14-17.5s cut to the host's guest list, the row flips to confirmed
- * 8. 17.5-20s end card, fading back into the first frame so it loops
+ * 7. 14-21.5s cut to the host's guest list: the row flips to confirmed, then
+ *             opens into the message's timeline, sent to read to confirmed
+ * 8. 21.5-24s end card, fading back into the first frame so it loops
  */
 export const FPS = 30;
-export const DURATION = 600;
+export const DURATION = 726;
 
 export const T = {
   notificationIn: 10,
@@ -33,7 +34,11 @@ export const T = {
 
   hostIn: 420,
   rowFlip: 458,
+  // The confirmed row opens into its delivery timeline, one step at a time.
+  expand: 486,
+  timelineStep: 508,
+  timelineGap: 15,
 
-  endCardIn: 525,
-  loopOut: 570,
+  endCardIn: 650,
+  loopOut: 696,
 } as const;

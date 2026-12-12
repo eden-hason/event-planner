@@ -6,10 +6,12 @@ TypeScript and ESLint runs.
 
 ## WhatsApp invitation (`WhatsappInvitation`)
 
-20 seconds, 1080x1920, 30fps, silent, loops. A guest gets the invitation on the
+24 seconds, 1080x1920, 30fps, silent, loops. A guest gets the invitation on the
 lock screen, opens it, taps "נגיע בשמחה", types how many are coming, says yes to
 the hosts' transportation question, and gets the summary. Then the host's guest list flips the row to
-confirmed, and an end card fades back into the first frame.
+confirmed and opens it into the invitation's delivery timeline (sent,
+delivered, read, confirmed, transportation), and an end card fades back into
+the first frame.
 
 - `src/timeline.ts` - every beat, in frames
 - `src/copy.ts` - the guest-facing text, copied from the app (sources named there).

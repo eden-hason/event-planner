@@ -1,6 +1,7 @@
 import { interpolate } from 'remotion';
 import { BRAND, ease, mix, pop } from '../anim';
 import { T } from '../timeline';
+import { DeliveryTimeline } from './DeliveryTimeline';
 
 type Status = 'confirmed' | 'pending' | 'declined';
 
@@ -21,6 +22,8 @@ const ROWS: Row[] = [
   { name: 'סבתא רחל', group: 'משפחה של דניאל', amount: 1, status: 'confirmed' },
 ];
 
+const HERO_INDEX = ROWS.findIndex((row) => row.hero);
+
 /** The host's guest list in Kululu, where the guest's answer lands. */
 export const GuestList = ({ frame }: { frame: number }) => {
   const flipped = frame >= T.rowFlip;
@@ -29,6 +32,7 @@ export const GuestList = ({ frame }: { frame: number }) => {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+  const open = ease(frame, T.expand, 22);
   const confirmed = Math.round(mix(124, 126, ease(frame, T.rowFlip, 14)));
   const pending = Math.round(mix(58, 56, ease(frame, T.rowFlip, 14)));
 
@@ -66,12 +70,20 @@ export const GuestList = ({ frame }: { frame: number }) => {
       </div>
 
       <div style={{ marginTop: 18 }}>
-        {ROWS.map((row) => {
+        {ROWS.map((row, index) => {
           const status: Status = row.hero && flipped ? 'confirmed' : row.status;
           const s = STATUS[status];
+          const afterHero = index > HERO_INDEX;
           return (
             <div
               key={row.name}
+              style={{
+                maxHeight: afterHero ? mix(90, 0, open) : undefined,
+                opacity: afterHero ? 1 - open : 1,
+                overflow: afterHero ? 'hidden' : undefined,
+              }}
+            >
+            <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -145,6 +157,8 @@ export const GuestList = ({ frame }: { frame: number }) => {
                 <span style={{ width: 8, height: 8, borderRadius: '50%', background: s.dot }} />
                 {s.label}
               </div>
+            </div>
+            {row.hero && <DeliveryTimeline frame={frame} open={open} />}
             </div>
           );
         })}

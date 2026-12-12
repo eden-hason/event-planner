@@ -45,6 +45,7 @@ export const WhatsappInvitation = () => {
   // Host cut: the phone steps aside and the guest list slides in.
   const aside = pop(frame, T.hostIn, 20);
   const cardIn = pop(frame, T.hostIn + 8, 17);
+  const expand = ease(frame, T.expand, 22);
 
   // End card, then back to the first frame.
   const outro = ease(frame, T.endCardIn, 14);
@@ -57,6 +58,7 @@ export const WhatsappInvitation = () => {
   const phoneX = mix(0, -270, aside);
   const phoneY = mix(0, 40, aside);
   const phoneScale = SCALE * zoom * mix(1, 0.62, aside) * mix(1, 0.85, outro);
+  const phoneDim = mix(1, 0.35, ease(frame, T.expand, 22));
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT, direction: 'rtl', overflow: 'hidden' }}>
@@ -73,7 +75,7 @@ export const WhatsappInvitation = () => {
                 height: PHONE.height * SCALE,
                 transformOrigin: '50% 78%',
                 transform: `translate(${phoneX}px, ${phoneY}px) scale(${phoneScale / SCALE})`,
-                opacity: 1 - outro,
+                opacity: (1 - outro) * phoneDim,
               }}
             >
               <div style={{ position: 'absolute', left: 0, top: 0, transform: `scale(${SCALE})`, transformOrigin: 'top left' }}>
@@ -103,10 +105,10 @@ export const WhatsappInvitation = () => {
             <div
               style={{
                 position: 'absolute',
-                right: 40,
-                top: 560,
+                right: mix(40, 168, expand),
+                top: mix(560, 400, expand),
                 opacity: cardIn * (1 - outro),
-                transform: `translateX(${mix(760, 0, cardIn)}px) scale(${1.1 * mix(1, 0.9, outro)})`,
+                transform: `translateX(${mix(760, 0, cardIn)}px) scale(${mix(1.1, 1.2, expand) * mix(1, 0.9, outro)})`,
                 transformOrigin: 'right center',
               }}
             >
