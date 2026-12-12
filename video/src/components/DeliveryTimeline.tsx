@@ -1,14 +1,39 @@
 import type { ReactNode } from 'react';
 import { BRAND, ease, mix, pop, WA } from '../anim';
 import { T } from '../timeline';
-import { DoubleTick, SendArrow } from './Icons';
+import { DoubleTick } from './Icons';
 
-type Step = { label: string; detail: string; time: string; color: string; icon: ReactNode };
+type Step = { label: string; detail: string; time: string; color: string; icon: (color: string) => ReactNode };
 
-const Check = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
+const Outline = ({ color, children }: { color: string; children: ReactNode }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    {children}
   </svg>
+);
+
+const Send = (color: string) => (
+  <Outline color={color}>
+    <path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z" />
+  </Outline>
+);
+
+const Check = (color: string) => (
+  <Outline color={color}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Outline>
+);
+
+const Bus = (color: string) => (
+  <Outline color={color}>
+    <rect x="4" y="3" width="16" height="15" rx="3" />
+    <path d="M4 11h16M8 18v3M16 18v3M8 14.5h.01M16 14.5h.01" />
+  </Outline>
+);
+
+const Ticks = (color: string) => (
+  <span style={{ display: 'flex', transform: 'scale(1.25)' }}>
+    <DoubleTick color={color} />
+  </span>
 );
 
 const STEPS: Step[] = [
@@ -17,35 +42,35 @@ const STEPS: Step[] = [
     detail: 'יצאה לוואטסאפ של יעל',
     time: '20:14',
     color: BRAND.lavender500,
-    icon: <SendArrow size={18} />,
+    icon: Send,
   },
   {
     label: 'נמסרה',
     detail: 'הגיעה לטלפון',
     time: '20:14',
     color: '#8696a0',
-    icon: <DoubleTick color="#fff" />,
+    icon: Ticks,
   },
   {
     label: 'נקראה',
     detail: 'ההזמנה נפתחה',
     time: '20:15',
     color: WA.tick,
-    icon: <DoubleTick color="#fff" />,
+    icon: Ticks,
   },
   {
     label: 'אישרו הגעה',
     detail: '2 אורחים · ענו בצ׳אט',
     time: '20:15',
     color: BRAND.green500,
-    icon: <Check />,
+    icon: Check,
   },
   {
     label: 'ביקשו הסעה',
     detail: 'מכיכר רבין, ת״א',
     time: '20:15',
     color: BRAND.amber400,
-    icon: <span style={{ fontSize: 18 }}>🚌</span>,
+    icon: Bus,
   },
 ];
 
@@ -113,17 +138,16 @@ export const DeliveryTimeline = ({ frame, open }: { frame: number; open: number 
                     height: DOT,
                     borderRadius: '50%',
                     flexShrink: 0,
-                    background: lit ? step.color : '#fff',
-                    border: lit ? 'none' : `3px solid ${BRAND.plum200}`,
+                    background: '#fff',
+                    border: `2.5px solid ${lit ? step.color : BRAND.plum200}`,
                     boxSizing: 'border-box',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     transform: `scale(${lit ? mix(0.5, 1, on) : 0.8})`,
-                    boxShadow: lit ? `0 0 0 ${mix(14, 5, on)}px ${step.color}${lit ? '33' : '00'}` : undefined,
                   }}
                 >
-                  {lit && <span style={{ display: 'flex', opacity: on }}>{step.icon}</span>}
+                  {lit && <span style={{ display: 'flex', opacity: on }}>{step.icon(step.color)}</span>}
                 </div>
                 <div
                   style={{
