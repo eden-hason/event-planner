@@ -254,7 +254,9 @@ message. It shows exactly what is sent:
 - **WhatsApp:** the attachment header (image, video poster or none), the Wrapper, the
   message with the fields filled in, and the buttons.
 - **SMS:** the same words and Wrapper, with real line breaks, and each button turned into a
-  link line, as today's SMS does:
+  link line, as today's SMS does. A Wrapper closing line that only points at the button
+  ("לניווט לאירוע 👇", "לשליחת מתנה 👇", "להוספה ליומן 👇") is dropped when the link line
+  below says the same words (2026-12-13):
   - Invitation / Follow-up: `לאישור הגעה: kulu-lu.com/...`
   - Reminder: `לניווט ולפרטים נוספים: ...` (and the gift link when switched on)
   - Thank You: `לשליחת מתנה: ...` when switched on

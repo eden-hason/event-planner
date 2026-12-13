@@ -13,7 +13,9 @@
  *
  * The last 12, the Save the Date's (ADR 0064), were submitted by API on
  * 2026-12-13 from meta-templates.ts (docs/design/message-plan-meta-templates.md
- * section 7), with the status Meta reported that day. Update it on approval.
+ * section 7), approved, then edited in place the same day to the Owner's new
+ * wording, which sent them back to review. This is the edited text, with the
+ * status Meta reported after the edit. Update it on approval.
  *
  * Change this only when Meta's copy changes.
  */
@@ -1651,11 +1653,11 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
         },
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\nמשפחה וחברים יקרים,\nשמחים לשתף ש{{1}} 🎉\n\n📅 {{2}}\n\nנשמח לראותכם ❤️',
+          text: 'Save the Date 💫\n\n{{1}}\n\n📅 {{2}}\n\nשריינו את התאריך - מחכים לחגוג אתכם!🥂',
           example: {
             body_text: [
               [
-                'החתונה של נועה ודורון מתקרבת',
+                'נועה ודורון מתחתנים! 💍',
                 'יום חמישי, 12 בנובמבר 2026',
               ],
             ],
@@ -1697,7 +1699,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
         },
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n\nלהוספה ליומן 👇',
+          text: 'Save the Date 💫\n\n{{1}}\n\nלהוספה ליומן 👇',
           example: {
             body_text: [
               [
@@ -1742,7 +1744,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
         },
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n\nלהוספה ליומן 👇',
+          text: 'Save the Date 💫\n\n{{1}}\n·\n{{2}}\n\nלהוספה ליומן 👇',
           example: {
             body_text: [
               [
@@ -1788,7 +1790,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
         },
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n·\n{{3}}\n\nלהוספה ליומן 👇',
+          text: 'Save the Date 💫\n\n{{1}}\n·\n{{2}}\n·\n{{3}}\n\nלהוספה ליומן 👇',
           example: {
             body_text: [
               [
@@ -1835,11 +1837,11 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
         },
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\nמשפחה וחברים יקרים,\nשמחים לשתף ש{{1}} 🎉\n\n📅 {{2}}\n\nנשמח לראותכם ❤️',
+          text: 'Save the Date 💫\n\n{{1}}\n\n📅 {{2}}\n\nשריינו את התאריך - מחכים לחגוג אתכם!🥂',
           example: {
             body_text: [
               [
-                'החתונה של נועה ודורון מתקרבת',
+                'נועה ודורון מתחתנים! 💍',
                 'יום חמישי, 12 בנובמבר 2026',
               ],
             ],
@@ -1881,7 +1883,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
         },
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n\nלהוספה ליומן 👇',
+          text: 'Save the Date 💫\n\n{{1}}\n\nלהוספה ליומן 👇',
           example: {
             body_text: [
               [
@@ -1926,7 +1928,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
         },
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n\nלהוספה ליומן 👇',
+          text: 'Save the Date 💫\n\n{{1}}\n·\n{{2}}\n\nלהוספה ליומן 👇',
           example: {
             body_text: [
               [
@@ -1972,7 +1974,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
         },
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n·\n{{3}}\n\nלהוספה ליומן 👇',
+          text: 'Save the Date 💫\n\n{{1}}\n·\n{{2}}\n·\n{{3}}\n\nלהוספה ליומן 👇',
           example: {
             body_text: [
               [
@@ -2010,11 +2012,11 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
       components: [
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\nמשפחה וחברים יקרים,\nשמחים לשתף ש{{1}} 🎉\n\n📅 {{2}}\n\nנשמח לראותכם ❤️',
+          text: 'Save the Date 💫\n\n{{1}}\n\n📅 {{2}}\n\nשריינו את התאריך - מחכים לחגוג אתכם!🥂',
           example: {
             body_text: [
               [
-                'החתונה של נועה ודורון מתקרבת',
+                'נועה ודורון מתחתנים! 💍',
                 'יום חמישי, 12 בנובמבר 2026',
               ],
             ],
@@ -2047,7 +2049,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
       components: [
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n\nלהוספה ליומן 👇',
+          text: 'Save the Date 💫\n\n{{1}}\n\nלהוספה ליומן 👇',
           example: {
             body_text: [
               [
@@ -2083,7 +2085,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
       components: [
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n\nלהוספה ליומן 👇',
+          text: 'Save the Date 💫\n\n{{1}}\n·\n{{2}}\n\nלהוספה ליומן 👇',
           example: {
             body_text: [
               [
@@ -2120,7 +2122,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
       components: [
         {
           type: 'BODY',
-          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n·\n{{3}}\n\nלהוספה ליומן 👇',
+          text: 'Save the Date 💫\n\n{{1}}\n·\n{{2}}\n·\n{{3}}\n\nלהוספה ליומן 👇',
           example: {
             body_text: [
               [

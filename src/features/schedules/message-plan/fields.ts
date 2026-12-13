@@ -26,6 +26,7 @@ export type KululuValueKey =
   | 'occasionPhrase'
   | 'approachingLine'
   | 'todayLine'
+  | 'celebrationLine'
   | 'eventDate'
   | 'venueName'
   | 'receptionTime'
@@ -97,6 +98,8 @@ export function fillValue(key: ValueKey, context: FillContext): string | null {
       return trimmedOrNull(event.approachingLine);
     case 'todayLine':
       return trimmedOrNull(event.todayLine);
+    case 'celebrationLine':
+      return trimmedOrNull(event.celebrationLine);
     case 'eventDate':
       return formatEventDate(event.eventDate);
     case 'venueName':
@@ -121,6 +124,7 @@ export const VALUE_DETAIL: Record<KululuValueKey, MissingDetail | null> = {
   occasionPhrase: 'hosts',
   approachingLine: 'hosts',
   todayLine: 'hosts',
+  celebrationLine: 'hosts',
   eventDate: 'eventDate',
   venueName: 'venue',
   receptionTime: 'receptionTime',
@@ -135,6 +139,7 @@ export const KULULU_VALUE_META_SAMPLE: Record<KululuValueKey, string> = {
   occasionPhrase: 'חתונה של נועה ודורון',
   approachingLine: 'החתונה של נועה ודורון מתקרבת',
   todayLine: 'החתונה של נועה ודורון מתקיימת היום',
+  celebrationLine: 'נועה ודורון מתחתנים! 💍',
   eventDate: 'יום חמישי, 12 בנובמבר 2026',
   venueName: 'אולמי הגן, ראשון לציון',
   receptionTime: '19:30',

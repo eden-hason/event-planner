@@ -232,6 +232,35 @@ export function buildApproachingLine(params: {
 }
 
 /**
+ * What the hosts are celebrating, agreeing with them: a couple takes the
+ * plural, a bar mitzva the masculine, a bat mitzva the feminine. The emoji is
+ * the type's own, so the line fits every type where a fixed one would not.
+ */
+const CELEBRATING = {
+  wedding: 'מתחתנים! 💍',
+  henna: 'חוגגים חינה! 💍',
+  bar_mitzva: 'חוגג בר מצווה! 🎉',
+  bat_mitzva: 'חוגגת בת מצווה! 🎉',
+} as const satisfies Record<EventTypeKey, string>;
+
+/**
+ * The Save the Date's announcement - "נועה ודורון מתחתנים! 💍",
+ * "רועי חוגג בר מצווה! 🎉" (ADR 0064). One placeholder for the whole line for
+ * the same reason as buildApproachingLine: the verb agrees with the type. The
+ * hosts lead, with no frame. Null exactly when the Occasion Phrase is.
+ */
+export function buildCelebrationLine(params: {
+  eventTypeKey: string | undefined;
+  hostDetails: Record<string, unknown> | undefined;
+}): string | null {
+  const eventType = EventTypeKeySchema.safeParse(params.eventTypeKey);
+  if (!eventType.success) return null;
+  const hosts = resolveHosts(eventType.data, readHostNames(params.hostDetails));
+  if (hosts.length === 0) return null;
+  return `${hosts.join(' ו')} ${CELEBRATING[eventType.data]}`;
+}
+
+/**
  * "Is taking place", agreeing with the occasion like APPROACHING does.
  */
 const TAKING_PLACE = {

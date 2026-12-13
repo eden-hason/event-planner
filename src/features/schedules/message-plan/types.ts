@@ -16,6 +16,8 @@ export type MessagePlanEvent = {
   approachingLine: string | null;
   /** "החתונה של נועה ודורון מתקיימת היום" */
   todayLine: string | null;
+  /** "נועה ודורון מתחתנים! 💍", the Save the Date's announcement. */
+  celebrationLine: string | null;
   /** A calendar date stored at 00:00 UTC. */
   eventDate: string | null;
   location?: { name: string } | null;

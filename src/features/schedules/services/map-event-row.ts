@@ -15,6 +15,7 @@
 // the send path and its tests.
 import {
   buildApproachingLine,
+  buildCelebrationLine,
   buildOccasionPhrase,
   buildTodayLine,
   readEventTypeKey,
@@ -72,6 +73,11 @@ export function mapEventRow(rawEvent: Record<string, unknown>) {
     }),
     // "החתונה של נועה ודורון מתקיימת היום" - the Event Reminder's opening line.
     todayLine: buildTodayLine({
+      eventTypeKey: readEventTypeKey(rawEvent.event_types),
+      hostDetails,
+    }),
+    // "נועה ודורון מתחתנים! 💍" - the Save the Date's announcement.
+    celebrationLine: buildCelebrationLine({
       eventTypeKey: readEventTypeKey(rawEvent.event_types),
       hostDetails,
     }),

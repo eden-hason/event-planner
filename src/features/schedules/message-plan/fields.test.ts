@@ -22,6 +22,7 @@ test('values are read with the formatting Classic templates use', () => {
     fillValue('todayLine', context),
     'החתונה של נועה ודורון מתקיימת היום',
   );
+  assert.equal(fillValue('celebrationLine', context), 'נועה ודורון מתחתנים! 💍');
   assert.equal(fillValue('hosts', context), 'נועה ודורון');
   assert.equal(fillValue('venueName', context), 'אולמי הגן, ראשון לציון');
   assert.equal(fillValue('receptionTime', context), '19:30');

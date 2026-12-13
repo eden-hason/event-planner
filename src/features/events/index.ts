@@ -13,6 +13,7 @@ export {
   buildHostDetails,
   buildOccasionPhrase,
   buildApproachingLine,
+  buildCelebrationLine,
   buildTodayLine,
   readEventTypeKey,
   readHostNames,
