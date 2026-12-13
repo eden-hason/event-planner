@@ -4,6 +4,7 @@ import {
   rsvpNoPayload,
   rsvpYesPayload,
 } from '@/features/confirmation/utils/conversation-ids';
+import { buildCelebrationLine } from '@/features/events/utils/event-title';
 import { SUBMITTED_META_TEMPLATES } from './meta-templates.fixture';
 import { serialisePersonalText, type PersonalText } from './personal-text';
 import {
@@ -182,7 +183,7 @@ test('a stale attachment falls back to no header, never to the other medium', ()
 const STD_IMAGE = 'https://cdn.example.com/save-the-date.jpg';
 const STD_VIDEO = 'https://cdn.example.com/save-the-date.mp4';
 
-test('Save the Date, Kululu Wording: the date and never the venue, one calendar button', () => {
+test('Save the Date, Kululu Wording: the hosts and the date, never the venue, one calendar button', () => {
   const { whatsapp, sms, message } = render({
     schedule: schedule({ scheduleTypeKey: 'save_the_date' }),
   });
@@ -191,7 +192,7 @@ test('Save the Date, Kululu Wording: the date and never the venue, one calendar 
     {
       type: 'body',
       parameters: [
-        { type: 'text', text: 'החתונה של נועה ודורון מתקרבת' },
+        { type: 'text', text: 'נועה ודורון מתחתנים! 💍' },
         { type: 'text', text: 'יום חמישי, 12 בנובמבר 2026' },
       ],
     },
@@ -203,7 +204,7 @@ test('Save the Date, Kululu Wording: the date and never the venue, one calendar 
     },
   ]);
   const body =
-    'שמרו את התאריך 🗓️\n\nמשפחה וחברים יקרים,\nשמחים לשתף שהחתונה של נועה ודורון מתקרבת 🎉\n\n📅 יום חמישי, 12 בנובמבר 2026\n\nנשמח לראותכם ❤️';
+    'Save the Date 💫\n\nנועה ודורון מתחתנים! 💍\n\n📅 יום חמישי, 12 בנובמבר 2026\n\nשריינו את התאריך - מחכים לחגוג אתכם!🥂';
   assert.equal(message.body, body);
   assert.doesNotMatch(message.body, /אולמי הגן/);
   // The SMS links to the Save the Date's page, which shows its media.
@@ -246,8 +247,8 @@ test('Save the Date sends its own image or video, never the Event\'s', () => {
   );
 });
 
-test('a Save the Date Personal Message sits in its Wrapper', () => {
-  const { whatsapp, message } = render({
+test('a Save the Date Personal Message sits in its Wrapper; the SMS does not repeat its closing line', () => {
+  const { whatsapp, sms, message } = render({
     schedule: schedule({
       scheduleTypeKey: 'save_the_date',
       wording: 'personal',
@@ -257,7 +258,11 @@ test('a Save the Date Personal Message sits in its Wrapper', () => {
   assert.equal(whatsapp.templateName, 'save_the_date_personal_p2');
   assert.equal(
     message.body,
-    'שמרו את התאריך 🗓️\n\nשמרו את 12.11\n·\nפרטים בהמשך\n\nלהוספה ליומן 👇',
+    'Save the Date 💫\n\nשמרו את 12.11\n·\nפרטים בהמשך\n\nלהוספה ליומן 👇',
+  );
+  assert.equal(
+    sms.body,
+    'Save the Date 💫\n\nשמרו את 12.11\n·\nפרטים בהמשך\n\nלהוספה ליומן: https://kulu-lu.com/s/aB3xY9',
   );
 });
 
@@ -271,7 +276,30 @@ test('a Save the Date needs no venue, and no RSVP link or token', () => {
   assert.equal(result.whatsapp.templateName, 'save_the_date_kululu');
 });
 
-test('a Save the Date needs the date, and the link to its page', () => {
+test('a Save the Date announces the hosts in words that fit the Event type', () => {
+  const line = (type: string, host_details: Record<string, unknown>) =>
+    render({
+      event: {
+        ...weddingEvent(),
+        celebrationLine: buildCelebrationLine({ eventTypeKey: type, hostDetails: host_details }),
+      },
+      schedule: schedule({ scheduleTypeKey: 'save_the_date' }),
+    }).message.bodyParameters[0];
+  const couple = { bride: { name: 'נועה' }, groom: { name: 'דורון' } };
+  assert.equal(line('wedding', couple), 'נועה ודורון מתחתנים! 💍');
+  assert.equal(line('henna', couple), 'נועה ודורון חוגגים חינה! 💍');
+  assert.equal(line('bar_mitzva', { child: { name: 'רועי' } }), 'רועי חוגג בר מצווה! 🎉');
+  assert.equal(line('bat_mitzva', { child: { name: 'נועה' } }), 'נועה חוגגת בת מצווה! 🎉');
+});
+
+test('a Save the Date needs the hosts, the date, and the link to its page', () => {
+  assert.deepEqual(
+    refusal({
+      event: weddingEvent({ celebrationLine: null }),
+      schedule: schedule({ scheduleTypeKey: 'save_the_date' }),
+    }),
+    { reason: 'missing_details', details: ['hosts'] },
+  );
   assert.deepEqual(
     refusal({
       event: weddingEvent({ eventDate: null }),
@@ -502,9 +530,10 @@ test('Personal Message: 1, 2 and 3 paragraphs pick the template and fill one var
     three.message.body,
     'תודה מכל הלב ❤️\n\nא\n·\nב\n·\nג\n\nלשליחת מתנה 👇',
   );
+  // The SMS drops the closing line its link line repeats.
   assert.equal(
     three.sms.body,
-    `${three.message.body}\nלשליחת מתנה: https://kulu-lu.com/r/aB3xY9`,
+    'תודה מכל הלב ❤️\n\nא\n·\nב\n·\nג\n\nלשליחת מתנה: https://kulu-lu.com/r/aB3xY9',
   );
 
   const thanksNoGift = render({
@@ -742,12 +771,23 @@ test('every one of the 54 templates is reachable, and each send matches its temp
       (_, n) => message.bodyParameters[Number(n) - 1],
     );
     assert.equal(message.body, filled);
-    // ...and the SMS says exactly that, then one link line per button.
+    // ...and the SMS says exactly that, then one link line per button. A
+    // closing line that only points at the button is dropped when the first
+    // link line says the same words.
+    const bodyLines = message.body.split('\n');
+    const pointer = bodyLines[bodyLines.length - 1].replace(/\s*👇$/, '');
+    const shared = sms.body.startsWith(`${message.body}\n`) || sms.body === message.body
+      ? message.body
+      : bodyLines.slice(0, -1).join('\n');
     assert.ok(
-      sms.body.startsWith(`${message.body}\n`) || sms.body === message.body,
+      sms.body === shared || sms.body.startsWith(`${shared}\n`),
+      `${whatsapp.templateName} SMS keeps the WhatsApp text`,
     );
+    if (shared !== message.body)
+      assert.ok(sms.body.slice(shared.length + 1).startsWith(`${pointer}: `));
+    else assert.ok(!sms.body.includes(`${pointer} 👇\n${pointer}: `));
     const linkLines = sms.body
-      .slice(message.body.length)
+      .slice(shared.length)
       .split('\n')
       .filter(Boolean);
     const urlButtons = message.buttons.filter(

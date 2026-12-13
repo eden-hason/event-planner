@@ -326,9 +326,32 @@ function smsLinkTarget(button: MessageButton): SmsLinkKey {
 function smsLinkLines(
   buttons: readonly MessageButton[],
   links: MessageLinks,
-): string[] {
+): { label: string; line: string }[] {
   const targets = new Set(buttons.map(smsLinkTarget));
-  return [...targets].map((target) => `${SMS_LINK_LABEL[target]}: ${links[target]}`);
+  return [...targets].map((target) => ({
+    label: SMS_LINK_LABEL[target],
+    line: `${SMS_LINK_LABEL[target]}: ${links[target]}`,
+  }));
+}
+
+/** A line's words alone, emoji and punctuation aside: "להוספה ליומן 👇" reads "להוספה ליומן". */
+function wordsOf(line: string): string {
+  return line.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+/**
+ * The SMS: the WhatsApp text, then its link lines. A last line that only
+ * points at the button below ("להוספה ליומן 👇", a Personal Message Wrapper's
+ * closing line) is dropped when the first link line says the same words, so
+ * the SMS does not read the same line twice.
+ */
+function smsText(body: string, linkLines: readonly { label: string; line: string }[]): string {
+  if (!linkLines.length) return body;
+  const lines = body.split('\n');
+  if (lines.length > 1 && wordsOf(lines[lines.length - 1]) === wordsOf(linkLines[0].label)) {
+    lines.pop();
+  }
+  return [...lines, ...linkLines.map((link) => link.line)].join('\n');
 }
 
 /**
@@ -437,7 +460,7 @@ export function composeMessage(input: ComposeInput): ComposeResult {
       : null;
 
   const body = fillBody(parts, bodyParameters);
-  const smsBody = [body, ...smsLinkLines(buttonDefinitions, links)].join('\n');
+  const smsBody = smsText(body, smsLinkLines(buttonDefinitions, links));
   const plainText = buttonDefinitions.length
     ? `${body}\n\n${buttonDefinitions.map((b) => `[${b.text}]`).join(' ')}`
     : body;

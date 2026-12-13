@@ -347,7 +347,7 @@ it.
 
 | Var | Field | Sample |
 |---|---|---|
-| `{{1}}` | `approachingLine` | החתונה של נועה ודורון מתקרבת |
+| `{{1}}` | `celebrationLine` | נועה ודורון מתחתנים! 💍 |
 | `{{2}}` | `eventDate` | יום חמישי, 12 בנובמבר 2026 |
 | `{{3}}` | venue name | אולמי הגן, ראשון לציון |
 
@@ -723,14 +723,13 @@ illustration as section 3.1.
 The venue is never named, even when the Event has one (the Owner's call, 2026-12-13).
 
 ```
-שמרו את התאריך 🗓️
+Save the Date 💫
 
-משפחה וחברים יקרים,
-שמחים לשתף ש{{1}} 🎉
+{{1}}
 
 📅 {{2}}
 
-נשמח לראותכם ❤️
+שריינו את התאריך - מחכים לחגוג אתכם!🥂
 ```
 
 | `{{n}}` | Field | Sample |
@@ -738,8 +737,18 @@ The venue is never named, even when the Event has one (the Owner's call, 2026-12
 | `{{1}}` | `approachingLine` | החתונה של נועה ודורון מתקרבת |
 | `{{2}}` | `eventDate` | יום חמישי, 12 בנובמבר 2026 |
 
-`approachingLine` carries the verb's agreement per Event type, so the body reads right for
-a bar mitzva as for a wedding.
+The `celebrationLine` (`buildCelebrationLine`) carries the verb's agreement and the
+emoji per Event type, so the body reads right for every type:
+
+| Type | `{{1}}` |
+|---|---|
+| wedding | נועה ודורון מתחתנים! 💍 |
+| henna | נועה ודורון חוגגים חינה! 💍 |
+| bar mitzva | רועי חוגג בר מצווה! 🎉 |
+| bat mitzva | נועה חוגגת בת מצווה! 🎉 |
+
+Reworded by the Owner on 2026-12-13, after the first text was approved: it opened
+"שמרו את התאריך 🗓️" and announced the Event through `approachingLine`.
 
 | Name | Picked when |
 |---|---|
@@ -753,7 +762,7 @@ The Wrapper of section 3.2, with the Save the Date's lines:
 
 | Opening line | Closing line | Buttons |
 |---|---|---|
-| שמרו את התאריך 🗓️ | להוספה ליומן 👇 | URL `הוספה ליומן` |
+| Save the Date 💫 | להוספה ליומן 👇 | URL `הוספה ליומן` |
 
 Names: `save_the_date_personal_p{1,2,3}`, `save_the_date_personal_image_p{1,2,3}`,
 `save_the_date_personal_video_p{1,2,3}`. Sample paragraphs are in
@@ -762,8 +771,9 @@ as the other stages do.
 
 ### 7.3 SMS Rendition
 
-Word for word the WhatsApp text, Wrapper included; the button becomes a link line
-`להוספה ליומן` to the same `/s/<code>` page the WhatsApp button opens. No Marketing Cap Retry: it is not an Ask (ADR 0056).
+Word for word the WhatsApp text; the button becomes a link line `להוספה ליומן` to the same
+`/s/<code>` page the WhatsApp button opens. The Personal Message Wrapper's closing line
+"להוספה ליומן 👇" is dropped on SMS, since the link line right below says the same. No Marketing Cap Retry: it is not an Ask (ADR 0056).
 
 ### 7.4 Status
 
@@ -771,8 +781,10 @@ Submitted by API on 2026-12-13, built by `meta-templates.ts` and checked against
 before sending; `npm test` keeps the two equal. The samples are the section 3.1
 illustration, made again for this batch: a 1080px JPG and a 5-second 720x892 H.264/AAC MP4
 with a slow zoom, uploaded through the Resumable Upload API of app `1607101830303923`.
-Meta accepted all 12 for review as MARKETING. Record the status here and in the fixture
-when Meta answers.
+Meta approved all 12 as MARKETING the same day. They were then reworded (7.1, 7.2) and
+edited in place by API (`POST /{template-id}` with the new components, fresh sample
+handles), keeping their ids and names; the edit sent all 12 back to review. Status below
+is as read after the edit. Record Meta's answer here and in the fixture.
 
 | Template | Template id | Category Meta gave | Status |
 |---|---|---|---|

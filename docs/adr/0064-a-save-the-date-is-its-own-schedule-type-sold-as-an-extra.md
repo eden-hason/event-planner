@@ -27,9 +27,10 @@ own artwork or video and their own words, the way a printed save-the-date works.
   Invitation cannot be dated before a dated Save the Date. If the Invitation goes out
   first, the Save the Date expires.
 - **Audience:** every Guest who has not declined, decided at send time.
-- **Kululu Wording** names the Event (through the approaching line) and its date, never
-  the venue, even when one is set. An Owner who wants the venue writes a Personal Message
-  (1 to 3 paragraphs, Message Fields, ADR 0054) inside the Wrapper "שמרו את התאריך 🗓️" /
+- **Kululu Wording** opens "Save the Date 💫" and announces the hosts (a line agreeing with
+  the Event type, "נועה ודורון מתחתנים! 💍") and the date, never the venue, even when one is
+  set. An Owner who wants the venue writes a Personal Message (1 to 3 paragraphs, Message
+  Fields, ADR 0054) inside the Wrapper "Save the Date 💫" /
   "להוספה ליומן 👇".
 - **Its own image or video**, uploaded on the Schedule, apart from the Event's invitation
   image and video. One always-on "הוספה ליומן" button, to `/s/<code>`, the page that shows

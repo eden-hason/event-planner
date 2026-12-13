@@ -16,14 +16,13 @@ Invitation and are untouched.
 ### Kululu Wording (one per attachment: image, video, none)
 
 ```
-שמרו את התאריך 🗓️
+Save the Date 💫
 
-משפחה וחברים יקרים,
-שמחים לשתף ש{{approachingLine}} 🎉
+{{celebrationLine}}
 
 📅 {{eventDate}}
 
-נשמח לראותכם ❤️
+שריינו את התאריך - מחכים לחגוג אתכם!🥂
 ```
 
 Button: `הוספה ליומן`, URL button, base `https://<site>/s/`, suffix the Event's short code.
@@ -31,15 +30,16 @@ It opens the Save the Date's page, which offers `יומן Google` and `יומן 
 (`/cal/<code>?as=google` and `?as=ics`). Not `/cal/` directly: Classic's button there could
 end on an error page inside WhatsApp's in-app browser.
 
-`approachingLine` and not `ה{{occasionPhrase}} מתקרבת`: the approaching line already
-agrees with every Event type ("החתונה של ... מתקרבת"). Gluing an article onto the Occasion
-Phrase breaks for a bar mitzva ("שהבר המצווה"). The venue is never named, even when the
-Event has one.
+`celebrationLine` is one whole-line field, like `approachingLine`, because its verb and
+emoji agree with the Event type: "נועה ודורון מתחתנים! 💍", "נועה ודורון חוגגים חינה! 💍",
+"רועי חוגג בר מצווה! 🎉", "נועה חוגגת בת מצווה! 🎉". The venue is never named, even when
+the Event has one. (Reworded 2026-12-13; the first approved text opened "שמרו את התאריך 🗓️"
+and used `approachingLine`.)
 
 ### Personal Message (image, video or none × 1-3 paragraphs)
 
 ```
-שמרו את התאריך 🗓️
+Save the Date 💫
 
 {{p1}}
 ·
@@ -53,7 +53,8 @@ doc 2.3). Same button.
 
 ### SMS Rendition
 
-Word for word the WhatsApp text, Wrapper included. The button becomes a link line to the
+Word for word the WhatsApp text, except that the Wrapper's closing line "להוספה ליומן 👇"
+is dropped: the link line below says the same. The button becomes a link line to the
 same `/s/<code>` page: it shows the Save the Date's media, the details and the calendar
 choices, and is the only way an SMS Guest sees the image or video.
 
