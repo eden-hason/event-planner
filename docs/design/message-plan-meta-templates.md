@@ -705,3 +705,86 @@ Checked on 2026-11-12 against:
   submission will show it.
 - **Names.** Lowercase letters, digits and underscores, up to 512 characters. Confirmed.
 - **Language.** Hebrew is `he`. Confirmed.
+
+## 7. Save the Date - 12 templates (ADR 0064)
+
+The fifth stage, an Extra an Operator adds before the Invitation. All MARKETING: it asks
+nothing and announces the Event. Every template has one URL button, `הוספה ליומן`, base
+`https://kulu-lu.com/s/`, dynamic suffix = the Event's short code (example `aB3xY9`): the
+Save the Date's page, which offers Google Calendar and an .ics. Not `/cal/` as
+`save_the_date_1` had, whose button could end on an error page in WhatsApp's in-app
+browser.
+The header is the Save the Date's own image or video (`schedules.own_image_url` /
+`own_video_url`), never the Event's invitation image; samples are the same Kululu
+illustration as section 3.1.
+
+### 7.1 Kululu Wording - 3 templates
+
+The venue is never named, even when the Event has one (the Owner's call, 2026-12-13).
+
+```
+שמרו את התאריך 🗓️
+
+משפחה וחברים יקרים,
+שמחים לשתף ש{{1}} 🎉
+
+📅 {{2}}
+
+נשמח לראותכם ❤️
+```
+
+| `{{n}}` | Field | Sample |
+|---|---|---|
+| `{{1}}` | `approachingLine` | החתונה של נועה ודורון מתקרבת |
+| `{{2}}` | `eventDate` | יום חמישי, 12 בנובמבר 2026 |
+
+`approachingLine` carries the verb's agreement per Event type, so the body reads right for
+a bar mitzva as for a wedding.
+
+| Name | Picked when |
+|---|---|
+| `save_the_date_kululu` | no attachment |
+| `save_the_date_kululu_image` | own image |
+| `save_the_date_kululu_video` | own video |
+
+### 7.2 Personal Message - 9 templates
+
+The Wrapper of section 3.2, with the Save the Date's lines:
+
+| Opening line | Closing line | Buttons |
+|---|---|---|
+| שמרו את התאריך 🗓️ | להוספה ליומן 👇 | URL `הוספה ליומן` |
+
+Names: `save_the_date_personal_p{1,2,3}`, `save_the_date_personal_image_p{1,2,3}`,
+`save_the_date_personal_video_p{1,2,3}`. Sample paragraphs are in
+`PERSONAL_SAMPLE_PARAGRAPHS.save_the_date` (`meta-templates.ts`); `_p1` joins the first two,
+as the other stages do.
+
+### 7.3 SMS Rendition
+
+Word for word the WhatsApp text, Wrapper included; the button becomes a link line
+`להוספה ליומן` to the same `/s/<code>` page the WhatsApp button opens. No Marketing Cap Retry: it is not an Ask (ADR 0056).
+
+### 7.4 Status
+
+Submitted by API on 2026-12-13, built by `meta-templates.ts` and checked against the fixture
+before sending; `npm test` keeps the two equal. The samples are the section 3.1
+illustration, made again for this batch: a 1080px JPG and a 5-second 720x892 H.264/AAC MP4
+with a slow zoom, uploaded through the Resumable Upload API of app `1607101830303923`.
+Meta accepted all 12 for review as MARKETING. Record the status here and in the fixture
+when Meta answers.
+
+| Template | Template id | Category Meta gave | Status |
+|---|---|---|---|
+| `save_the_date_kululu` | `1961501551499880` | MARKETING | PENDING |
+| `save_the_date_kululu_image` | `1872466360441727` | MARKETING | PENDING |
+| `save_the_date_kululu_video` | `1128120743609255` | MARKETING | PENDING |
+| `save_the_date_personal_p1` | `2395057864587151` | MARKETING | PENDING |
+| `save_the_date_personal_p2` | `1664981701407894` | MARKETING | PENDING |
+| `save_the_date_personal_p3` | `1087206624424492` | MARKETING | PENDING |
+| `save_the_date_personal_image_p1` | `1009480935176021` | MARKETING | PENDING |
+| `save_the_date_personal_image_p2` | `1323936353588039` | MARKETING | PENDING |
+| `save_the_date_personal_image_p3` | `1474393367563685` | MARKETING | PENDING |
+| `save_the_date_personal_video_p1` | `1894941074870847` | MARKETING | PENDING |
+| `save_the_date_personal_video_p2` | `1638287590848343` | MARKETING | PENDING |
+| `save_the_date_personal_video_p3` | `1034790863016307` | MARKETING | PENDING |

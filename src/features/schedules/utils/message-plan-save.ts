@@ -11,8 +11,9 @@
  */
 
 import {
-  isAskStage,
+  isAttachmentStage,
   isBlankPersonalText,
+  mediaSourceFor,
   parsePersonalText,
   serialisePersonalText,
   stageOfScheduleType,
@@ -35,6 +36,8 @@ export type MessagePlanScheduleUpdate = {
   personal_text?: string | null;
   attachment?: Attachment;
   gift_button?: boolean;
+  own_image_url?: string | null;
+  own_video_url?: string | null;
 };
 
 export type MessagePlanSaveError =
@@ -43,6 +46,7 @@ export type MessagePlanSaveError =
   | { code: 'personal_text'; errors: PersonalTextError[] }
   | { code: 'attachment_not_offered' }
   | { code: 'attachment_unavailable' }
+  | { code: 'media_not_offered' }
   | { code: 'gift_not_offered' }
   | { code: 'gift_unavailable' };
 
@@ -63,7 +67,12 @@ export type MessagePlanSaveCheck =
 export function checkMessagePlanSave(params: {
   scheduleTypeKey: string;
   input: unknown;
-  stored: { wording: Wording | null; personalText: string | null };
+  stored: {
+    wording: Wording | null;
+    personalText: string | null;
+    ownImageUrl?: string | null;
+    ownVideoUrl?: string | null;
+  };
   event: MessagePlanEvent;
 }): MessagePlanSaveCheck {
   const parsed = MessagePlanSaveInputSchema.safeParse(params.input);
@@ -104,10 +113,28 @@ export function checkMessagePlanSave(params: {
     }
   }
 
+  // The Save the Date's own files (ADR 0064), judged before the attachment so
+  // a save that uploads a file and picks it at once is checked as it will be.
+  if (input.ownImageUrl !== undefined || input.ownVideoUrl !== undefined) {
+    if (stage !== 'save_the_date') return { ok: false, error: { code: 'media_not_offered' } };
+    if (input.ownImageUrl !== undefined) update.own_image_url = input.ownImageUrl;
+    if (input.ownVideoUrl !== undefined) update.own_video_url = input.ownVideoUrl;
+  }
+
   if (input.attachment !== undefined) {
-    if (!isAskStage(stage)) return { ok: false, error: { code: 'attachment_not_offered' } };
+    if (!isAttachmentStage(stage)) return { ok: false, error: { code: 'attachment_not_offered' } };
+    const source = mediaSourceFor(
+      stage,
+      {
+        ownImageUrl:
+          input.ownImageUrl !== undefined ? input.ownImageUrl : (params.stored.ownImageUrl ?? null),
+        ownVideoUrl:
+          input.ownVideoUrl !== undefined ? input.ownVideoUrl : (params.stored.ownVideoUrl ?? null),
+      },
+      params.event,
+    );
     // A stage lists only what it offers, so an attachment it does not offer is not found.
-    const option = attachmentOptions(stage, params.event).find(
+    const option = attachmentOptions(stage, source).find(
       (candidate) => candidate.value === input.attachment,
     );
     if (!option) return { ok: false, error: { code: 'attachment_not_offered' } };
@@ -116,7 +143,7 @@ export function checkMessagePlanSave(params: {
   }
 
   if (input.giftButton !== undefined) {
-    if (isAskStage(stage)) return { ok: false, error: { code: 'gift_not_offered' } };
+    if (isAttachmentStage(stage)) return { ok: false, error: { code: 'gift_not_offered' } };
     // Switching it off is always allowed, even once the Gifting page is gone.
     if (input.giftButton && !isGiftingEnabled(params.event.eventSettings)) {
       return { ok: false, error: { code: 'gift_unavailable' } };

@@ -46,6 +46,7 @@ export type MessagePlanChange =
   | 'dueTime';
 
 type MessagePlanSettings = {
+  scheduleId: string;
   stage: Stage;
   editable: boolean;
   isSaving: boolean;
@@ -74,6 +75,13 @@ type MessagePlanSettings = {
    * themselves), so it is shown here, never edited.
    */
   attachment: Attachment | null;
+  /**
+   * The Save the Date's own image and video (ADR 0064). Uploaded and saved
+   * from its media card the moment a file is picked, like the invitation
+   * video, so they are read off the Schedule rather than held here.
+   */
+  ownImageUrl: string | null;
+  ownVideoUrl: string | null;
   giftButton: boolean | null;
   setGiftButton: (on: boolean) => void;
   /** The Schedule as it will be saved, which the preview renders. */
@@ -133,6 +141,8 @@ export function MessagePlanSettingsProvider({
   const [document, setDocument] = useState(storedDocument);
   const [documentVersion, setDocumentVersion] = useState(0);
   const attachment = schedule.attachment ?? null;
+  const ownImageUrl = schedule.ownImageUrl ?? null;
+  const ownVideoUrl = schedule.ownVideoUrl ?? null;
   const [savedGift, setSavedGift] = useState(schedule.giftButton ?? null);
   const [giftButton, setGiftButton] = useState(schedule.giftButton ?? null);
 
@@ -280,13 +290,26 @@ export function MessagePlanSettingsProvider({
       personalText: wording === 'personal' ? serialisePersonalText(personalText) : null,
       attachment,
       giftButton,
+      ownImageUrl,
+      ownVideoUrl,
       scheduledDate: scheduledDate || null,
     }),
-    [schedule.scheduleTypeKey, wording, personalBlank, personalText, attachment, giftButton, scheduledDate],
+    [
+      schedule.scheduleTypeKey,
+      wording,
+      personalBlank,
+      personalText,
+      attachment,
+      giftButton,
+      ownImageUrl,
+      ownVideoUrl,
+      scheduledDate,
+    ],
   );
 
   const value = useMemo<MessagePlanSettings>(
     () => ({
+      scheduleId: schedule.id,
       stage,
       editable,
       isSaving,
@@ -301,6 +324,8 @@ export function MessagePlanSettingsProvider({
       length: validation.length,
       textErrors,
       attachment,
+      ownImageUrl,
+      ownVideoUrl,
       giftButton,
       setGiftButton,
       previewSchedule,
@@ -310,6 +335,7 @@ export function MessagePlanSettingsProvider({
       save,
     }),
     [
+      schedule.id,
       stage,
       editable,
       isSaving,
@@ -322,6 +348,8 @@ export function MessagePlanSettingsProvider({
       validation.length,
       textErrors,
       attachment,
+      ownImageUrl,
+      ownVideoUrl,
       giftButton,
       previewSchedule,
       dueTimeIssue,

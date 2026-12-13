@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { Switch } from '@/components/ui/toggle-switch';
 import { cn } from '@/lib/utils';
 
-import { effectiveAttachment, effectiveGift, isAskStage } from '../message-plan';
+import { effectiveAttachment, effectiveGift, eventMedia, isAskStage } from '../message-plan';
 import { isGiftingEnabled } from '../utils/event-config';
 import { timingNote } from '../utils/message-plan-editor';
 import { useDueTime } from './due-time-context';
@@ -28,7 +28,7 @@ export function MessagePlanAttachmentCard({ lockBadge }: { lockBadge?: ReactNode
   if (!isAskStage(stage)) return null;
 
   const chosen = attachment ?? 'none';
-  const missing = chosen !== 'none' && effectiveAttachment(stage, chosen, event) !== chosen;
+  const missing = chosen !== 'none' && effectiveAttachment(stage, chosen, eventMedia(event)) !== chosen;
   const Icon = ATTACHMENT_ICONS[chosen];
 
   return (

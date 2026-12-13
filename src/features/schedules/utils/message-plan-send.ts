@@ -25,6 +25,9 @@ export type MessagePlanScheduleSource = {
   personalText?: string | null;
   attachment?: 'image' | 'video' | 'none' | null;
   giftButton?: boolean | null;
+  /** The Save the Date's own image and video (ADR 0064). */
+  ownImageUrl?: string | null;
+  ownVideoUrl?: string | null;
   /** The Due Time, null for an Undated Schedule. */
   scheduledDate: string | null;
 };
@@ -36,6 +39,8 @@ export function toMessagePlanSchedule(schedule: MessagePlanScheduleSource): Mess
     personalText: schedule.personalText ?? null,
     attachment: schedule.attachment ?? null,
     giftButton: schedule.giftButton ?? null,
+    ownImageUrl: schedule.ownImageUrl ?? null,
+    ownVideoUrl: schedule.ownVideoUrl ?? null,
     scheduledFor: schedule.scheduledDate,
   };
 }

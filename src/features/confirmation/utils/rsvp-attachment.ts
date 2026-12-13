@@ -30,8 +30,8 @@ export function rsvpAttachment(params: {
   const requested =
     params.attachment === 'image' || params.attachment === 'video' ? params.attachment : null;
   const chosen = effectiveAttachment(stage, requested, {
-    invitations: params.imageUrl ? { imageUrl: params.imageUrl } : null,
-    invitationVideoUrl: params.videoUrl ?? null,
+    imageUrl: params.imageUrl ?? null,
+    videoUrl: params.videoUrl ?? null,
   });
   if (chosen === 'image' && params.imageUrl) return { type: 'image', url: params.imageUrl.trim() };
   if (chosen === 'video' && params.videoUrl) return { type: 'video', url: params.videoUrl.trim() };

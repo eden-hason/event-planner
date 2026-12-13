@@ -92,10 +92,11 @@ export const RSVP_YES_TEXT = 'נגיע בשמחה';
 export const RSVP_NO_TEXT = 'לא נוכל להגיע';
 export const NAVIGATION_TEXT = 'ניווט לאירוע';
 export const GIFT_TEXT = 'שליחת מתנה';
+export const CALENDAR_TEXT = 'הוספה ליומן';
 
 export type MessageButton =
   | { kind: 'quick_reply'; text: string; answer: 'yes' | 'no' }
-  | { kind: 'url'; text: string; target: 'navigation' | 'gift' };
+  | { kind: 'url'; text: string; target: 'navigation' | 'gift' | 'saveTheDate' };
 
 export const RSVP_BUTTONS: readonly MessageButton[] = [
   { kind: 'quick_reply', text: RSVP_YES_TEXT, answer: 'yes' },
@@ -115,13 +116,28 @@ export const GIFT_BUTTON: MessageButton = {
 };
 
 /**
+ * The Save the Date's one button (ADR 0064). It opens the Save the Date's page
+ * (`/s/`), which offers Google Calendar and an .ics, rather than `/cal/`
+ * directly: WhatsApp opens links in its in-app browser, where an .ics or a
+ * signed-out Google Calendar can end on an error page, as `save_the_date_1`'s
+ * button did. A plain page always opens, and the Guest picks the calendar.
+ */
+export const CALENDAR_BUTTON: MessageButton = {
+  kind: 'url',
+  text: CALENDAR_TEXT,
+  target: 'saveTheDate',
+};
+
+/**
  * The URL each URL button was registered with on Meta. The dynamic suffix is
  * the Event's short code, as on `event_reminder_1`. The navigation page opens
- * Waze directly; the `/r/` page lists the Event's gifting links.
+ * Waze directly; the `/r/` page lists the Event's gifting links; the `/s/`
+ * page is the Save the Date's, with its media and the calendar choices.
  */
 export const META_URL_BUTTON_BASE = {
   navigation: 'https://kulu-lu.com/nav/',
   gift: 'https://kulu-lu.com/r/',
+  saveTheDate: 'https://kulu-lu.com/s/',
 } as const;
 
 /** The short code the URL buttons were submitted with as their example. */
@@ -130,10 +146,15 @@ export const META_URL_BUTTON_SAMPLE_SUFFIX = 'aB3xY9';
 /**
  * The line each button becomes in the SMS, ahead of its link (brief section 8).
  * The SMS has no quick replies, so the Asks' two buttons become the one RSVP
- * link line.
+ * link line. The Save the Date's calendar button links to its page (`/s/`)
+ * on both channels; on SMS it is the only way a Guest sees the media.
  */
 export const SMS_LINK_LABEL = {
   rsvp: 'לאישור הגעה',
   navigation: 'לניווט לאירוע',
   gift: 'לשליחת מתנה',
+  saveTheDate: 'להוספה ליומן',
 } as const;
+
+/** The links an SMS can carry, one per line. */
+export type SmsLinkKey = keyof typeof SMS_LINK_LABEL;

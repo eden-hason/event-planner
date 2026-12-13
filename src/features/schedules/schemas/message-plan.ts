@@ -14,6 +14,9 @@ export const MessagePlanSaveInputSchema = z
     personalText: z.string().max(PERSONAL_TEXT_COLUMN_MAX).nullable(),
     attachment: z.enum(['image', 'video', 'none']),
     giftButton: z.boolean(),
+    /** The Save the Date's own image and video (ADR 0064); null clears it. */
+    ownImageUrl: z.url().nullable(),
+    ownVideoUrl: z.url().nullable(),
     /** The Due Time, an ISO instant. Checked by the action with `dueTimeIssue`. */
     scheduledDate: z.string(),
   })

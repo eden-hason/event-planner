@@ -150,7 +150,9 @@ const STAGE_ORDER = [
   'initial_invitation',
   'confirmation',
   // The current Message Plan's Asks (ADR 0053): never on the same Event as
-  // the two above, so their place between them does not matter.
+  // the two above, so their place between them does not matter. The Save the
+  // Date comes before the Invitation (ADR 0064).
+  'save_the_date',
   'invitation',
   'follow_up',
   'phone_call',

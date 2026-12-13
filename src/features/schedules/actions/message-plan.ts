@@ -15,6 +15,7 @@ import {
   checkMessagePlanSave,
   type MessagePlanSaveError,
 } from '../utils/message-plan-save';
+import { saveTheDateOrderIssue, type SaveTheDateOrderIssue } from '../utils/save-the-date';
 import { isScheduleEditable } from '../utils/schedule-editable';
 
 export type UpdateMessagePlanScheduleState = {
@@ -30,6 +31,7 @@ export type UpdateMessagePlanScheduleState = {
     | 'not_editable'
     | 'not_current_plan'
     | 'due_time'
+    | SaveTheDateOrderIssue
     | 'failed';
 };
 
@@ -56,7 +58,7 @@ export async function updateMessagePlanSchedule(
     const { data: existing, error: fetchError } = await supabase
       .from('schedules')
       .select(
-        `status, dispatched_at, wording, personal_text, schedule_types (key, execution_kind), events (${MAPPED_EVENT_COLUMNS})`,
+        `event_id, status, dispatched_at, wording, personal_text, own_image_url, own_video_url, schedule_types (key, execution_kind), events (${MAPPED_EVENT_COLUMNS})`,
       )
       .eq('id', scheduleId)
       .single();
@@ -87,6 +89,8 @@ export async function updateMessagePlanSchedule(
     const stored = {
       wording: (existing.wording as 'kululu' | 'personal' | null) ?? null,
       personalText: existing.personal_text ?? null,
+      ownImageUrl: existing.own_image_url ?? null,
+      ownVideoUrl: existing.own_video_url ?? null,
     };
 
     const checked = checkMessagePlanSave({
@@ -118,6 +122,28 @@ export async function updateMessagePlanSchedule(
       });
       if (issue) {
         return { success: false, code: 'due_time', message: `The Due Time cannot be saved: ${issue}` };
+      }
+      // The Save the Date comes before the Invitation (ADR 0064). The
+      // database refuses it too; this says why in the Owner's words.
+      if (type.key === 'save_the_date' || type.key === 'invitation') {
+        const { data: siblings, error: siblingsError } = await supabase
+          .from('schedules')
+          .select('scheduled_date, schedule_types!inner (key)')
+          .eq('event_id', existing.event_id)
+          .in('schedule_types.key', ['save_the_date', 'invitation'])
+          .neq('id', scheduleId);
+        if (siblingsError) throw new Error(siblingsError.message);
+        const order = saveTheDateOrderIssue({
+          scheduleTypeKey: type.key,
+          scheduledDate: input.scheduledDate,
+          siblings: (siblings ?? []).map((row) => ({
+            scheduleTypeKey: embeddedOne(row.schedule_types)?.key ?? '',
+            scheduledDate: row.scheduled_date,
+          })),
+        });
+        if (order) {
+          return { success: false, code: order, message: 'The Save the Date must come before the Invitation' };
+        }
       }
       update.scheduled_date = input.scheduledDate;
     }

@@ -102,3 +102,28 @@ export async function uploadInvitationVideo(
   const result = await uploadToStorage(file, 'invitation-videos', `${eventId}/invitation-video.mp4`);
   return result.url ? { ...result, url: `${result.url}?v=${Date.now()}` } : result;
 }
+
+/**
+ * Uploads a Save the Date's own image (ADR 0064), apart from the invitation
+ * image: same bucket and folder, so the same ownership check guards it, under
+ * its own name so it never replaces the invitation image.
+ */
+export async function uploadSaveTheDateImage(
+  file: File,
+  eventId: string,
+): Promise<UploadResult> {
+  const extension = file.name.split('.').pop() || 'png';
+  return uploadToStorage(file, 'invitations', `${eventId}/save-the-date-${Date.now()}.${extension}`);
+}
+
+/**
+ * Uploads a Save the Date's own video (ADR 0064). One path per Event, as the
+ * invitation video, and versioned for the same reason.
+ */
+export async function uploadSaveTheDateVideo(
+  file: File,
+  eventId: string,
+): Promise<UploadResult> {
+  const result = await uploadToStorage(file, 'invitation-videos', `${eventId}/save-the-date.mp4`);
+  return result.url ? { ...result, url: `${result.url}?v=${Date.now()}` } : result;
+}

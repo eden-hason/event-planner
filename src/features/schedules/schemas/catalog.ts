@@ -12,7 +12,8 @@ export const SCHEDULE_TYPE_KEYS = [
   'initial_invitation',
   'confirmation',
   'advance_reminder',
-  // The current Message Plan's own types (ADR 0053, 0055).
+  // The current Message Plan's own types (ADR 0053, 0055, 0064).
+  'save_the_date',
   'invitation',
   'follow_up',
   'event_reminder',
@@ -26,6 +27,7 @@ export const SCHEDULE_TYPE_LABELS: Record<string, string> = {
   initial_invitation: 'Initial Invitation',
   confirmation: 'Confirmation',
   advance_reminder: 'Advance Reminder',
+  save_the_date: 'Save the Date',
   invitation: 'Invitation',
   follow_up: 'Follow-up',
   event_reminder: 'Event Reminder',

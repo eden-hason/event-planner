@@ -1,5 +1,5 @@
 /**
- * The 42 Message Plan templates exactly as they were submitted to Meta on
+ * The Message Plan templates. The first 42 exactly as they were submitted to Meta on
  * 2026-11-12 and 2026-11-13 (docs/design/message-plan-meta-templates.md,
  * sections 2 and 3), with the id, category and review status Meta reported on
  * 2026-11-13 (the doc's status tables).
@@ -11,6 +11,10 @@
  * handles from the Resumable Upload API; they are kept as the placeholders
  * the script substituted, since a handle is good for one submission only.
  *
+ * The last 12, the Save the Date's (ADR 0064), were submitted by API on
+ * 2026-12-13 from meta-templates.ts (docs/design/message-plan-meta-templates.md
+ * section 7), with the status Meta reported that day. Update it on approval.
+ *
  * Change this only when Meta's copy changes.
  */
 
@@ -18,10 +22,11 @@ import type { MetaTemplatePayload } from './meta-templates';
 
 export type SubmittedMetaTemplate = {
   payload: MetaTemplatePayload;
-  metaTemplateId: string;
+  /** Null until the template is submitted. */
+  metaTemplateId: string | null;
   /** The category Meta gave, which may differ from the one submitted. */
   metaCategory: 'MARKETING' | 'UTILITY';
-  status: 'APPROVED' | 'PENDING';
+  status: 'APPROVED' | 'PENDING' | 'NOT_SUBMITTED';
 };
 
 export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
@@ -1625,6 +1630,523 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
       ],
     },
     metaTemplateId: '29373795682304649',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  // ─── Save the Date (ADR 0064), not submitted yet ───────────────────────────
+  {
+    payload: {
+      name: 'save_the_date_kululu_image',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'HEADER',
+          format: 'IMAGE',
+          example: {
+            header_handle: [
+              '@@IMAGE@@',
+            ],
+          },
+        },
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\nמשפחה וחברים יקרים,\nשמחים לשתף ש{{1}} 🎉\n\n📅 {{2}}\n\nנשמח לראותכם ❤️',
+          example: {
+            body_text: [
+              [
+                'החתונה של נועה ודורון מתקרבת',
+                'יום חמישי, 12 בנובמבר 2026',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1872466360441727',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_personal_image_p1',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'HEADER',
+          format: 'IMAGE',
+          example: {
+            header_handle: [
+              '@@IMAGE@@',
+            ],
+          },
+        },
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n\nלהוספה ליומן 👇',
+          example: {
+            body_text: [
+              [
+                'דנה יקרה, אחרי שנתיים ביחד החלטנו שזה הזמן! שמרו את יום חמישי, 12 בנובמבר, כי אנחנו מתחתנים ורוצים אתכם איתנו. ההזמנה עם כל הפרטים תגיע בהמשך. בינתיים, תסמנו ביומן ואל תתכננו שום דבר אחר לערב הזה.',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1009480935176021',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_personal_image_p2',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'HEADER',
+          format: 'IMAGE',
+          example: {
+            header_handle: [
+              '@@IMAGE@@',
+            ],
+          },
+        },
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n\nלהוספה ליומן 👇',
+          example: {
+            body_text: [
+              [
+                'דנה יקרה, אחרי שנתיים ביחד החלטנו שזה הזמן! שמרו את יום חמישי, 12 בנובמבר, כי אנחנו מתחתנים ורוצים אתכם איתנו.',
+                'ההזמנה עם כל הפרטים תגיע בהמשך. בינתיים, תסמנו ביומן ואל תתכננו שום דבר אחר לערב הזה.',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1323936353588039',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_personal_image_p3',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'HEADER',
+          format: 'IMAGE',
+          example: {
+            header_handle: [
+              '@@IMAGE@@',
+            ],
+          },
+        },
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n·\n{{3}}\n\nלהוספה ליומן 👇',
+          example: {
+            body_text: [
+              [
+                'דנה יקרה, אחרי שנתיים ביחד החלטנו שזה הזמן! שמרו את יום חמישי, 12 בנובמבר, כי אנחנו מתחתנים ורוצים אתכם איתנו.',
+                'ההזמנה עם כל הפרטים תגיע בהמשך. בינתיים, תסמנו ביומן ואל תתכננו שום דבר אחר לערב הזה.',
+                'מתרגשים ומחכים לחגוג איתכם!',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1474393367563685',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_kululu_video',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'HEADER',
+          format: 'VIDEO',
+          example: {
+            header_handle: [
+              '@@VIDEO@@',
+            ],
+          },
+        },
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\nמשפחה וחברים יקרים,\nשמחים לשתף ש{{1}} 🎉\n\n📅 {{2}}\n\nנשמח לראותכם ❤️',
+          example: {
+            body_text: [
+              [
+                'החתונה של נועה ודורון מתקרבת',
+                'יום חמישי, 12 בנובמבר 2026',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1128120743609255',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_personal_video_p1',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'HEADER',
+          format: 'VIDEO',
+          example: {
+            header_handle: [
+              '@@VIDEO@@',
+            ],
+          },
+        },
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n\nלהוספה ליומן 👇',
+          example: {
+            body_text: [
+              [
+                'דנה יקרה, אחרי שנתיים ביחד החלטנו שזה הזמן! שמרו את יום חמישי, 12 בנובמבר, כי אנחנו מתחתנים ורוצים אתכם איתנו. ההזמנה עם כל הפרטים תגיע בהמשך. בינתיים, תסמנו ביומן ואל תתכננו שום דבר אחר לערב הזה.',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1894941074870847',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_personal_video_p2',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'HEADER',
+          format: 'VIDEO',
+          example: {
+            header_handle: [
+              '@@VIDEO@@',
+            ],
+          },
+        },
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n\nלהוספה ליומן 👇',
+          example: {
+            body_text: [
+              [
+                'דנה יקרה, אחרי שנתיים ביחד החלטנו שזה הזמן! שמרו את יום חמישי, 12 בנובמבר, כי אנחנו מתחתנים ורוצים אתכם איתנו.',
+                'ההזמנה עם כל הפרטים תגיע בהמשך. בינתיים, תסמנו ביומן ואל תתכננו שום דבר אחר לערב הזה.',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1638287590848343',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_personal_video_p3',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'HEADER',
+          format: 'VIDEO',
+          example: {
+            header_handle: [
+              '@@VIDEO@@',
+            ],
+          },
+        },
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n·\n{{3}}\n\nלהוספה ליומן 👇',
+          example: {
+            body_text: [
+              [
+                'דנה יקרה, אחרי שנתיים ביחד החלטנו שזה הזמן! שמרו את יום חמישי, 12 בנובמבר, כי אנחנו מתחתנים ורוצים אתכם איתנו.',
+                'ההזמנה עם כל הפרטים תגיע בהמשך. בינתיים, תסמנו ביומן ואל תתכננו שום דבר אחר לערב הזה.',
+                'מתרגשים ומחכים לחגוג איתכם!',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1034790863016307',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_kululu',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\nמשפחה וחברים יקרים,\nשמחים לשתף ש{{1}} 🎉\n\n📅 {{2}}\n\nנשמח לראותכם ❤️',
+          example: {
+            body_text: [
+              [
+                'החתונה של נועה ודורון מתקרבת',
+                'יום חמישי, 12 בנובמבר 2026',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1961501551499880',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_personal_p1',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n\nלהוספה ליומן 👇',
+          example: {
+            body_text: [
+              [
+                'דנה יקרה, אחרי שנתיים ביחד החלטנו שזה הזמן! שמרו את יום חמישי, 12 בנובמבר, כי אנחנו מתחתנים ורוצים אתכם איתנו. ההזמנה עם כל הפרטים תגיע בהמשך. בינתיים, תסמנו ביומן ואל תתכננו שום דבר אחר לערב הזה.',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '2395057864587151',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_personal_p2',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n\nלהוספה ליומן 👇',
+          example: {
+            body_text: [
+              [
+                'דנה יקרה, אחרי שנתיים ביחד החלטנו שזה הזמן! שמרו את יום חמישי, 12 בנובמבר, כי אנחנו מתחתנים ורוצים אתכם איתנו.',
+                'ההזמנה עם כל הפרטים תגיע בהמשך. בינתיים, תסמנו ביומן ואל תתכננו שום דבר אחר לערב הזה.',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1664981701407894',
+    metaCategory: 'MARKETING',
+    status: 'PENDING',
+  },
+  {
+    payload: {
+      name: 'save_the_date_personal_p3',
+      language: 'he',
+      category: 'MARKETING',
+      components: [
+        {
+          type: 'BODY',
+          text: 'שמרו את התאריך 🗓️\n\n{{1}}\n·\n{{2}}\n·\n{{3}}\n\nלהוספה ליומן 👇',
+          example: {
+            body_text: [
+              [
+                'דנה יקרה, אחרי שנתיים ביחד החלטנו שזה הזמן! שמרו את יום חמישי, 12 בנובמבר, כי אנחנו מתחתנים ורוצים אתכם איתנו.',
+                'ההזמנה עם כל הפרטים תגיע בהמשך. בינתיים, תסמנו ביומן ואל תתכננו שום דבר אחר לערב הזה.',
+                'מתרגשים ומחכים לחגוג איתכם!',
+              ],
+            ],
+          },
+        },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            {
+              type: 'URL',
+              text: 'הוספה ליומן',
+              url: 'https://kulu-lu.com/s/{{1}}',
+              example: [
+                'https://kulu-lu.com/s/aB3xY9',
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    metaTemplateId: '1087206624424492',
     metaCategory: 'MARKETING',
     status: 'PENDING',
   },

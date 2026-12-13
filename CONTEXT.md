@@ -258,8 +258,33 @@ follows the day it is sent: sent on the Event day it speaks of "today", sent ear
 names the Event's weekday and date. Which wording a Guest gets is never chosen, only the
 day is.
 
+A fifth Schedule Type, the **Save the Date**, comes before the Invitation when an Event has
+one. No Event is seeded with it.
+
 _Avoid_: Confirmation (for either stage - the Invitation asks too), Initial Invitation,
 Advance Reminder, day-before reminder, chase-up
+
+## Save the Date
+
+A message telling Guests that the Event is coming and when, sent before the **Invitation**.
+It is not an **Ask**: it carries no RSVP buttons, nothing is answered from it, and no
+Follow-up chases it. Asking stays the Invitation's job, so the Invitation is still the first
+Ask and still always asks.
+
+On the current **Message Plan** it is a Schedule Type of its own, never seeded: an Operator
+adds it as an **Extra Schedule**, and from then on the Owner dates and writes it like any
+other Schedule. An Event has at most one, and it always comes before the Invitation: it can
+be added only while the Invitation is unsent, it cannot be dated after the Invitation, and
+it expires if the Invitation goes out first. On the Classic Message Plan the same role was
+played by the non-asking Initial Invitation.
+
+It goes to every Guest who has not declined. Its Kululu Wording names the Event and its
+date, never the venue, even when one is set: an Owner who wants the venue says so in a
+Personal Message. It carries its own image or video, apart from the Event's invitation
+image and video, and one button that adds the Event to the Guest's calendar.
+
+_Avoid_: Initial Invitation (the Classic Schedule Type), pre-invitation, announcement,
+teaser
 
 ## Due Time
 
@@ -441,7 +466,7 @@ The SMS Rendition says exactly what the WhatsApp one says, word for word, Wrappe
 included; each button becomes a link line instead (the RSVP link on an Ask, navigation and
 gift on the Event Reminder, gift on the Thank You). It is never written separately. What
 an Ask attaches, the image or the video, an SMS Guest sees on the page its RSVP link
-opens. Events on the **Classic Message Plan** keep their separately written SMS text.
+opens; what a Save the Date attaches, on the page its calendar link line opens. Events on the **Classic Message Plan** keep their separately written SMS text.
 
 Which Rendition a Guest actually receives is a delivery matter, not an authoring one:
 WhatsApp is always attempted first, and the SMS Rendition is what an **SMS Fallback**

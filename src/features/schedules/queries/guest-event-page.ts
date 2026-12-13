@@ -92,3 +92,43 @@ export async function getGuestEventPageEvent(
     invitationVideoUrl: data.invitation_video_url?.trim() || null,
   };
 }
+
+/**
+ * What the save-the-date page (/s) shows above the details on an Event on the
+ * current Message Plan (ADR 0064): its Save the Date's own image or video, as
+ * the message attached it, or nothing. Null on a Classic Event, or a current
+ * one with no Save the Date, which keep the page as it was.
+ *
+ * Read through the same public short code and service role as the rest of the
+ * page, and the same rule: the columns named, never the row.
+ */
+export type SaveTheDatePageMedia = {
+  media: { type: 'image' | 'video'; url: string } | null;
+};
+
+export async function getSaveTheDatePageMedia(
+  code: string,
+): Promise<SaveTheDatePageMedia | null> {
+  const supabase = createServiceClient();
+  const { data: event, error } = await supabase
+    .from('events')
+    .select('id, message_plan')
+    .eq('short_code', code)
+    .maybeSingle();
+  if (error || !event || event.message_plan !== 'current') return null;
+
+  const { data: schedule, error: scheduleError } = await supabase
+    .from('schedules')
+    .select('attachment, own_image_url, own_video_url, schedule_types!inner (key)')
+    .eq('event_id', event.id)
+    .eq('schedule_types.key', 'save_the_date')
+    .limit(1)
+    .maybeSingle();
+  if (scheduleError || !schedule) return null;
+
+  const image = schedule.own_image_url?.trim();
+  const video = schedule.own_video_url?.trim();
+  if (schedule.attachment === 'image' && image) return { media: { type: 'image', url: image } };
+  if (schedule.attachment === 'video' && video) return { media: { type: 'video', url: video } };
+  return { media: null };
+}

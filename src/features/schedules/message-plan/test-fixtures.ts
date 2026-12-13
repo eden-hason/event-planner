@@ -51,6 +51,7 @@ export const LINKS: MessageLinks = {
   rsvp: 'https://kulu-lu.com/c/tok123',
   navigation: 'https://kulu-lu.com/nav/aB3xY9',
   gift: 'https://kulu-lu.com/r/aB3xY9',
+  saveTheDate: 'https://kulu-lu.com/s/aB3xY9',
 };
 
 export const TOKEN = 'tok123';

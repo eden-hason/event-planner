@@ -8,10 +8,10 @@ import {
   type MessageShape,
 } from './shape';
 
-test('every shape has its own template name, 42 in all', () => {
+test('every shape has its own template name, 54 in all', () => {
   const names = allShapes().map(templateNameFor);
-  assert.equal(names.length, 42);
-  assert.equal(new Set(names).size, 42);
+  assert.equal(names.length, 54);
+  assert.equal(new Set(names).size, 54);
 });
 
 test('the name follows {stage}_{wording}[_header][_day][_tables][_gift][_p{n}]', () => {

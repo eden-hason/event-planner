@@ -8,9 +8,15 @@ import {
 import { eventReminderStage } from './event-reminder';
 import { followUpStage } from './follow-up';
 import { invitationStage } from './invitation';
+import { saveTheDateStage } from './save-the-date';
 import { thankYouStage } from './thank-you';
 import type { StageDefinition, TemplateCategory } from './types';
 
+export {
+  saveTheDateStage,
+  SAVE_THE_DATE_KULULU_BODY,
+  SAVE_THE_DATE_WRAPPER,
+} from './save-the-date';
 export {
   invitationStage,
   INVITATION_KULULU_BODY,
@@ -36,6 +42,7 @@ export type { StageDefinition, TemplateCategory } from './types';
 
 /** Every stage's definition, by stage. */
 const STAGE_DEFINITIONS = {
+  save_the_date: saveTheDateStage,
   invitation: invitationStage,
   follow_up: followUpStage,
   event_reminder: eventReminderStage,
@@ -59,6 +66,8 @@ export function bodyFor(shape: MessageShape): readonly BodyPart[] {
     );
   }
   switch (shape.stage) {
+    case 'save_the_date':
+      return saveTheDateStage.kululuBody(shape);
     case 'invitation':
       return invitationStage.kululuBody(shape);
     case 'follow_up':
@@ -73,6 +82,8 @@ export function bodyFor(shape: MessageShape): readonly BodyPart[] {
 /** A shape's buttons, in Meta's index order. */
 export function buttonsFor(shape: MessageShape): readonly MessageButton[] {
   switch (shape.stage) {
+    case 'save_the_date':
+      return saveTheDateStage.buttons(shape);
     case 'invitation':
       return invitationStage.buttons(shape);
     case 'follow_up':

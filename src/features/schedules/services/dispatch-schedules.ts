@@ -75,14 +75,23 @@ const HOUR_MS = 3_600_000;
  * Reminder telling 200 people where to sit at a wedding that ended last night
  * is the genuinely harmful case. A Thank You is excepted - it is *meant* to go
  * out after the Event.
+ *
+ * A Save the Date also expires once its Event's Invitation has gone out: it
+ * announces what the Invitation then says, so after it, it is wrong rather
+ * than late (ADR 0064). `invitationSent` is read only for that type.
  */
 export function expiryReason(params: {
   schedule: Pick<ScheduleApp, 'scheduledDate' | 'scheduleTypeKey'>;
   eventDate: string | null;
   now: Date;
   maxLatenessHours: number;
+  invitationSent?: boolean;
 }): string | null {
   const { schedule, eventDate, now, maxLatenessHours } = params;
+
+  if (schedule.scheduleTypeKey === SAVE_THE_DATE_TYPE_KEY && params.invitationSent) {
+    return 'The Invitation has already gone out';
+  }
 
   if (eventDate && schedule.scheduleTypeKey !== 'post_event') {
     // event_date is a calendar date at 00:00 UTC. The Event is over once that
@@ -104,6 +113,28 @@ export function expiryReason(params: {
   }
 
   return null;
+}
+
+const SAVE_THE_DATE_TYPE_KEY = 'save_the_date';
+
+/**
+ * Whether an Event's Invitation has gone out or is under way (claimed). Read
+ * only for a Save the Date; null when it cannot be read, so the caller fails
+ * and retries rather than guessing.
+ */
+async function loadInvitationSent(
+  supabase: SupabaseClient,
+  eventId: string,
+): Promise<boolean | null> {
+  const { data, error } = await supabase
+    .from('schedules')
+    .select('id, status, sent_at, dispatched_at, schedule_types!inner (key)')
+    .eq('event_id', eventId)
+    .eq('schedule_types.key', 'invitation');
+  if (error) return null;
+  return (data ?? []).some(
+    (row) => row.status === 'sent' || row.sent_at !== null || row.dispatched_at !== null,
+  );
 }
 
 export type DispatchLogRow = { outcome: DispatchOutcome; attemptedAt: string };
@@ -232,11 +263,18 @@ async function dispatchOne(
 
   // 1. Expire? Checked before the claim, so an expired Schedule is never
   //    marked dispatched on its way to being abandoned.
+  let invitationSent = false;
+  if (schedule.scheduleTypeKey === SAVE_THE_DATE_TYPE_KEY) {
+    const sent = await loadInvitationSent(supabase, event.id);
+    if (sent === null) return fail('Could not check whether the Invitation went out - will retry');
+    invitationSent = sent;
+  }
   const expired = expiryReason({
     schedule,
     eventDate: event.eventDate,
     now,
     maxLatenessHours: config.scheduleMaxLatenessHours,
+    invitationSent,
   });
   if (expired) {
     const { error } = await supabase

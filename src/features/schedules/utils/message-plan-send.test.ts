@@ -34,6 +34,8 @@ test('a parsed Schedule becomes the renderer’s Schedule, the Due Time as sched
       personalText: null,
       attachment: null,
       giftButton: null,
+      ownImageUrl: null,
+      ownVideoUrl: null,
       scheduledFor: null,
     },
   );

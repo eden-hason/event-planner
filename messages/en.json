@@ -1733,6 +1733,7 @@
           "initial_invitation": "Initial Invitation",
           "confirmation": "RSVP Confirmation",
           "advance_reminder": "Advance Reminder",
+          "save_the_date": "Save the Date",
           "invitation": "Invitation",
           "follow_up": "Follow-up",
           "event_reminder": "Event Reminder",
@@ -1908,6 +1909,7 @@
       "initial_invitation": "Initial Invitation",
       "confirmation": "RSVP Confirmation",
       "advance_reminder": "Advance Reminder",
+      "save_the_date": "Save the Date",
       "invitation": "Invitation",
       "follow_up": "Follow-up",
       "event_reminder": "Event Reminder",
@@ -2247,6 +2249,7 @@
           "label": "A fixed Kululu line"
         },
         "placeholder": {
+          "save_the_date": "Save the date! We are getting married and want you with us",
           "invitation": "After years of dreaming, it is time to celebrate with you",
           "follow_up": "We have not heard from you yet, and would love to know if you are coming",
           "event_reminder": "Today is the day! Can't wait to see you",
@@ -2298,6 +2301,32 @@
         "change": "Change in event details",
         "help": "The image, the video and what each message attaches are chosen in event details"
       },
+      "saveTheDateMedia": {
+        "cardTitle": "What is attached",
+        "options": {
+          "image": "Image",
+          "video": "Video",
+          "none": "No attachment"
+        },
+        "help": "The image or video goes only with the Save the Date and does not replace the invitation image",
+        "uploadImage": "Upload an image",
+        "uploadVideo": "Upload a video",
+        "imageHint": "JPG, PNG or WEBP up to {max}",
+        "videoHint": "MP4 up to {max}",
+        "uploading": "Uploading the file",
+        "uploaded": "File uploaded",
+        "uploadedHint": "Shown in the message preview",
+        "replace": "Replace",
+        "remove": "Remove",
+        "failed": "The upload failed",
+        "tooLarge": "{name} is {size}, the limit is {max}",
+        "wrongType": "{name} is not a supported file type",
+        "pickAnother": "Pick another file",
+        "saving": "Saving",
+        "saved": "Saved",
+        "saveFailed": "Saving failed",
+        "missing": "No file uploaded yet, so the message goes without an attachment"
+      },
       "gift": {
         "cardTitle": "Gift button",
         "label": "Add a send-a-gift button",
@@ -2345,7 +2374,10 @@
           "not_found": "The message was not found",
           "not_editable": "This message can no longer be changed",
           "not_current_plan": "This message cannot be saved",
-          "due_time": "This send time cannot be saved"
+          "due_time": "This send time cannot be saved",
+          "save_the_date_after_invitation": "The Save the Date has to go out before the Invitation",
+          "invitation_before_save_the_date": "The Invitation has to go out after the Save the Date",
+          "media_not_offered": "This message has no image or video of its own"
         }
       }
     }
