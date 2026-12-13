@@ -85,9 +85,14 @@ describe('conversionRejection', () => {
 });
 
 describe('deletionRejection', () => {
-  it('on the current Message Plan deletes only an unsent Follow-up', () => {
+  it('on the current Message Plan deletes only an unsent Follow-up or Save the Date', () => {
     const current = { ...invitation, messagePlan: 'current' as const };
     assert.equal(deletionRejection({ ...current, scheduleTypeKey: 'follow_up' }), null);
+    assert.equal(deletionRejection({ ...current, scheduleTypeKey: 'save_the_date' }), null);
+    assert.notEqual(
+      deletionRejection({ ...current, scheduleTypeKey: 'save_the_date', status: 'sent' }),
+      null,
+    );
     for (const key of ['invitation', 'event_reminder', 'post_event']) {
       assert.notEqual(deletionRejection({ ...current, scheduleTypeKey: key }), null, key);
     }

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import {
   IconBell,
   IconCalendarClock,
+  IconCalendarHeart,
   IconCalendarEvent,
   IconHeart,
   IconMail,
@@ -47,6 +48,7 @@ const TYPE_ICONS: Record<ScheduleTypeKey, ScheduleTypeIcon> = {
   initial_invitation: IconMail,
   confirmation: IconUserCheck,
   advance_reminder: IconCalendarClock,
+  save_the_date: IconCalendarHeart,
   invitation: IconMail,
   follow_up: IconUserCheck,
   event_reminder: IconBell,

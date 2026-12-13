@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import {
   IconBell,
   IconCalendarClock,
+  IconCalendarHeart,
   IconCheck,
   IconChevronDown,
   IconCopy,
@@ -63,6 +64,7 @@ const TYPE_ICONS: Record<ScheduleTypeKey, React.ComponentType<IconProps>> = {
   initial_invitation: IconMail,
   confirmation: IconUserCheck,
   advance_reminder: IconCalendarClock,
+  save_the_date: IconCalendarHeart,
   invitation: IconMail,
   follow_up: IconUserCheck,
   event_reminder: IconBell,

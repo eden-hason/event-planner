@@ -23,8 +23,11 @@ export function isMessagePlan(value: unknown): value is MessagePlan {
   return value === 'classic' || value === 'current';
 }
 
-/** The current plan's own Schedule Types, both Asks; it shares event_reminder and post_event. */
-const CURRENT_PLAN_ONLY_TYPE_KEYS: readonly string[] = ['invitation', 'follow_up'];
+/**
+ * The current plan's own Schedule Types: the two Asks and the Save the Date
+ * (ADR 0064). It shares event_reminder and post_event.
+ */
+const CURRENT_PLAN_ONLY_TYPE_KEYS: readonly string[] = ['save_the_date', 'invitation', 'follow_up'];
 
 /**
  * Whether a Schedule Type is an **Ask**: a message a Guest answers from, with

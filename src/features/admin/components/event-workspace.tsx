@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AddFollowUpDialog } from './add-follow-up-dialog';
+import { AddSaveTheDateDialog } from './add-save-the-date-dialog';
 import { AddAdvanceReminderDialog } from './add-advance-reminder-dialog';
 import { AddCallRoundDialog } from './add-call-round-dialog';
 import { LateGuestsDialog } from './late-guests-dialog';
@@ -376,6 +377,16 @@ export async function EventOutreachBand({ eventId }: { eventId: string }) {
       !rows.some((row) => row.scheduleTypeKey === 'advance_reminder')
         ? event.eventDate
         : null;
+    // One per Event, and only while the Invitation has not gone out (ADR 0064).
+    // The action checks a claimed Invitation too, which the timeline cannot see.
+    const offersSaveTheDate =
+      onMessagePlan &&
+      event.status === 'published' &&
+      !!event.eventDate &&
+      !rows.some((row) => row.scheduleTypeKey === 'save_the_date') &&
+      !rows.some(
+        (row) => row.scheduleTypeKey === 'invitation' && (row.status === 'sent' || !!row.sentAt),
+      );
     return (
       <Band
         id="outreach-timeline"
@@ -396,6 +407,7 @@ export async function EventOutreachBand({ eventId }: { eventId: string }) {
             {advanceReminderEventDate && (
               <AddAdvanceReminderDialog eventId={event.id} eventDate={advanceReminderEventDate} />
             )}
+            {offersSaveTheDate && <AddSaveTheDateDialog eventId={event.id} />}
             {/* An Extra Schedule on the current plan is one more Follow-up. */}
             {onMessagePlan && event.status === 'published' && event.eventDate && (
               <AddFollowUpDialog eventId={event.id} />

@@ -12,7 +12,8 @@ import { nudgeWorker } from '@/features/schedules/services/nudge-worker';
 import type { Location } from '@/features/events/schemas';
 import { VENUE_NAME_MAX } from '../utils/venue';
 import { extraFollowUpRejection, extraFollowUpRow } from '../utils/extra-follow-up';
-import { FOLLOW_UP_MESSAGE } from '../utils/labels';
+import { extraSaveTheDateRejection, extraSaveTheDateRow } from '../utils/extra-save-the-date';
+import { FOLLOW_UP_MESSAGE, SAVE_THE_DATE_MESSAGE } from '../utils/labels';
 import { advanceReminderPlanRejection } from '../utils/message-plan';
 import {
   conversionRejection,
@@ -414,6 +415,75 @@ export async function addFollowUpAdmin(eventId: string): Promise<EventControlRes
     return { success: true, message: `נוסף ${FOLLOW_UP_MESSAGE} - בעלי האירוע יקבעו לו מועד` };
   } catch (error) {
     console.error('addFollowUpAdmin failed:', error);
+    return { success: false, message: 'לא הצלחנו להוסיף את ההודעה' };
+  }
+}
+
+/**
+ * Adds a Save the Date to an Event on the current Message Plan, the Extra an
+ * Operator sells for it (ADR 0064): one per Event, only while the Invitation
+ * has not gone out, undated for the Owner to date and write. The database
+ * refuses a second one or one after the Invitation too; this says why first.
+ */
+export async function addSaveTheDateAdmin(eventId: string): Promise<EventControlResult> {
+  await assertAdmin();
+  try {
+    const supabase = createServiceClient();
+    const [eventResult, typeResult, schedulesResult] = await Promise.all([
+      supabase
+        .from('events')
+        .select('status, event_date, can_create_schedules, message_plan')
+        .eq('id', eventId)
+        .maybeSingle(),
+      supabase.from('schedule_types').select('id').eq('key', 'save_the_date').maybeSingle(),
+      supabase
+        .from('schedules')
+        .select('status, sent_at, dispatched_at, schedule_types!inner (key)')
+        .eq('event_id', eventId)
+        .in('schedule_types.key', ['save_the_date', 'invitation']),
+    ]);
+    if (eventResult.error) throw new Error(eventResult.error.message);
+    if (typeResult.error) throw new Error(typeResult.error.message);
+    if (schedulesResult.error) throw new Error(schedulesResult.error.message);
+    const row = eventResult.data;
+    if (!row) return { success: false, message: 'האירוע לא נמצא' };
+    if (!typeResult.data) {
+      console.error('addSaveTheDateAdmin: save_the_date is missing from schedule_types');
+      return { success: false, message: `אין בקטלוג ${SAVE_THE_DATE_MESSAGE}` };
+    }
+
+    const event = {
+      status: row.status,
+      eventDate: row.event_date,
+      messagePlan: parseMessagePlan(row.message_plan),
+      canCreateSchedules: row.can_create_schedules ?? false,
+    };
+    const schedules = (schedulesResult.data ?? []).map((schedule) => {
+      const type = schedule.schedule_types as { key: string } | { key: string }[] | null;
+      return {
+        scheduleTypeKey: (Array.isArray(type) ? type[0]?.key : type?.key) ?? '',
+        status: schedule.status,
+        sentAt: schedule.sent_at,
+        dispatchedAt: schedule.dispatched_at,
+      };
+    });
+    const rejection = extraSaveTheDateRejection(event, schedules);
+    if (rejection) return { success: false, message: rejection };
+
+    const { error } = await supabase.from('schedules').insert({
+      event_id: eventId,
+      schedule_type_id: typeResult.data.id,
+      ...extraSaveTheDateRow(event),
+    });
+    if (error) {
+      console.error('addSaveTheDateAdmin failed:', error);
+      return { success: false, message: 'לא הצלחנו להוסיף את ההודעה' };
+    }
+
+    revalidateOutreach(eventId);
+    return { success: true, message: `נוספה ${SAVE_THE_DATE_MESSAGE} - בעלי האירוע יקבעו לה מועד` };
+  } catch (error) {
+    console.error('addSaveTheDateAdmin failed:', error);
     return { success: false, message: 'לא הצלחנו להוסיף את ההודעה' };
   }
 }

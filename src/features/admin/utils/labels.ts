@@ -36,6 +36,8 @@ const SCHEDULE_TYPE_NAMES: Record<string, string> = {
   // the Owner's screens name it, so Operator and Owner say the same thing.
   invitation: 'הזמנה',
   follow_up: 'אישור הגעה חוזר',
+  // Before the Invitation, added by an Operator only (ADR 0064).
+  save_the_date: 'שמירת תאריך',
 };
 
 /**
@@ -45,6 +47,10 @@ const SCHEDULE_TYPE_NAMES: Record<string, string> = {
  */
 export const FOLLOW_UP_MESSAGE = SCHEDULE_TYPE_NAMES.follow_up;
 export const ADD_FOLLOW_UP_LABEL = `הוספת ${FOLLOW_UP_MESSAGE}`;
+
+/** The Save the Date as a noun ("שמירת תאריך", feminine) and the action that adds one. */
+export const SAVE_THE_DATE_MESSAGE = SCHEDULE_TYPE_NAMES.save_the_date;
+export const ADD_SAVE_THE_DATE_LABEL = `הוספת ${SAVE_THE_DATE_MESSAGE}`;
 
 export function eventTypeName(key: string | null | undefined, fallback?: string | null): string {
   return (key && EVENT_TYPE_NAMES[key]) || fallback || 'אירוע';

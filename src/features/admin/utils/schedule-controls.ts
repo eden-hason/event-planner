@@ -1,5 +1,5 @@
 import type { MessagePlan } from '@/features/schedules/utils/message-plan-kind';
-import { FOLLOW_UP_MESSAGE } from './labels';
+import { FOLLOW_UP_MESSAGE, SAVE_THE_DATE_MESSAGE } from './labels';
 
 /**
  * What an Operator may still change on a Schedule from the Back Office, and why
@@ -90,6 +90,9 @@ export function conversionRejection(schedule: ScheduleControlState): string | nu
  */
 const DELETABLE_TYPE_KEYS = new Set(['initial_invitation', 'advance_reminder', 'event_reminder']);
 
+/** On the current plan, the Extras: a Follow-up (ADR 0053) and a Save the Date (ADR 0064). */
+const CURRENT_PLAN_DELETABLE_TYPE_KEYS = new Set(['follow_up', 'save_the_date']);
+
 /**
  * Why this Schedule cannot be deleted, or null when it can. Only a deletable
  * type that has not gone out: deleting a Schedule cascades its Deliveries and
@@ -100,9 +103,11 @@ const DELETABLE_TYPE_KEYS = new Set(['initial_invitation', 'advance_reminder', '
 export function deletionRejection(schedule: ScheduleControlState): string | null {
   if (schedule.messagePlan === 'current') {
     // The current plan's shape is fixed (ADR 0053): one Invitation, one
-    // Reminder, one Thank You. Only a Follow-up may go - an Extra Schedule
-    // granted by mistake, or one the Event does not need.
-    if (schedule.scheduleTypeKey !== 'follow_up') return `אפשר למחוק רק ${FOLLOW_UP_MESSAGE}`;
+    // Reminder, one Thank You. Only an Extra may go - a Follow-up or a Save
+    // the Date (ADR 0064) granted by mistake, or one the Event does not need.
+    if (!CURRENT_PLAN_DELETABLE_TYPE_KEYS.has(schedule.scheduleTypeKey)) {
+      return `אפשר למחוק רק ${FOLLOW_UP_MESSAGE} או ${SAVE_THE_DATE_MESSAGE}`;
+    }
   } else if (!DELETABLE_TYPE_KEYS.has(schedule.scheduleTypeKey)) {
     return 'אפשר למחוק רק הזמנה ראשונית או תזכורת';
   }

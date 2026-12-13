@@ -9,8 +9,7 @@
 import { addCalendarDays } from '@/lib/date-time';
 
 import {
-  FOLLOW_UP_ATTACHMENTS,
-  INVITATION_ATTACHMENTS,
+  attachmentsOffered,
   characterCount,
   effectiveAttachment,
   fillValue,
@@ -19,6 +18,8 @@ import {
   messageFieldsFor,
   parsePersonalText,
   type Attachment,
+  type AttachmentStage,
+  type MediaSource,
   type MessageFieldKey,
   type MessagePlanEvent,
   type MessagePlanGuestTable,
@@ -58,20 +59,19 @@ type AttachmentOption = {
 };
 
 /**
- * The attachments an Ask offers, in order, each saying whether the Event has
- * it. The Follow-up never offers the video. Availability is the renderer's
- * own rule (`effectiveAttachment`), so the card never offers what the send
- * would drop.
+ * The attachments a stage offers, in order, each saying whether its file is
+ * there: the Event's for an Ask, the Schedule's own for the Save the Date
+ * (`mediaSourceFor`). The Follow-up never offers the video. Availability is
+ * the renderer's own rule (`effectiveAttachment`), so the card never offers
+ * what the send would drop.
  */
 export function attachmentOptions(
-  stage: 'invitation' | 'follow_up',
-  event: Pick<MessagePlanEvent, 'invitations' | 'invitationVideoUrl'>,
+  stage: AttachmentStage,
+  source: MediaSource,
 ): AttachmentOption[] {
-  const offered: readonly Attachment[] =
-    stage === 'invitation' ? INVITATION_ATTACHMENTS : FOLLOW_UP_ATTACHMENTS;
-  return offered.map((value) => ({
+  return attachmentsOffered(stage).map((value) => ({
     value,
-    available: value === 'none' || effectiveAttachment(stage, value, event) === value,
+    available: value === 'none' || effectiveAttachment(stage, value, source) === value,
   }));
 }
 

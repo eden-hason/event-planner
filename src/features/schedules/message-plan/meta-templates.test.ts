@@ -23,9 +23,9 @@ const buttons = (t: MetaTemplatePayload) =>
   t.components.find((c) => c.type === 'BUTTONS');
 const variableCount = (text: string) => text.match(/\{\{\d+\}\}/g)?.length ?? 0;
 
-test('there are exactly 42 templates, the same 42 names as were submitted', () => {
-  assert.equal(built.length, 42);
-  assert.equal(SUBMITTED_META_TEMPLATES.length, 42);
+test('there are exactly 54 templates, the same 54 names as are recorded', () => {
+  assert.equal(built.length, 54);
+  assert.equal(SUBMITTED_META_TEMPLATES.length, 54);
   assert.deepEqual(
     built.map((t) => t.name).sort(),
     [...submitted.keys()].sort(),

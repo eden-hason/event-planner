@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { serialisePersonalText } from '../message-plan';
+import { eventMedia, mediaSourceFor, serialisePersonalText } from '../message-plan';
 import { weddingEvent } from '../message-plan/test-fixtures';
 import {
   SAMPLE_PREVIEW_ID,
@@ -36,13 +36,13 @@ test('a Schedule sends its Personal Message only when it is chosen and not blank
 });
 
 test('an Invitation offers image, video and none, each only when the Event has it', () => {
-  assert.deepEqual(attachmentOptions('invitation', weddingEvent()), [
+  assert.deepEqual(attachmentOptions('invitation', eventMedia(weddingEvent())), [
     { value: 'image', available: true },
     { value: 'video', available: true },
     { value: 'none', available: true },
   ]);
   assert.deepEqual(
-    attachmentOptions('invitation', weddingEvent({ invitations: null, invitationVideoUrl: null })),
+    attachmentOptions('invitation', eventMedia(weddingEvent({ invitations: null, invitationVideoUrl: null }))),
     [
       { value: 'image', available: false },
       { value: 'video', available: false },
@@ -53,13 +53,27 @@ test('an Invitation offers image, video and none, each only when the Event has i
 
 test('a Follow-up never offers the video', () => {
   assert.deepEqual(
-    attachmentOptions('follow_up', weddingEvent()).map((option) => option.value),
+    attachmentOptions('follow_up', eventMedia(weddingEvent())).map((option) => option.value),
     ['image', 'none'],
   );
 });
 
+test('a Save the Date offers its own image, video and none, never the Event\'s', () => {
+  assert.deepEqual(
+    attachmentOptions(
+      'save_the_date',
+      mediaSourceFor('save_the_date', { ownImageUrl: 'https://cdn.test/std.jpg', ownVideoUrl: null }, weddingEvent()),
+    ),
+    [
+      { value: 'image', available: true },
+      { value: 'video', available: false },
+      { value: 'none', available: true },
+    ],
+  );
+});
+
 test('an attachment link that does not parse is not offered', () => {
-  const [image] = attachmentOptions('invitation', weddingEvent({ invitations: { imageUrl: 'not a url' } }));
+  const [image] = attachmentOptions('invitation', eventMedia(weddingEvent({ invitations: { imageUrl: 'not a url' } })));
   assert.equal(image.available, false);
 });
 

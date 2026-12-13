@@ -23,6 +23,11 @@ const SITE_URL =
 // downloads tray there rather than in the calendar. Everything else - iOS
 // above all - gets the .ics inline, which Safari opens straight into the
 // "Add to Calendar" sheet, and which Outlook and desktop calendars import.
+//
+// `?as=google` or `?as=ics` picks one regardless of the phone: the Save the
+// Date's page (/s) offers both as buttons (ADR 0064), since the guess above
+// fails inside WhatsApp's in-app browser. Classic's save_the_date_1 button
+// still links here with no choice.
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ code: string }> },
@@ -63,8 +68,9 @@ export async function GET(
     return NextResponse.redirect(SITE_URL, { status: 302 });
   }
 
+  const as = new URL(request.url).searchParams.get('as');
   const userAgent = request.headers.get('user-agent') ?? '';
-  if (/android/i.test(userAgent)) {
+  if (as === 'google' || (as !== 'ics' && /android/i.test(userAgent))) {
     return NextResponse.redirect(toGoogleCalendarUrl(entry), { status: 302 });
   }
 

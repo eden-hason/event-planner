@@ -52,7 +52,7 @@ export type MessagePlanGuest = {
  * that is gone, which the renderer falls back from rather than trusting.
  */
 export type MessagePlanSchedule = {
-  /** The Schedule Type key: invitation, follow_up, event_reminder or post_event. */
+  /** The Schedule Type key: save_the_date, invitation, follow_up, event_reminder or post_event. */
   scheduleTypeKey: string;
   wording: Wording | null;
   personalText: string | null;
@@ -60,6 +60,9 @@ export type MessagePlanSchedule = {
   attachment: Attachment | null;
   /** Reminder and Thank You only; null on the Asks. */
   giftButton: boolean | null;
+  /** Save the Date only: its own image and video, apart from the Event's (ADR 0064). */
+  ownImageUrl?: string | null;
+  ownVideoUrl?: string | null;
   /** The Due Time, an ISO instant. The Reminder's wording follows its day. */
   scheduledFor: string | null;
 };
@@ -76,4 +79,6 @@ export type MessageLinks = {
   navigation: string | null;
   /** `/r/<short code>`, where the WhatsApp gift button goes. */
   gift: string | null;
+  /** `/s/<short code>`, the Save the Date's page: its button on WhatsApp, its link line on SMS. */
+  saveTheDate: string | null;
 };

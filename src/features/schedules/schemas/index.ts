@@ -157,6 +157,9 @@ export const ScheduleDbSchema = z.object({
   personal_text: z.string().nullable().optional(),
   attachment: z.enum(['image', 'video', 'none']).nullable().optional(),
   gift_button: z.boolean().nullable().optional(),
+  // The Save the Date's own image and video (ADR 0064), null on every other type.
+  own_image_url: z.string().nullable().optional(),
+  own_video_url: z.string().nullable().optional(),
   created_at: z.string(),
   updated_at: z.string(),
   schedule_types: z.object({
@@ -193,6 +196,8 @@ export const ScheduleDbToAppSchema = ScheduleDbSchema.transform((db) => ({
   personalText: db.personal_text ?? null,
   attachment: db.attachment ?? null,
   giftButton: db.gift_button ?? null,
+  ownImageUrl: db.own_image_url ?? null,
+  ownVideoUrl: db.own_video_url ?? null,
   createdAt: db.created_at,
   updatedAt: db.updated_at,
 }));

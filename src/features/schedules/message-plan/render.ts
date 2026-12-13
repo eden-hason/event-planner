@@ -49,6 +49,7 @@ import {
   bodyVariables,
   fillBody,
   type MessageButton,
+  type SmsLinkKey,
 } from './message-parts';
 import {
   PERSONAL_TEXT_MAX_PARAGRAPHS,
@@ -57,12 +58,13 @@ import {
   parsePersonalText,
 } from './personal-text';
 import {
-  FOLLOW_UP_ATTACHMENTS,
-  INVITATION_ATTACHMENTS,
+  attachmentsOffered,
+  isAttachmentStage,
   shapeHeader,
   stageOfScheduleType,
   templateNameFor,
   type Attachment,
+  type AttachmentStage,
   type FollowUpAttachment,
   type InvitationAttachment,
   type MessageShape,
@@ -78,7 +80,7 @@ import type {
 } from './types';
 
 export type RenderRefusal =
-  /** The Schedule Type is not one of the current plan's four. */
+  /** The Schedule Type is not one of the current plan's stages. */
   | { reason: 'not_a_message_plan_stage'; scheduleTypeKey: string }
   /** Event details the message names and the Event does not have. */
   | { reason: 'missing_details'; details: MissingDetail[] }
@@ -144,49 +146,73 @@ function validUrl(value: string | null | undefined): string | null {
   }
 }
 
-/** What an attachment is read from: the Event's image and video. */
-type AttachmentSource = Pick<MessagePlanEvent, 'invitations' | 'invitationVideoUrl'>;
+/**
+ * The files an attachment is read from: the Event's invitation image and video
+ * for the Asks, the Schedule's own for the Save the Date (ADR 0064).
+ */
+export type MediaSource = {
+  imageUrl?: string | null;
+  videoUrl?: string | null;
+};
 
-/** The Event's link for a header medium, or null when it has none that parses. */
+/** The Event's invitation image and video, which the Asks attach. */
+export function eventMedia(
+  event: Pick<MessagePlanEvent, 'invitations' | 'invitationVideoUrl'>,
+): MediaSource {
+  return {
+    imageUrl: event.invitations?.imageUrl ?? null,
+    videoUrl: event.invitationVideoUrl ?? null,
+  };
+}
+
+/** Where a stage's attachment comes from: its own files on the Save the Date, the Event's on the Asks. */
+export function mediaSourceFor(
+  stage: AttachmentStage,
+  schedule: Pick<MessagePlanSchedule, 'ownImageUrl' | 'ownVideoUrl'>,
+  event: Pick<MessagePlanEvent, 'invitations' | 'invitationVideoUrl'>,
+): MediaSource {
+  return stage === 'save_the_date'
+    ? { imageUrl: schedule.ownImageUrl ?? null, videoUrl: schedule.ownVideoUrl ?? null }
+    : eventMedia(event);
+}
+
+/** The link for a header medium, or null when there is none that parses. */
 function attachmentLink(
-  event: AttachmentSource,
+  source: MediaSource,
   medium: 'image' | 'video',
 ): string | null {
-  return validUrl(
-    medium === 'image' ? event.invitations?.imageUrl : event.invitationVideoUrl,
-  );
+  return validUrl(medium === 'image' ? source.imageUrl : source.videoUrl);
 }
 
 /**
- * The header an Ask actually carries: what the Schedule chose, when the stage
- * offers it (a Follow-up never carries the video) and the Event has it.
- * Anything missing falls back to no header, never to the other medium.
+ * The header a stage actually carries: what the Schedule chose, when the
+ * stage offers it (a Follow-up never carries the video) and the file is
+ * there. Anything missing falls back to no header, never to the other medium.
  */
 export function effectiveAttachment(
   stage: 'invitation',
   requested: MessagePlanSchedule['attachment'],
-  event: AttachmentSource,
+  source: MediaSource,
 ): InvitationAttachment;
 export function effectiveAttachment(
   stage: 'follow_up',
   requested: MessagePlanSchedule['attachment'],
-  event: AttachmentSource,
+  source: MediaSource,
 ): FollowUpAttachment;
 export function effectiveAttachment(
-  stage: 'invitation' | 'follow_up',
+  stage: AttachmentStage,
   requested: MessagePlanSchedule['attachment'],
-  event: AttachmentSource,
+  source: MediaSource,
 ): Attachment;
 export function effectiveAttachment(
-  stage: 'invitation' | 'follow_up',
+  stage: AttachmentStage,
   requested: MessagePlanSchedule['attachment'],
-  event: AttachmentSource,
+  source: MediaSource,
 ): Attachment {
-  const offered: readonly Attachment[] =
-    stage === 'invitation' ? INVITATION_ATTACHMENTS : FOLLOW_UP_ATTACHMENTS;
+  const offered = attachmentsOffered(stage);
   if (!requested || requested === 'none' || !offered.includes(requested))
     return 'none';
-  return attachmentLink(event, requested) ? requested : 'none';
+  return attachmentLink(source, requested) ? requested : 'none';
 }
 
 /** The gift button is on only when switched on and the Gifting page is set up. */
@@ -223,8 +249,21 @@ function pickShape(params: {
   const gift = effectiveGift(schedule.giftButton, event);
 
   switch (stage) {
+    case 'save_the_date': {
+      const attachment = effectiveAttachment(
+        stage,
+        schedule.attachment,
+        mediaSourceFor(stage, schedule, event),
+      );
+      return {
+        ok: true,
+        shape: personal
+          ? { stage, wording: 'personal', attachment, paragraphs }
+          : { stage, wording: 'kululu', attachment },
+      };
+    }
     case 'invitation': {
-      const attachment = effectiveAttachment(stage, schedule.attachment, event);
+      const attachment = effectiveAttachment(stage, schedule.attachment, eventMedia(event));
       return {
         ok: true,
         shape: personal
@@ -233,7 +272,7 @@ function pickShape(params: {
       };
     }
     case 'follow_up': {
-      const attachment = effectiveAttachment(stage, schedule.attachment, event);
+      const attachment = effectiveAttachment(stage, schedule.attachment, eventMedia(event));
       return {
         ok: true,
         shape: personal
@@ -278,8 +317,8 @@ function pickShape(params: {
 
 // ─── Compose ─────────────────────────────────────────────────────────────────
 
-/** The link a button becomes on SMS, which has no quick replies: they go to the RSVP page. */
-function smsLinkTarget(button: MessageButton): keyof MessageLinks {
+/** The link a button becomes on SMS. The quick replies go to the RSVP page. */
+function smsLinkTarget(button: MessageButton): SmsLinkKey {
   return button.kind === 'quick_reply' ? 'rsvp' : button.target;
 }
 
@@ -392,7 +431,10 @@ export function composeMessage(input: ComposeInput): ComposeResult {
   }
 
   const headerType = shapeHeader(shape);
-  const headerLink = headerType ? attachmentLink(event, headerType) : null;
+  const headerLink =
+    headerType && isAttachmentStage(stage)
+      ? attachmentLink(mediaSourceFor(stage, schedule, event), headerType)
+      : null;
 
   const body = fillBody(parts, bodyParameters);
   const smsBody = [body, ...smsLinkLines(buttonDefinitions, links)].join('\n');
@@ -532,6 +574,7 @@ export function buildMessageLinks(params: {
     rsvp: token ? `${site}/c/${token}` : null,
     navigation: code ? `${site}/nav/${code}` : null,
     gift: code ? `${site}/r/${code}` : null,
+    saveTheDate: code ? `${site}/s/${code}` : null,
   };
 }
 

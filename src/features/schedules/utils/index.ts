@@ -54,6 +54,11 @@ export {
 
 export { hasNoAskPlanned, ASK_TYPE_KEYS } from './ask-plan';
 export {
+  SAVE_THE_DATE_TYPE_KEY,
+  saveTheDateOrderIssue,
+  type SaveTheDateOrderIssue,
+} from './save-the-date';
+export {
   ASK_SCHEDULE_TYPE_KEYS,
   isAsk,
   isCurrentPlanOnlyType,

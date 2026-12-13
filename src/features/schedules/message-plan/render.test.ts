@@ -177,6 +177,117 @@ test('a stale attachment falls back to no header, never to the other medium', ()
   );
 });
 
+// ─── Save the Date (ADR 0064) ────────────────────────────────────────────────
+
+const STD_IMAGE = 'https://cdn.example.com/save-the-date.jpg';
+const STD_VIDEO = 'https://cdn.example.com/save-the-date.mp4';
+
+test('Save the Date, Kululu Wording: the date and never the venue, one calendar button', () => {
+  const { whatsapp, sms, message } = render({
+    schedule: schedule({ scheduleTypeKey: 'save_the_date' }),
+  });
+  assert.equal(whatsapp.templateName, 'save_the_date_kululu');
+  assert.deepEqual(whatsapp.components, [
+    {
+      type: 'body',
+      parameters: [
+        { type: 'text', text: 'החתונה של נועה ודורון מתקרבת' },
+        { type: 'text', text: 'יום חמישי, 12 בנובמבר 2026' },
+      ],
+    },
+    {
+      type: 'button',
+      sub_type: 'url',
+      index: 0,
+      parameters: [{ type: 'text', text: 'aB3xY9' }],
+    },
+  ]);
+  const body =
+    'שמרו את התאריך 🗓️\n\nמשפחה וחברים יקרים,\nשמחים לשתף שהחתונה של נועה ודורון מתקרבת 🎉\n\n📅 יום חמישי, 12 בנובמבר 2026\n\nנשמח לראותכם ❤️';
+  assert.equal(message.body, body);
+  assert.doesNotMatch(message.body, /אולמי הגן/);
+  // The SMS links to the Save the Date's page, which shows its media.
+  assert.equal(sms.body, `${body}\nלהוספה ליומן: https://kulu-lu.com/s/aB3xY9`);
+  assert.equal(message.buttons[0].link, 'https://kulu-lu.com/s/aB3xY9');
+  assert.equal(message.plainText, `${body}\n\n[הוספה ליומן]`);
+});
+
+test('Save the Date sends its own image or video, never the Event\'s', () => {
+  const image = render({
+    schedule: schedule({
+      scheduleTypeKey: 'save_the_date',
+      attachment: 'image',
+      ownImageUrl: STD_IMAGE,
+    }),
+  });
+  assert.equal(image.whatsapp.templateName, 'save_the_date_kululu_image');
+  assert.deepEqual(image.whatsapp.components[0], {
+    type: 'header',
+    parameters: [{ type: 'image', image: { link: STD_IMAGE } }],
+  });
+  const video = render({
+    schedule: schedule({
+      scheduleTypeKey: 'save_the_date',
+      attachment: 'video',
+      ownVideoUrl: STD_VIDEO,
+    }),
+  });
+  assert.equal(video.whatsapp.templateName, 'save_the_date_kululu_video');
+  assert.deepEqual(video.whatsapp.components[0], {
+    type: 'header',
+    parameters: [{ type: 'video', video: { link: STD_VIDEO } }],
+  });
+  // The Event has an invitation image, but a Save the Date without its own sends none.
+  assert.equal(
+    render({
+      schedule: schedule({ scheduleTypeKey: 'save_the_date', attachment: 'image' }),
+    }).whatsapp.templateName,
+    'save_the_date_kululu',
+  );
+});
+
+test('a Save the Date Personal Message sits in its Wrapper', () => {
+  const { whatsapp, message } = render({
+    schedule: schedule({
+      scheduleTypeKey: 'save_the_date',
+      wording: 'personal',
+      personalText: personal('שמרו את 12.11', 'פרטים בהמשך'),
+    }),
+  });
+  assert.equal(whatsapp.templateName, 'save_the_date_personal_p2');
+  assert.equal(
+    message.body,
+    'שמרו את התאריך 🗓️\n\nשמרו את 12.11\n·\nפרטים בהמשך\n\nלהוספה ליומן 👇',
+  );
+});
+
+test('a Save the Date needs no venue, and no RSVP link or token', () => {
+  const result = render({
+    event: weddingEvent({ location: null }),
+    links: { ...LINKS, rsvp: null },
+    confirmationToken: null,
+    schedule: schedule({ scheduleTypeKey: 'save_the_date' }),
+  });
+  assert.equal(result.whatsapp.templateName, 'save_the_date_kululu');
+});
+
+test('a Save the Date needs the date, and the link to its page', () => {
+  assert.deepEqual(
+    refusal({
+      event: weddingEvent({ eventDate: null }),
+      schedule: schedule({ scheduleTypeKey: 'save_the_date' }),
+    }),
+    { reason: 'missing_details', details: ['eventDate'] },
+  );
+  assert.deepEqual(
+    refusal({
+      links: { ...LINKS, saveTheDate: null },
+      schedule: schedule({ scheduleTypeKey: 'save_the_date' }),
+    }),
+    { reason: 'missing_link', link: 'saveTheDate' },
+  );
+});
+
 // ─── Follow-up ───────────────────────────────────────────────────────────────
 
 test('Follow-up, Kululu Wording, with and without the image', () => {
@@ -555,6 +666,7 @@ function* grid(): Generator<ComposeInput> {
     personal('א', 'ב', 'ג'),
   ];
   for (const scheduleTypeKey of [
+    'save_the_date',
     'invitation',
     'follow_up',
     'event_reminder',
@@ -566,6 +678,7 @@ function* grid(): Generator<ComposeInput> {
           for (const guest of [SEATED, UNSEATED]) {
             for (const scheduledFor of [EVENT_DAY_10AM, DAY_BEFORE_10AM]) {
               const ask =
+                scheduleTypeKey === 'save_the_date' ||
                 scheduleTypeKey === 'invitation' ||
                 scheduleTypeKey === 'follow_up';
               yield {
@@ -579,6 +692,8 @@ function* grid(): Generator<ComposeInput> {
                   personalText,
                   attachment: ask ? attachment : null,
                   giftButton: ask ? null : giftButton,
+                  ownImageUrl: 'https://cdn.test/save-the-date.jpg',
+                  ownVideoUrl: 'https://cdn.test/save-the-date.mp4',
                   scheduledFor,
                 },
               };
@@ -590,7 +705,7 @@ function* grid(): Generator<ComposeInput> {
   }
 }
 
-test('every one of the 42 templates is reachable, and each send matches its template exactly', () => {
+test('every one of the 54 templates is reachable, and each send matches its template exactly', () => {
   const reached = new Set<string>();
   for (const input of grid()) {
     const result = renderMessagePlanPayloads({
@@ -647,7 +762,7 @@ test('every one of the 42 templates is reachable, and each send matches its temp
     for (const line of linkLines)
       assert.match(line, /^[^:]+: https:\/\/kulu-lu\.com\//);
   }
-  assert.equal(reached.size, 42);
+  assert.equal(reached.size, 54);
 });
 
 // ─── Refusals ────────────────────────────────────────────────────────────────
@@ -838,6 +953,7 @@ test('links are built from the site URL, the short code and the token', () => {
       rsvp: null,
       navigation: null,
       gift: null,
+      saveTheDate: null,
     },
   );
 });

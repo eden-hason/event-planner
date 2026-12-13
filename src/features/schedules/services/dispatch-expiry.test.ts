@@ -89,3 +89,42 @@ test('a schedule not yet due is never expired', () => {
   const future = new Date(now.getTime() + 3_600_000).toISOString();
   assert.equal(check({ scheduledDate: future, eventDate: '2026-11-05' }), null);
 });
+
+// ─── Save the Date (ADR 0064) ─────────────────────────────────────────────────
+
+test('a Save the Date expires once the Invitation has gone out', () => {
+  const reason = expiryReason({
+    schedule: { scheduledDate: hoursAgo(1), scheduleTypeKey: 'save_the_date' },
+    eventDate: '2026-12-01T00:00:00Z',
+    now,
+    maxLatenessHours: MAX_LATENESS,
+    invitationSent: true,
+  });
+  assert.match(reason ?? '', /Invitation/);
+});
+
+test('a Save the Date before the Invitation is sent as usual', () => {
+  assert.equal(
+    expiryReason({
+      schedule: { scheduledDate: hoursAgo(1), scheduleTypeKey: 'save_the_date' },
+      eventDate: '2026-12-01T00:00:00Z',
+      now,
+      maxLatenessHours: MAX_LATENESS,
+      invitationSent: false,
+    }),
+    null,
+  );
+});
+
+test('only a Save the Date reads whether the Invitation went out', () => {
+  assert.equal(
+    expiryReason({
+      schedule: { scheduledDate: hoursAgo(1), scheduleTypeKey: 'follow_up' },
+      eventDate: '2026-12-01T00:00:00Z',
+      now,
+      maxLatenessHours: MAX_LATENESS,
+      invitationSent: true,
+    }),
+    null,
+  );
+});

@@ -1733,6 +1733,7 @@
           "initial_invitation": "הזמנה ראשונית",
           "confirmation": "אישור הגעה",
           "advance_reminder": "תזכורת מוקדמת",
+          "save_the_date": "שמירת תאריך",
           "invitation": "הזמנה",
           "follow_up": "אישור הגעה חוזר",
           "event_reminder": "תזכורת אירוע",
@@ -1908,6 +1909,7 @@
       "initial_invitation": "הזמנה ראשונית",
       "confirmation": "אישור הגעה",
       "advance_reminder": "תזכורת מוקדמת",
+      "save_the_date": "שמירת תאריך",
       "invitation": "הזמנה",
       "follow_up": "אישור הגעה חוזר",
       "event_reminder": "תזכורת אירוע",
@@ -2247,6 +2249,7 @@
           "label": "שורה קבועה של Kululu"
         },
         "placeholder": {
+          "save_the_date": "שמרו את התאריך! אנחנו מתחתנים ורוצים אתכם איתנו",
           "invitation": "אחרי שנים של חלומות, הגיע הרגע לחגוג יחד איתכם",
           "follow_up": "עוד לא שמענו מכם, ונשמח מאוד לדעת אם תהיו איתנו",
           "event_reminder": "היום זה קורה! מחכים לחבק אתכם",
@@ -2298,6 +2301,32 @@
         "change": "שינוי בפרטי האירוע",
         "help": "התמונה, הסרטון ומה מצורף לכל הודעה נבחרים בפרטי האירוע"
       },
+      "saveTheDateMedia": {
+        "cardTitle": "מה מצורף להודעה",
+        "options": {
+          "image": "תמונה",
+          "video": "סרטון",
+          "none": "בלי קובץ מצורף"
+        },
+        "help": "התמונה או הסרטון נשלחים רק עם שמירת התאריך ולא מחליפים את תמונת ההזמנה",
+        "uploadImage": "העלאת תמונה",
+        "uploadVideo": "העלאת סרטון",
+        "imageHint": "JPG, PNG או WEBP עד {max}",
+        "videoHint": "MP4 עד {max}",
+        "uploading": "מעלה את הקובץ",
+        "uploaded": "הקובץ הועלה",
+        "uploadedHint": "מוצג בתצוגה המקדימה של ההודעה",
+        "replace": "החלפה",
+        "remove": "הסרה",
+        "failed": "ההעלאה נכשלה",
+        "tooLarge": "{name} במשקל {size}, הגודל המרבי הוא {max}",
+        "wrongType": "סוג הקובץ {name} לא נתמך",
+        "pickAnother": "בחירת קובץ אחר",
+        "saving": "שומר",
+        "saved": "נשמר",
+        "saveFailed": "השמירה נכשלה",
+        "missing": "עוד לא הועלה קובץ, אז ההודעה תישלח בלי קובץ מצורף"
+      },
       "gift": {
         "cardTitle": "כפתור מתנה",
         "label": "הוספת כפתור שליחת מתנה",
@@ -2345,7 +2374,10 @@
           "not_found": "ההודעה לא נמצאה",
           "not_editable": "אי אפשר לשנות את ההודעה הזו יותר",
           "not_current_plan": "אי אפשר לשמור את ההודעה הזו",
-          "due_time": "אי אפשר לשמור את מועד השליחה הזה"
+          "due_time": "אי אפשר לשמור את מועד השליחה הזה",
+          "save_the_date_after_invitation": "שמירת התאריך צריכה לצאת לפני ההזמנה",
+          "invitation_before_save_the_date": "ההזמנה צריכה לצאת אחרי שמירת התאריך",
+          "media_not_offered": "בהודעה הזו אין תמונה או סרטון משלה"
         }
       }
     }

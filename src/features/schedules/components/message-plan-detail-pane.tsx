@@ -27,6 +27,7 @@ import { ScheduleInteractionsCard } from './schedule-interactions-card';
 import { ScheduleLockBadge } from './schedule-lock-badge';
 import { ScheduleLockedNotice } from './schedule-locked-notice';
 import { ScheduleResultsGhost } from './schedule-results';
+import { SaveTheDateMediaCard } from './save-the-date-media-card';
 import { TargetAudienceCard } from './target-audience-card';
 
 export interface MessagePlanDetailPaneProps {
@@ -116,7 +117,9 @@ async function MessagePlanTabContent({
           <div className="flex flex-col gap-3.5">
             <MessagePlanWordingCard lockBadge={lockBadge} />
             <PersonalTextEditor lockBadge={lockBadge} />
-            {ask ? (
+            {stage === 'save_the_date' ? (
+              <SaveTheDateMediaCard lockBadge={lockBadge} />
+            ) : ask ? (
               <MessagePlanAttachmentCard lockBadge={lockBadge} />
             ) : (
               <MessagePlanGiftCard lockBadge={lockBadge} />
