@@ -15,9 +15,9 @@
  * 2026-12-13 from meta-templates.ts (docs/design/message-plan-meta-templates.md
  * section 7), approved, then edited in place the same day to the Owner's new
  * wording, and approved again by 2026-12-14. Their calendar button is now a
- * quick reply rather than a URL button (ADR 0064, amended 2026-12-14). That
- * edit is recorded here ahead of Meta, as NOT_SUBMITTED: Meta still holds the
- * URL button until it is submitted. Set PENDING when it is, then APPROVED.
+ * quick reply rather than a URL button (ADR 0064, amended 2026-12-14), edited
+ * in place by API on 2026-12-14 at 20:37 UTC, which sent all 12 back to
+ * review. Update the status on approval.
  *
  * Change this only when Meta's copy changes.
  */
@@ -1678,7 +1678,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1872466360441727',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -1719,7 +1719,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1009480935176021',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -1761,7 +1761,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1323936353588039',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -1804,7 +1804,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1474393367563685',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -1846,7 +1846,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1128120743609255',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -1887,7 +1887,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1894941074870847',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -1929,7 +1929,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1638287590848343',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -1972,7 +1972,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1034790863016307',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -2005,7 +2005,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1961501551499880',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -2037,7 +2037,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '2395057864587151',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -2070,7 +2070,7 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1664981701407894',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
   {
     payload: {
@@ -2104,6 +2104,6 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
     },
     metaTemplateId: '1087206624424492',
     metaCategory: 'MARKETING',
-    status: 'NOT_SUBMITTED',
+    status: 'PENDING',
   },
 ];
