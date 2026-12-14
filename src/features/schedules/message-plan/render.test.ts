@@ -196,11 +196,13 @@ test('Save the Date, Kululu Wording: the hosts and the date, never the venue, on
         { type: 'text', text: 'יום חמישי, 12 בנובמבר 2026' },
       ],
     },
+    // A quick reply naming the Event: its tap is answered with the link, so
+    // the page opens outside WhatsApp's in-app browser.
     {
       type: 'button',
-      sub_type: 'url',
+      sub_type: 'quick_reply',
       index: 0,
-      parameters: [{ type: 'text', text: 'aB3xY9' }],
+      parameters: [{ type: 'payload', payload: 'kcal1|aB3xY9' }],
     },
   ]);
   const body =
@@ -313,6 +315,14 @@ test('a Save the Date needs the hosts, the date, and the link to its page', () =
       schedule: schedule({ scheduleTypeKey: 'save_the_date' }),
     }),
     { reason: 'missing_link', link: 'saveTheDate' },
+  );
+  // The calendar button's payload names the Event by its short code.
+  assert.deepEqual(
+    refusal({
+      event: weddingEvent({ shortCode: null }),
+      schedule: schedule({ scheduleTypeKey: 'save_the_date' }),
+    }),
+    { reason: 'no_short_code' },
   );
 });
 
@@ -790,14 +800,15 @@ test('every one of the 54 templates is reachable, and each send matches its temp
       .slice(shared.length)
       .split('\n')
       .filter(Boolean);
-    const urlButtons = message.buttons.filter(
-      (b) => b.button.kind === 'url',
+    // URL buttons and link replies each become a line; the RSVP pair shares one.
+    const linkButtons = message.buttons.filter(
+      (b) => b.button.kind !== 'quick_reply',
     ).length;
     assert.equal(
       linkLines.length,
       message.stage === 'invitation' || message.stage === 'follow_up'
         ? 1
-        : urlButtons,
+        : linkButtons,
     );
     for (const line of linkLines)
       assert.match(line, /^[^:]+: https:\/\/kulu-lu\.com\//);

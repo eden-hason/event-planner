@@ -94,9 +94,18 @@ export const NAVIGATION_TEXT = 'ניווט לאירוע';
 export const GIFT_TEXT = 'שליחת מתנה';
 export const CALENDAR_TEXT = 'הוספה ליומן';
 
+/**
+ * - `quick_reply`: an RSVP answer, carrying the Delivery's confirmation token.
+ * - `link_reply`: a quick reply answered with a link in a session message
+ *   (ADR 0064, as ADR 0049 did for the Owner Messages). A link on a template,
+ *   on a button or in the body, opens in WhatsApp's in-app browser; a link in a
+ *   session message opens in the phone's own.
+ * - `url`: a link the template opens itself, where the in-app browser will do.
+ */
 export type MessageButton =
   | { kind: 'quick_reply'; text: string; answer: 'yes' | 'no' }
-  | { kind: 'url'; text: string; target: 'navigation' | 'gift' | 'saveTheDate' };
+  | { kind: 'link_reply'; text: string; target: 'saveTheDate' }
+  | { kind: 'url'; text: string; target: 'navigation' | 'gift' };
 
 export const RSVP_BUTTONS: readonly MessageButton[] = [
   { kind: 'quick_reply', text: RSVP_YES_TEXT, answer: 'yes' },
@@ -116,14 +125,15 @@ export const GIFT_BUTTON: MessageButton = {
 };
 
 /**
- * The Save the Date's one button (ADR 0064). It opens the Save the Date's page
- * (`/s/`), which offers Google Calendar and an .ics, rather than `/cal/`
- * directly: WhatsApp opens links in its in-app browser, where an .ics or a
- * signed-out Google Calendar can end on an error page, as `save_the_date_1`'s
- * button did. A plain page always opens, and the Guest picks the calendar.
+ * The Save the Date's one button (ADR 0064). A quick reply, answered with a
+ * session message that links to the Save the Date's page (`/s/`), which offers
+ * Google Calendar and an .ics. It was a URL button to the same page, but
+ * WhatsApp opened that page in its in-app browser too, where an .ics cannot
+ * reach the iPhone's calendar and Google Calendar is signed out. The answer's
+ * link opens in the phone's own browser, where both work.
  */
 export const CALENDAR_BUTTON: MessageButton = {
-  kind: 'url',
+  kind: 'link_reply',
   text: CALENDAR_TEXT,
   target: 'saveTheDate',
 };
@@ -131,13 +141,11 @@ export const CALENDAR_BUTTON: MessageButton = {
 /**
  * The URL each URL button was registered with on Meta. The dynamic suffix is
  * the Event's short code, as on `event_reminder_1`. The navigation page opens
- * Waze directly; the `/r/` page lists the Event's gifting links; the `/s/`
- * page is the Save the Date's, with its media and the calendar choices.
+ * Waze directly; the `/r/` page lists the Event's gifting links.
  */
 export const META_URL_BUTTON_BASE = {
   navigation: 'https://kulu-lu.com/nav/',
   gift: 'https://kulu-lu.com/r/',
-  saveTheDate: 'https://kulu-lu.com/s/',
 } as const;
 
 /** The short code the URL buttons were submitted with as their example. */
@@ -146,8 +154,9 @@ export const META_URL_BUTTON_SAMPLE_SUFFIX = 'aB3xY9';
 /**
  * The line each button becomes in the SMS, ahead of its link (brief section 8).
  * The SMS has no quick replies, so the Asks' two buttons become the one RSVP
- * link line. The Save the Date's calendar button links to its page (`/s/`)
- * on both channels; on SMS it is the only way a Guest sees the media.
+ * link line. The Save the Date's calendar button becomes the link its tap is
+ * answered with, to its page (`/s/`); on SMS that page is the only way a Guest
+ * sees the media.
  */
 export const SMS_LINK_LABEL = {
   rsvp: 'לאישור הגעה',
