@@ -4,8 +4,9 @@ Date: 2026-12-13
 
 ## Status
 
-Accepted. Not built. Amends ADR 0053: the current Message Plan gains a fifth Schedule
-Type, which no Event is seeded with.
+Accepted. Amends ADR 0053: the current Message Plan gains a fifth Schedule Type, which no
+Event is seeded with. Amended 2026-12-14: the calendar button is a quick reply answered
+with the link, not a URL button (see the Amendment below).
 
 ## Context
 
@@ -33,11 +34,10 @@ own artwork or video and their own words, the way a printed save-the-date works.
   Fields, ADR 0054) inside the Wrapper "Save the Date 💫" /
   "להוספה ליומן 👇".
 - **Its own image or video**, uploaded on the Schedule, apart from the Event's invitation
-  image and video. One always-on "הוספה ליומן" button, to `/s/<code>`, the page that shows
-  the Save the Date's media and offers Google Calendar and an .ics; on SMS the same page is
-  its link line. Not `/cal/<code>` directly, as Classic's `save_the_date_1` did: inside
-  WhatsApp's in-app browser that link could end on an error page (an .ics the browser
-  cannot open, or a signed-out Google), so the Guest lands on a plain page and picks.
+  image and video. One always-on "הוספה ליומן" button. It is a quick reply, and a tap is
+  answered with a session message linking to `/s/<code>`, the page that shows the Save the
+  Date's media and offers Google Calendar and an .ics; on SMS the same page is its link
+  line. (Amended 2026-12-14, below.)
 - **Failures:** SMS Fallback as for any Schedule. The Marketing Cap Retry (ADR 0056)
   stays for Asks only.
 - **12 Meta templates, all Marketing:** Kululu Wording × image/video/none, and Personal
@@ -58,6 +58,63 @@ own artwork or video and their own words, the way a printed save-the-date works.
   attachment and half the Meta templates.
 - **A switch for the calendar button.** Rejected: it would double every template, and
   every Event with a date can be added to a calendar.
+
+## Amendment, 2026-12-14: the calendar button is a quick reply answered with the link
+
+### Context
+
+The button first opened `/s/<code>` as a URL button. In use, on an iPhone, WhatsApp opened
+that page in its in-app browser too, so moving the button off `/cal/<code>` moved the
+problem without fixing it: the in-app browser cannot hand an .ics to the iPhone's
+calendar, and Google Calendar is signed out there. No page loaded in that browser can get
+around it. ADR 0049 met the same wall with the Owner Messages: a link in a template, on a
+button or in its body, opens in WhatsApp's browser, and a link in a plain session message
+opens in the phone's own.
+
+### Decision
+
+- **"הוספה ליומן" is a quick reply, answered with a session text that carries the link to
+  `/s/<code>`.** The link opens in Safari or Chrome, where both of the page's calendar
+  buttons work. `/s` rather than `/cal`, so a Guest still picks Google or an .ics, and
+  WhatsApp and SMS land on the same page.
+- **The send gives the button a payload naming the Event**, `kcal1|<short code>`
+  (`src/features/schedules/utils/calendar-reply.ts`). The answer needs nothing else, and
+  it works the same for a Test Message, which has no Delivery. Unlike ADR 0049's static
+  buttons, the payload means a tap is read without looking up what it quotes.
+- **A typed label is read as the tap** (ADR 0040) when it quotes a Save the Date send: the
+  quoted attempt names the Delivery, and with it the Event.
+- **Recognised before the Confirmation Conversation and after the Owner Messages' quick
+  replies.** It changes nothing about the Guest's RSVP. The inbound row records the Event
+  and the action `calendar`. Like any reply to our message, the tap proves the Save the
+  Date arrived (ADR 0057).
+- **The 12 templates are edited in place**, keeping their names: the URL button becomes a
+  quick reply with the same text. Nothing else in them changes.
+
+### Considered Options
+
+- **Leave the URL button and tell iPhone users to open the page in Safari.** Rejected as
+  the fix: most Guests will not follow it. The page keeps the hint for anyone who lands
+  there in an in-app browser anyway.
+- **Break out of the in-app browser from the page** (`x-safari-https://` on iOS, an
+  `intent://` link to Chrome on Android). Rejected: reported to work only in some apps and
+  OS versions.
+- **A `webcal://` link.** Rejected: an iPhone offers to subscribe to a calendar, not to add
+  one event.
+- **A static button matched by the quoted message, as ADR 0049.** Rejected: the send
+  changes anyway, because the URL button's parameter goes. A payload is read without a
+  query and covers Test Messages.
+
+### Consequences
+
+- **One more step for the Guest:** tap, wait for the answer, tap the link. Some will stop
+  in between. It replaces a button that could end on an error page.
+- The answer is free: the tap opened the 24-hour window.
+- **Rollout order.** The code and the templates change together. A send that still
+  carries the URL button's parameter is rejected by an edited template, and a send with the
+  quick reply's payload is rejected by an unedited one. No Event has a Save the Date yet, so
+  deploy the code, then submit the edits, and add none until Meta approves them.
+- A label is matched exactly. Changing the button's text in Meta without changing
+  `CALENDAR_TEXT` leaves typed labels unanswered; taps still carry their payload.
 
 ## Consequences
 

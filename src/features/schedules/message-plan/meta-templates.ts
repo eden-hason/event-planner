@@ -112,8 +112,8 @@ function bodySample(shape: MessageShape): string[] {
 }
 
 function metaButton(button: MessageButton): MetaTemplateButton {
-  if (button.kind === 'quick_reply')
-    return { type: 'QUICK_REPLY', text: button.text };
+  // A link reply is a quick reply in Meta: its link comes in the answer.
+  if (button.kind !== 'url') return { type: 'QUICK_REPLY', text: button.text };
   const base = META_URL_BUTTON_BASE[button.target];
   return {
     type: 'URL',

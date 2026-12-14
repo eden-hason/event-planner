@@ -14,8 +14,10 @@
  * The last 12, the Save the Date's (ADR 0064), were submitted by API on
  * 2026-12-13 from meta-templates.ts (docs/design/message-plan-meta-templates.md
  * section 7), approved, then edited in place the same day to the Owner's new
- * wording, which sent them back to review. This is the edited text, with the
- * status Meta reported after the edit. Update it on approval.
+ * wording, and approved again by 2026-12-14. Their calendar button is now a
+ * quick reply rather than a URL button (ADR 0064, amended 2026-12-14), edited
+ * in place by API on 2026-12-14 at 20:37 UTC, which sent all 12 back to
+ * review. Update the status on approval.
  *
  * Change this only when Meta's copy changes.
  */
@@ -1667,12 +1669,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -1712,12 +1710,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -1758,12 +1752,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -1805,12 +1795,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -1851,12 +1837,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -1896,12 +1878,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -1942,12 +1920,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -1989,12 +1963,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -2026,12 +1996,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -2062,12 +2028,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -2099,12 +2061,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },
@@ -2137,12 +2095,8 @@ export const SUBMITTED_META_TEMPLATES: readonly SubmittedMetaTemplate[] = [
           type: 'BUTTONS',
           buttons: [
             {
-              type: 'URL',
+              type: 'QUICK_REPLY',
               text: 'הוספה ליומן',
-              url: 'https://kulu-lu.com/s/{{1}}',
-              example: [
-                'https://kulu-lu.com/s/aB3xY9',
-              ],
             },
           ],
         },

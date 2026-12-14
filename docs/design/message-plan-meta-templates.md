@@ -709,11 +709,12 @@ Checked on 2026-11-12 against:
 ## 7. Save the Date - 12 templates (ADR 0064)
 
 The fifth stage, an Extra an Operator adds before the Invitation. All MARKETING: it asks
-nothing and announces the Event. Every template has one URL button, `הוספה ליומן`, base
-`https://kulu-lu.com/s/`, dynamic suffix = the Event's short code (example `aB3xY9`): the
-Save the Date's page, which offers Google Calendar and an .ics. Not `/cal/` as
-`save_the_date_1` had, whose button could end on an error page in WhatsApp's in-app
-browser.
+nothing and announces the Event. Every template has one quick-reply button, `הוספה ליומן`.
+The send fills its payload with `kcal1|<short code>`, and a tap is answered with a session
+message linking to `/s/<code>`, the Save the Date's page, which offers Google Calendar and
+an .ics (ADR 0064, amended 2026-12-14). The button was first a URL button to that page,
+but WhatsApp opened it in its in-app browser, where neither calendar works; a link in a
+session message opens in the phone's own browser.
 The header is the Save the Date's own image or video (`schedules.own_image_url` /
 `own_video_url`), never the Event's invitation image; samples are the same Kululu
 illustration as section 3.1.
@@ -762,7 +763,7 @@ The Wrapper of section 3.2, with the Save the Date's lines:
 
 | Opening line | Closing line | Buttons |
 |---|---|---|
-| Save the Date 💫 | להוספה ליומן 👇 | URL `הוספה ליומן` |
+| Save the Date 💫 | להוספה ליומן 👇 | Quick reply `הוספה ליומן` |
 
 Names: `save_the_date_personal_p{1,2,3}`, `save_the_date_personal_image_p{1,2,3}`,
 `save_the_date_personal_video_p{1,2,3}`. Sample paragraphs are in
@@ -772,7 +773,7 @@ as the other stages do.
 ### 7.3 SMS Rendition
 
 Word for word the WhatsApp text; the button becomes a link line `להוספה ליומן` to the same
-`/s/<code>` page the WhatsApp button opens. The Personal Message Wrapper's closing line
+`/s/<code>` page the WhatsApp button's answer links to. The Personal Message Wrapper's closing line
 "להוספה ליומן 👇" is dropped on SMS, since the link line right below says the same. No Marketing Cap Retry: it is not an Ask (ADR 0056).
 
 ### 7.4 Status
@@ -786,17 +787,25 @@ edited in place by API (`POST /{template-id}` with the new components, fresh sam
 handles), keeping their ids and names; the edit sent all 12 back to review. Status below
 is as read after the edit. Record Meta's answer here and in the fixture.
 
+By 2026-12-14 Meta had approved all 12 again. The same day the button changed from a URL
+button to a quick reply (ADR 0064, amended). Each was edited in place at 20:37 UTC
+(`POST /{template-id}` with the components `meta-templates.ts` builds, and fresh header
+sample handles for the image and video ones, rebuilt from `public/hero-wedding-scene.webp`
+as above). Only the button changed. Meta allows one edit of an active template per 24
+hours, so an earlier attempt that day was refused. The edit sent all 12 back to review;
+status below is as read after it.
+
 | Template | Template id | Category Meta gave | Status |
 |---|---|---|---|
-| `save_the_date_kululu` | `1961501551499880` | MARKETING | PENDING |
-| `save_the_date_kululu_image` | `1872466360441727` | MARKETING | PENDING |
-| `save_the_date_kululu_video` | `1128120743609255` | MARKETING | PENDING |
-| `save_the_date_personal_p1` | `2395057864587151` | MARKETING | PENDING |
-| `save_the_date_personal_p2` | `1664981701407894` | MARKETING | PENDING |
-| `save_the_date_personal_p3` | `1087206624424492` | MARKETING | PENDING |
-| `save_the_date_personal_image_p1` | `1009480935176021` | MARKETING | PENDING |
-| `save_the_date_personal_image_p2` | `1323936353588039` | MARKETING | PENDING |
-| `save_the_date_personal_image_p3` | `1474393367563685` | MARKETING | PENDING |
-| `save_the_date_personal_video_p1` | `1894941074870847` | MARKETING | PENDING |
-| `save_the_date_personal_video_p2` | `1638287590848343` | MARKETING | PENDING |
-| `save_the_date_personal_video_p3` | `1034790863016307` | MARKETING | PENDING |
+| `save_the_date_kululu` | `1961501551499880` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_kululu_image` | `1872466360441727` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_kululu_video` | `1128120743609255` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_personal_p1` | `2395057864587151` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_personal_p2` | `1664981701407894` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_personal_p3` | `1087206624424492` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_personal_image_p1` | `1009480935176021` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_personal_image_p2` | `1323936353588039` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_personal_image_p3` | `1474393367563685` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_personal_video_p1` | `1894941074870847` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_personal_video_p2` | `1638287590848343` | MARKETING | PENDING (quick-reply edit) |
+| `save_the_date_personal_video_p3` | `1034790863016307` | MARKETING | PENDING (quick-reply edit) |

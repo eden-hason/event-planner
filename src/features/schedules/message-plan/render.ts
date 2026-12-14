@@ -31,6 +31,7 @@ import {
   isGiftingEnabled,
   shouldSendTableNumbers,
 } from '../utils/event-config';
+import { calendarReplyPayload } from '../utils/calendar-reply';
 import { reminderDayFor } from '../utils/message-plan-dates';
 import type { MissingDetail } from '../utils/missing-details';
 import type {
@@ -98,7 +99,10 @@ export type RenderRefusal =
 
 export type RenderedButton = {
   button: MessageButton;
-  /** Where it goes: the quick replies have none. */
+  /**
+   * Where it goes: a URL button's page, or the page a link reply's answer
+   * links to. The RSVP quick replies have none.
+   */
   link: string | null;
   /** What the send fills in: a quick reply's payload, or a URL button's suffix. */
   parameter: string;
@@ -317,7 +321,10 @@ function pickShape(params: {
 
 // ─── Compose ─────────────────────────────────────────────────────────────────
 
-/** The link a button becomes on SMS. The quick replies go to the RSVP page. */
+/**
+ * The link a button becomes on SMS. The RSVP quick replies go to the RSVP
+ * page; a link reply goes where its answer would have linked.
+ */
 function smsLinkTarget(button: MessageButton): SmsLinkKey {
   return button.kind === 'quick_reply' ? 'rsvp' : button.target;
 }
@@ -450,7 +457,15 @@ export function composeMessage(input: ComposeInput): ComposeResult {
         ok: false,
         refusal: { reason: 'missing_link', link: button.target },
       };
-    buttons.push({ button, link, parameter: shortCode });
+    buttons.push({
+      button,
+      link,
+      // A link reply's payload names the Event, so its tap can be answered
+      // with the link (utils/calendar-reply.ts); a URL button's suffix is the
+      // short code itself.
+      parameter:
+        button.kind === 'link_reply' ? calendarReplyPayload(shortCode) : shortCode,
+    });
   }
 
   const headerType = shapeHeader(shape);
@@ -512,7 +527,7 @@ export function whatsAppComponents(
   }
   message.buttons.forEach((rendered, index) => {
     components.push(
-      rendered.button.kind === 'quick_reply'
+      rendered.button.kind !== 'url'
         ? {
             type: 'button',
             sub_type: 'quick_reply',

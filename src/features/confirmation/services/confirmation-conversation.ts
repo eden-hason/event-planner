@@ -9,6 +9,7 @@ import {
 } from '@/features/schedules/utils/whatsapp-callback-tag';
 import { buildOccasionPhrase, readEventTypeKey } from '@/features/events/utils/event-title';
 import { findOwnerMessageQuickReply } from '@/features/owner-messages/services';
+import { findCalendarReply } from '@/features/schedules/services/calendar-reply';
 import {
   conversationStep,
   endsConversation,
@@ -36,8 +37,9 @@ import { recordGuestRsvp } from './record-rsvp';
  * text - which is read as the tap when it is an RSVP button's label quoting the
  * template (some Guests' WhatsApp sends a tap that way), as a Guest count when
  * the latest reply to that phone asked for one (ADR 0023), and otherwise gets
- * the fixed prompt (ADR 0040). The one exception is a tap on an Owner Message's
- * quick reply, which is answered with its link and goes no further (ADR 0049).
+ * the fixed prompt (ADR 0040). The exceptions are a tap on an Owner Message's
+ * quick reply (ADR 0049) and on a Save the Date's calendar button (ADR 0064):
+ * each is answered with its link and goes no further.
  * Replies are posted inline, not queued - they
  * answer something the Guest did seconds ago - and are free, because the
  * Guest's own message opened the 24-hour window.
@@ -80,6 +82,9 @@ const TYPED_TEXT_REPLY_INTERVAL_MS = 12 * 60 * 60 * 1000;
  * window. A number typed a day later is not read as an answer to it.
  */
 const AWAITED_ANSWER_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** The action recorded for a tap on a Save the Date's calendar button. */
+const CALENDAR_ACTION = 'calendar';
 
 /** The action recorded for a typed answer to the count question. */
 const TYPED_COUNT_ACTION = 'typedCount';
@@ -645,6 +650,24 @@ export async function handleInboundWhatsAppMessage(
     await finish(supabase, claimed.id, {
       eventId: ownerReply.eventId,
       action: `owner:${ownerReply.action}`,
+      result,
+    });
+    return;
+  }
+
+  // A Guest asking to add the Event to their calendar from a Save the Date
+  // (ADR 0064): answered with the link, which opens in the phone's own
+  // browser. Nothing about their RSVP changes.
+  const calendarReply = await findCalendarReply(supabase, {
+    payload: tap?.id ?? null,
+    label: tap?.title ?? text,
+    quotedMessageId: message.context?.id,
+  });
+  if (calendarReply) {
+    const result = await reply(message.from, { kind: 'text', body: calendarReply.body }, claimed.id);
+    await finish(supabase, claimed.id, {
+      eventId: calendarReply.eventId,
+      action: CALENDAR_ACTION,
       result,
     });
     return;

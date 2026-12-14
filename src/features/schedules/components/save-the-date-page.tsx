@@ -29,7 +29,9 @@ import { InvitationImageViewer } from '@/components/invitation-image-viewer';
  * The calendar is two buttons, Google and an .ics for Apple and Outlook, the
  * phone's own first. One button that guessed by phone failed inside WhatsApp's
  * in-app browser (an .ics it cannot open, a signed-out Google), so the Guest
- * picks, and an iPhone is told to try Safari if the .ics does not open.
+ * picks, and an iPhone is told to try Safari if the .ics does not open. The
+ * WhatsApp button reaches this page through the link its tap is answered with,
+ * so it opens in the phone's own browser (ADR 0064, amended 2026-12-14).
  */
 export async function SaveTheDatePage({ code }: { code: string }) {
   const [event, current] = await Promise.all([

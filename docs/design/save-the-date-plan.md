@@ -25,10 +25,12 @@ Save the Date 💫
 שריינו את התאריך - מחכים לחגוג אתכם!🥂
 ```
 
-Button: `הוספה ליומן`, URL button, base `https://<site>/s/`, suffix the Event's short code.
-It opens the Save the Date's page, which offers `יומן Google` and `יומן Apple או Outlook`
-(`/cal/<code>?as=google` and `?as=ics`). Not `/cal/` directly: Classic's button there could
-end on an error page inside WhatsApp's in-app browser.
+Button: `הוספה ליומן`, a quick reply whose payload names the Event (`kcal1|<short code>`).
+A tap is answered with a session message linking to the Save the Date's page, which offers
+`יומן Google` and `יומן Apple או Outlook` (`/cal/<code>?as=google` and `?as=ics`). It was
+first a URL button to that page, but WhatsApp opened it in its in-app browser, where an .ics
+cannot reach the iPhone's calendar and Google is signed out; a link in a session message
+opens in the phone's own browser (ADR 0064, amended 2026-12-14).
 
 `celebrationLine` is one whole-line field, like `approachingLine`, because its verb and
 emoji agree with the Event type: "נועה ודורון מתחתנים! 💍", "נועה ודורון חוגגים חינה! 💍",
