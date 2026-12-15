@@ -113,10 +113,14 @@ export function checkMessagePlanSave(params: {
     }
   }
 
-  // The Save the Date's own files (ADR 0064), judged before the attachment so
-  // a save that uploads a file and picks it at once is checked as it will be.
+  // Own files, judged before the attachment so a save that uploads a file and
+  // picks it at once is checked as it will be: the Save the Date's image and
+  // video (ADR 0064), a Follow-up's image (ADR 0065). A Follow-up's null image
+  // means the Event's, so clearing it is how "the invitation image" is chosen.
   if (input.ownImageUrl !== undefined || input.ownVideoUrl !== undefined) {
-    if (stage !== 'save_the_date') return { ok: false, error: { code: 'media_not_offered' } };
+    const offered =
+      stage === 'save_the_date' || (stage === 'follow_up' && input.ownVideoUrl === undefined);
+    if (!offered) return { ok: false, error: { code: 'media_not_offered' } };
     if (input.ownImageUrl !== undefined) update.own_image_url = input.ownImageUrl;
     if (input.ownVideoUrl !== undefined) update.own_video_url = input.ownVideoUrl;
   }

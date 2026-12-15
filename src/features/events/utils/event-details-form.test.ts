@@ -279,33 +279,16 @@ test('the wording and the group are stored, Kululu\'s wording and blanks as none
   assert.equal(stored('', '')?.transportation_group_url, null);
 });
 
-test('the video and the media choice start from the event and its schedules', () => {
-  const values = buildDefaultValues(
-    makeEvent({ invitationVideoUrl: 'https://example.test/v.mp4' }),
-    {
-      invitation: { scheduleId: 'inv', attachment: 'image', editable: true },
-      followUps: { count: 2, editableIds: ['a', 'b'], image: true },
-    },
-  );
+test('the video starts from the event, and goes into the FormData only when changed', () => {
+  const values = buildDefaultValues(makeEvent({ invitationVideoUrl: 'https://example.test/v.mp4' }));
   assert.equal(values.invitationVideoUrl, 'https://example.test/v.mp4');
-  assert.deepEqual(values.messageMedia, { invitation: 'image', followUps: true });
-});
+  assert.equal(buildDefaultValues(makeEvent()).invitationVideoUrl, '');
 
-test('a classic event starts with no media choice and no video', () => {
-  const values = buildDefaultValues(makeEvent());
-  assert.equal(values.invitationVideoUrl, '');
-  assert.deepEqual(values.messageMedia, { invitation: 'none', followUps: false });
-});
-
-test('the media choice is named in page order and never goes into the event FormData', () => {
-  const keys = changedKeys(
-    { messageMedia: { invitation: true, followUps: true }, invitationVideoUrl: true },
-    { couple: true, hasCeremony: true },
-  );
-  assert.deepEqual(keys, ['invitationMedia', 'invitationVideo', 'followUpMedia']);
-
-  const values = buildDefaultValues(makeEvent());
+  const keys = changedKeys({ invitationVideoUrl: true }, { couple: true, hasCeremony: true });
+  assert.deepEqual(keys, ['invitationVideo']);
   values.invitationVideoUrl = '';
-  const fields = buildUpdateFields(values, keys, { couple: true });
-  assert.deepEqual(fields, { id: EVENT_ID, invitationVideoUrl: '' });
+  assert.deepEqual(buildUpdateFields(values, keys, { couple: true }), {
+    id: EVENT_ID,
+    invitationVideoUrl: '',
+  });
 });

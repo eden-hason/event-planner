@@ -17,13 +17,11 @@ export {
   type ManualSendResult,
   sendCatchUp,
   type CatchUpSendState,
-  updateMessageMedia,
 } from './actions';
 export {
-  messageMediaState,
-  followUpAttachment,
-  type MessageMediaState,
-} from './utils/message-media';
+  invitationMediaSummary,
+  type InvitationMediaSummary,
+} from './utils/schedule-media';
 
 // Utils
 export {

@@ -127,3 +127,21 @@ export async function uploadSaveTheDateVideo(
   const result = await uploadToStorage(file, 'invitation-videos', `${eventId}/save-the-date.mp4`);
   return result.url ? { ...result, url: `${result.url}?v=${Date.now()}` } : result;
 }
+
+/**
+ * Uploads a Follow-up's own image (ADR 0065), apart from the invitation
+ * image: same bucket and folder, so the same ownership check guards it, named
+ * for its Schedule so two Follow-ups never share a file.
+ */
+export async function uploadFollowUpImage(
+  file: File,
+  eventId: string,
+  scheduleId: string,
+): Promise<UploadResult> {
+  const extension = file.name.split('.').pop() || 'png';
+  return uploadToStorage(
+    file,
+    'invitations',
+    `${eventId}/follow-up-${scheduleId}-${Date.now()}.${extension}`,
+  );
+}

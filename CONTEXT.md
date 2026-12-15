@@ -286,6 +286,19 @@ image and video, and one button that adds the Event to the Guest's calendar.
 _Avoid_: Initial Invitation (the Classic Schedule Type), pre-invitation, announcement,
 teaser
 
+## Message Media
+
+The image or video a message on the current **Message Plan** carries above its text,
+chosen and uploaded on that message's own Schedule. The **Invitation** carries the Event's
+invitation image or video, the same artwork the RSVP page and Home show. A **Follow-up**
+carries the invitation image, an image of its own, or nothing, never a video. A **Save the
+Date** carries its own image or video. The Reminder and the Thank You carry none.
+
+Once the Invitation is sent, the Event's invitation image and video no longer change.
+
+_Avoid_: attachment (the column), header (Meta's word for where it sits), invitation media
+(for a Follow-up's own image)
+
 ## Due Time
 
 The single moment a Schedule asks to be sent at. It is authored as Israel wall clock - an

@@ -7,6 +7,8 @@ Date: 2026-11-07
 Accepted. Not built. Supersedes ADR 0036 and ADR 0051 for Events on the current Message
 Plan. Amended 2026-11-12: which Events get it, and how it is rolled out. Amended
 2026-11-13: what the send path decided (see "Settled while building the send path").
+Amended by ADR 0065: what each message attaches is chosen on its own Schedule, and a
+Follow-up may carry an image of its own.
 
 ## Context
 

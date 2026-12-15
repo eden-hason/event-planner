@@ -159,7 +159,7 @@ export async function getConfirmationDataByToken(
         id, name, amount, rsvp_status, meal_counts, needs_transportation
       ),
       schedules!inner (
-        id, attachment,
+        id, attachment, own_image_url,
         schedule_types (key),
         events!inner (${EVENT_COLUMNS}, invitation_video_url, message_plan)
       )
@@ -177,6 +177,7 @@ export async function getConfirmationDataByToken(
   const schedule = data.schedules as unknown as {
     id: string;
     attachment: string | null;
+    own_image_url: string | null;
     schedule_types: { key: string } | { key: string }[] | null;
     events: EventRow & { invitation_video_url: string | null; message_plan: string | null };
   };
@@ -214,6 +215,7 @@ export async function getConfirmationDataByToken(
       attachment: schedule.attachment,
       imageUrl: schedule.events.invitations?.image_url,
       videoUrl: schedule.events.invitation_video_url,
+      ownImageUrl: schedule.own_image_url,
     }),
   };
 }

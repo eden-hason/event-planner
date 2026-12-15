@@ -2,18 +2,14 @@ import { getTranslations } from 'next-intl/server';
 
 import { sendingConfig } from '@/lib/config/sending';
 
-import { isAskStage, type Stage } from '../message-plan';
+import { isAttachmentStage, type Stage } from '../message-plan';
 import { type ScheduleApp } from '../schemas';
 import type { MappedEvent } from '../services/map-event-row';
 import type { OutreachItemStatus } from '../types';
 import type { PreviewGuest } from '../utils/message-plan-editor';
 import { rsvpAskOf } from '../utils/schedule-results';
 import { isScheduleEditable } from '../utils/schedule-editable';
-import {
-  MessagePlanAttachmentCard,
-  MessagePlanGiftCard,
-  MessagePlanTimingNote,
-} from './message-plan-options-cards';
+import { MessagePlanGiftCard, MessagePlanTimingNote } from './message-plan-options-cards';
 import { MessagePlanPreview } from './message-plan-preview';
 import { MessagePlanSaveBar } from './message-plan-save-bar';
 import { MessagePlanSettingsProvider } from './message-plan-settings-context';
@@ -27,7 +23,7 @@ import { ScheduleInteractionsCard } from './schedule-interactions-card';
 import { ScheduleLockBadge } from './schedule-lock-badge';
 import { ScheduleLockedNotice } from './schedule-locked-notice';
 import { ScheduleResultsGhost } from './schedule-results';
-import { SaveTheDateMediaCard } from './save-the-date-media-card';
+import { ScheduleMediaCard } from './schedule-media-card';
 import { TargetAudienceCard } from './target-audience-card';
 
 export interface MessagePlanDetailPaneProps {
@@ -42,6 +38,11 @@ export interface MessagePlanDetailPaneProps {
   previewToken: string | null;
   /** The Event's SMS Fallback switch, which the results tab describes. */
   smsFallback: boolean;
+  /**
+   * The open Follow-ups that send the Event's invitation image, which the
+   * Invitation's media card warns about before the image is removed.
+   */
+  followUpsOnEventImage: number;
 }
 
 /**
@@ -90,6 +91,7 @@ async function MessagePlanTabContent({
   previewGuest,
   siteUrl,
   previewToken,
+  followUpsOnEventImage,
 }: MessagePlanDetailPaneProps) {
   const t = await getTranslations('schedules.detail');
   const locked = status === 'locked';
@@ -98,7 +100,6 @@ async function MessagePlanTabContent({
   const { sendWindow, scheduleMaxLatenessHours } = sendingConfig();
   const lockBadge = sent ? <ScheduleLockBadge /> : undefined;
   const eventDate = event.eventDate;
-  const ask = isAskStage(stage);
 
   return (
     <MessagePlanSettingsProvider
@@ -108,6 +109,7 @@ async function MessagePlanTabContent({
       editable={editable}
       eventDate={eventDate}
       event={event}
+      followUpsOnEventImage={followUpsOnEventImage}
       dueTimeRules={{ sendWindow, maxLatenessHours: scheduleMaxLatenessHours }}
     >
       <div className="flex flex-col gap-4">
@@ -117,10 +119,8 @@ async function MessagePlanTabContent({
           <div className="flex flex-col gap-3.5">
             <MessagePlanWordingCard lockBadge={lockBadge} />
             <PersonalTextEditor lockBadge={lockBadge} />
-            {stage === 'save_the_date' ? (
-              <SaveTheDateMediaCard lockBadge={lockBadge} />
-            ) : ask ? (
-              <MessagePlanAttachmentCard lockBadge={lockBadge} />
+            {isAttachmentStage(stage) ? (
+              <ScheduleMediaCard lockBadge={lockBadge} />
             ) : (
               <MessagePlanGiftCard lockBadge={lockBadge} />
             )}

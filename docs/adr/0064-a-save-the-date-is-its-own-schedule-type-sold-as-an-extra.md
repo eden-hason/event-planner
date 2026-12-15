@@ -6,7 +6,9 @@ Date: 2026-12-13
 
 Accepted. Amends ADR 0053: the current Message Plan gains a fifth Schedule Type, which no
 Event is seeded with. Amended 2026-12-14: the calendar button is a quick reply answered
-with the link, not a URL button (see the Amendment below).
+with the link, not a URL button (see the Amendment below). Amended by ADR 0065: a
+Follow-up may also carry an image of its own, and every message's media is chosen on its
+Schedule.
 
 ## Context
 

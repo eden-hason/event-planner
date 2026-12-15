@@ -344,6 +344,37 @@ test('Follow-up, Kululu Wording, with and without the image', () => {
   assert.equal(image.whatsapp.templateName, 'follow_up_kululu_image');
 });
 
+test('a Follow-up sends its own image when it has one, else the Event\'s (ADR 0065)', () => {
+  const OWN = 'https://cdn.test/follow-up.jpg';
+  const own = render({
+    schedule: schedule({ scheduleTypeKey: 'follow_up', attachment: 'image', ownImageUrl: OWN }),
+  });
+  assert.equal(own.whatsapp.templateName, 'follow_up_kululu_image');
+  assert.deepEqual(own.whatsapp.components[0], {
+    type: 'header',
+    parameters: [{ type: 'image', image: { link: OWN } }],
+  });
+  // Its own image goes even when the Event has none.
+  const noEventImage = render({
+    schedule: schedule({ scheduleTypeKey: 'follow_up', attachment: 'image', ownImageUrl: OWN }),
+    event: weddingEvent({ invitations: null }),
+  });
+  assert.equal(noEventImage.message.header?.link, OWN);
+  // Without its own, the Event's invitation image, as before.
+  const inherited = render({
+    schedule: schedule({ scheduleTypeKey: 'follow_up', attachment: 'image', ownImageUrl: null }),
+  });
+  assert.equal(inherited.message.header?.link, weddingEvent().invitations?.imageUrl);
+  // Neither: no header.
+  assert.equal(
+    render({
+      schedule: schedule({ scheduleTypeKey: 'follow_up', attachment: 'image' }),
+      event: weddingEvent({ invitations: null }),
+    }).message.header,
+    null,
+  );
+});
+
 test('a Follow-up asked for the video sends no header', () => {
   const result = render({
     schedule: schedule({ scheduleTypeKey: 'follow_up', attachment: 'video' }),
