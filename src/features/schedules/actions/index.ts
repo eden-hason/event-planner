@@ -19,5 +19,5 @@ export { sendCatchUp, type CatchUpSendState } from './catch-up';
 export {
   updateMessagePlanSchedule,
   type UpdateMessagePlanScheduleState,
-  updateMessageMedia,
+  updateInvitationMedia,
 } from './message-plan';

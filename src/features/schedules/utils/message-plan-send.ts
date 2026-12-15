@@ -25,7 +25,7 @@ export type MessagePlanScheduleSource = {
   personalText?: string | null;
   attachment?: 'image' | 'video' | 'none' | null;
   giftButton?: boolean | null;
-  /** The Save the Date's own image and video (ADR 0064). */
+  /** Own media: the Save the Date's image and video, a Follow-up's image (ADRs 0064, 0065). */
   ownImageUrl?: string | null;
   ownVideoUrl?: string | null;
   /** The Due Time, null for an Undated Schedule. */

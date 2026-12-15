@@ -45,6 +45,7 @@ import { scheduleChannel } from '../utils/message-plan-kind';
 import { stagePreviewGuest, type PreviewGuest } from '../utils/message-plan-editor';
 import { MessagePlanDetailPane } from './message-plan-detail-pane';
 import { isFollowUpConfirmation } from '../utils/confirmation-round';
+import { followUpsOnEventImage } from '../utils/schedule-media';
 import { DeliveryInfoButton } from './delivery-info-button';
 import { ScheduleDetailPane } from './schedule-detail-pane';
 import { SchedulesEmptyState } from './schedules-empty-state';
@@ -127,6 +128,8 @@ export async function SchedulesPage({
   // stage that sends tables and once for one that does not, and shared by
   // every pane of that kind.
   const planPreviewGuest = messagePlanData ? messagePlanPreviewGuest(guests, messagePlanData) : null;
+  // Removing the invitation image is confirmed when an open Follow-up still sends it.
+  const followUpsUsingEventImage = followUpsOnEventImage(schedules);
   const siteUrl = publicSiteUrl();
 
   // schedule.template is only the family anchor. Resolve what would actually be
@@ -349,6 +352,7 @@ export async function SchedulesPage({
             siteUrl={siteUrl}
             previewToken={messagePlanData.previewToken}
             smsFallback={event?.smsFallbackEnabled ?? true}
+            followUpsOnEventImage={followUpsUsingEventImage}
           />
         ) : isMessage ? (
           <ScheduleDetailPane

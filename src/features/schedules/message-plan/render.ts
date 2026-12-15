@@ -152,14 +152,15 @@ function validUrl(value: string | null | undefined): string | null {
 
 /**
  * The files an attachment is read from: the Event's invitation image and video
- * for the Asks, the Schedule's own for the Save the Date (ADR 0064).
+ * for the Invitation, the Schedule's own for the Save the Date (ADR 0064), and
+ * for a Follow-up its own image or else the Event's (ADR 0065).
  */
 export type MediaSource = {
   imageUrl?: string | null;
   videoUrl?: string | null;
 };
 
-/** The Event's invitation image and video, which the Asks attach. */
+/** The Event's invitation image and video: the Invitation's, and a Follow-up's image when it has none of its own. */
 export function eventMedia(
   event: Pick<MessagePlanEvent, 'invitations' | 'invitationVideoUrl'>,
 ): MediaSource {
@@ -169,15 +170,31 @@ export function eventMedia(
   };
 }
 
-/** Where a stage's attachment comes from: its own files on the Save the Date, the Event's on the Asks. */
+/**
+ * Where a stage's attachment comes from:
+ *  - the Save the Date: its own image and video (ADR 0064)
+ *  - the Invitation: the Event's invitation image and video
+ *  - a Follow-up: its own image when it has one, else the Event's image
+ *    (ADR 0065). Null means "the invitation image", so a Follow-up that never
+ *    uploaded one keeps sending what it always has. Never a video.
+ */
 export function mediaSourceFor(
   stage: AttachmentStage,
   schedule: Pick<MessagePlanSchedule, 'ownImageUrl' | 'ownVideoUrl'>,
   event: Pick<MessagePlanEvent, 'invitations' | 'invitationVideoUrl'>,
 ): MediaSource {
-  return stage === 'save_the_date'
-    ? { imageUrl: schedule.ownImageUrl ?? null, videoUrl: schedule.ownVideoUrl ?? null }
-    : eventMedia(event);
+  if (stage === 'save_the_date') {
+    return { imageUrl: schedule.ownImageUrl ?? null, videoUrl: schedule.ownVideoUrl ?? null };
+  }
+  if (stage === 'follow_up') {
+    return {
+      imageUrl: schedule.ownImageUrl?.trim()
+        ? schedule.ownImageUrl
+        : (eventMedia(event).imageUrl ?? null),
+      videoUrl: null,
+    };
+  }
+  return eventMedia(event);
 }
 
 /** The link for a header medium, or null when there is none that parses. */
@@ -276,7 +293,11 @@ function pickShape(params: {
       };
     }
     case 'follow_up': {
-      const attachment = effectiveAttachment(stage, schedule.attachment, eventMedia(event));
+      const attachment = effectiveAttachment(
+        stage,
+        schedule.attachment,
+        mediaSourceFor(stage, schedule, event),
+      );
       return {
         ok: true,
         shape: personal

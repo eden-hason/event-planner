@@ -23,6 +23,19 @@ test('a Follow-up never shows the video', () => {
   assert.equal(rsvpAttachment({ ...base, scheduleTypeKey: 'follow_up', attachment: 'video' }), null);
 });
 
+test('a Follow-up shows its own image when it has one, else the Event\'s', () => {
+  const OWN = 'https://cdn.example.com/follow-up.jpg';
+  const followUp = { ...base, scheduleTypeKey: 'follow_up' };
+  assert.deepEqual(rsvpAttachment({ ...followUp, ownImageUrl: OWN }), { type: 'image', url: OWN });
+  assert.deepEqual(rsvpAttachment({ ...followUp, ownImageUrl: OWN, imageUrl: null }), {
+    type: 'image',
+    url: OWN,
+  });
+  assert.deepEqual(rsvpAttachment({ ...followUp, ownImageUrl: null }), { type: 'image', url: IMAGE });
+  // The Invitation never reads an own image: its media is the Event's.
+  assert.deepEqual(rsvpAttachment({ ...base, ownImageUrl: OWN }), { type: 'image', url: IMAGE });
+});
+
 test('a medium the Event no longer has shows nothing, never the other one', () => {
   assert.equal(rsvpAttachment({ ...base, imageUrl: null }), null);
   assert.equal(rsvpAttachment({ ...base, attachment: 'video', videoUrl: '' }), null);

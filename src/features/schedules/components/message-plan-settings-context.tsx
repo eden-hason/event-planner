@@ -71,17 +71,16 @@ type MessagePlanSettings = {
   /** Why the Personal Message cannot be saved, while it is being edited. */
   textErrors: PersonalTextError[];
   /**
-   * What an Ask attaches. Chosen on the Event details page (with the files
-   * themselves), so it is shown here, never edited.
+   * What the message attaches, and its own image and video (ADRs 0064,
+   * 0065). Chosen and uploaded on the media card, which saves them the
+   * moment a file is picked, so they are read off the Schedule rather than
+   * held here.
    */
   attachment: Attachment | null;
-  /**
-   * The Save the Date's own image and video (ADR 0064). Uploaded and saved
-   * from its media card the moment a file is picked, like the invitation
-   * video, so they are read off the Schedule rather than held here.
-   */
   ownImageUrl: string | null;
   ownVideoUrl: string | null;
+  /** The open Follow-ups that send the Event's invitation image. */
+  followUpsOnEventImage: number;
   giftButton: boolean | null;
   setGiftButton: (on: boolean) => void;
   /** The Schedule as it will be saved, which the preview renders. */
@@ -115,6 +114,7 @@ export function MessagePlanSettingsProvider({
   editable,
   eventDate,
   event,
+  followUpsOnEventImage = 0,
   dueTimeRules,
   children,
 }: {
@@ -123,6 +123,7 @@ export function MessagePlanSettingsProvider({
   editable: boolean;
   eventDate: string | null;
   event: MessagePlanEvent & { id: string };
+  followUpsOnEventImage?: number;
   dueTimeRules: DueTimeRules;
   children: React.ReactNode;
 }) {
@@ -326,6 +327,7 @@ export function MessagePlanSettingsProvider({
       attachment,
       ownImageUrl,
       ownVideoUrl,
+      followUpsOnEventImage,
       giftButton,
       setGiftButton,
       previewSchedule,
@@ -350,6 +352,7 @@ export function MessagePlanSettingsProvider({
       attachment,
       ownImageUrl,
       ownVideoUrl,
+      followUpsOnEventImage,
       giftButton,
       previewSchedule,
       dueTimeIssue,

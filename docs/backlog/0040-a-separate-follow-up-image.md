@@ -1,6 +1,8 @@
 # The Follow-ups cannot have a different image from the Invitation
 
-Status: open
+Status: done - [ADR 0065](../adr/0065-message-media-is-chosen-on-the-schedule.md): each
+Follow-up chooses the invitation image, an image of its own or nothing, on its own Schedule
+screen
 
 ## Problem
 

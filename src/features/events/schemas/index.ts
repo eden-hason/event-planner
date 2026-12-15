@@ -423,12 +423,6 @@ export const EventDetailsFormSchema = z.object({
   location: LocationSchema.nullable(),
   invitations: z.object({ imageUrl: z.string() }),
   invitationVideoUrl: z.string(),
-  // What the Asks attach, on the current Message Plan only. Stored on the
-  // Schedules, not the Event, and saved through the schedules feature.
-  messageMedia: z.object({
-    invitation: z.enum(['none', 'image', 'video']),
-    followUps: z.boolean(),
-  }),
   hostDetails: z.object({
     bride: EventDetailsFormPersonSchema,
     groom: EventDetailsFormPersonSchema,

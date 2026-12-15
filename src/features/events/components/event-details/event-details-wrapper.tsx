@@ -9,11 +9,7 @@ import { Form } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
 import { useFeatureHeader } from '@/components/feature-layout';
 import { buildNavUrl } from '@/components/layout/nav-urls';
-import {
-  followUpAttachment,
-  updateMessageMedia,
-  type MessageMediaState,
-} from '@/features/schedules';
+import type { InvitationMediaSummary } from '@/features/schedules';
 import {
   EventDetailsFormSchema,
   isCoupleEvent,
@@ -26,7 +22,6 @@ import {
   buildDefaultValues,
   buildUpdateFields,
   changedKeys,
-  MEDIA_CHANGE_KEYS,
   type ChangeKey,
 } from '../../utils/event-details-form';
 import {
@@ -52,8 +47,6 @@ const FIELD_PATHS: Record<ChangeKey, FieldPath<EventDetailsFormValues>> = {
   location: 'location',
   invitation: 'invitations.imageUrl',
   invitationVideo: 'invitationVideoUrl',
-  invitationMedia: 'messageMedia.invitation',
-  followUpMedia: 'messageMedia.followUps',
   brideName: 'hostDetails.bride.name',
   brideParents: 'hostDetails.bride.parents',
   groomName: 'hostDetails.groom.name',
@@ -78,17 +71,11 @@ interface EventDetailsWrapperProps {
    */
   plan: DateChangeImpact;
   /**
-   * What the Asks attach, on the current Message Plan; null on a Classic
+   * The Invitation's media on the current Message Plan, shown read only (it
+   * is chosen and uploaded on the Invitation, ADR 0065); null on a Classic
    * Event, which keeps the invitation image section instead.
    */
-  media: MessageMediaState | null;
-}
-
-/** Why a media save was refused, as the toast names it. */
-function mediaErrorKey(code: string | undefined): string {
-  if (code === 'attachment_unavailable' || code === 'attachment_not_offered') return 'mediaMissingFile';
-  if (code === 'not_editable') return 'mediaSent';
-  return 'mediaFailed';
+  media: { invitation: InvitationMediaSummary | null } | null;
 }
 
 /**
@@ -113,7 +100,7 @@ export function EventDetailsWrapper({ event, plan, media }: EventDetailsWrapperP
 
   const form = useForm<EventDetailsFormValues>({
     resolver: zodResolver(EventDetailsFormSchema),
-    defaultValues: buildDefaultValues(event, media),
+    defaultValues: buildDefaultValues(event),
   });
 
   const [isSaving, setIsSaving] = React.useState(false);
@@ -140,8 +127,6 @@ export function EventDetailsWrapper({ event, plan, media }: EventDetailsWrapperP
     [form],
   );
 
-  // The Event row first: a newly uploaded image or video has to be stored
-  // before an attachment that needs it can be saved.
   const saveEvent = React.useCallback(
     async (keys: readonly ChangeKey[]): Promise<boolean> => {
       if (keys.length === 0) return true;
@@ -159,59 +144,12 @@ export function EventDetailsWrapper({ event, plan, media }: EventDetailsWrapperP
     [couple, form, settle, tToast],
   );
 
-  // The Asks' attachments live on the Schedules (current plan only).
-  const saveMedia = React.useCallback(
-    async (keys: readonly ChangeKey[]): Promise<boolean> => {
-      if (keys.length === 0 || !media) return true;
-      const values = form.getValues();
-      const choice = values.messageMedia.invitation;
-      if (choice === 'image' && !values.invitations.imageUrl) {
-        toast.error(tToast('mediaMissingImage'));
-        return false;
-      }
-      if (choice === 'video' && !values.invitationVideoUrl) {
-        toast.error(tToast('mediaMissingVideo'));
-        return false;
-      }
-      if (
-        keys.includes('followUpMedia') &&
-        values.messageMedia.followUps &&
-        media.followUps.editableIds.length > 0 &&
-        !values.invitations.imageUrl
-      ) {
-        toast.error(tToast('mediaMissingFollowUpImage'));
-        return false;
-      }
-      const result = await updateMessageMedia({
-        invitation:
-          keys.includes('invitationMedia') && media.invitation?.editable
-            ? { scheduleId: media.invitation.scheduleId, attachment: choice }
-            : undefined,
-        followUps: keys.includes('followUpMedia')
-          ? {
-            scheduleIds: media.followUps.editableIds,
-            attachment: followUpAttachment(values.messageMedia.followUps),
-          }
-          : undefined,
-      });
-      if (!result.success) {
-        toast.error(tToast(mediaErrorKey(result.code)));
-        return false;
-      }
-      settle(keys);
-      return true;
-    },
-    [form, media, settle, tToast],
-  );
-
   const save = React.useCallback(
     async (keys: readonly ChangeKey[]): Promise<boolean> => {
       if (keys.length === 0) return true;
       setIsSaving(true);
       try {
-        const saved =
-          (await saveEvent(keys.filter((key) => !MEDIA_CHANGE_KEYS.has(key)))) &&
-          (await saveMedia(keys.filter((key) => MEDIA_CHANGE_KEYS.has(key))));
+        const saved = await saveEvent(keys);
         if (saved) toast.success(tToast('saved'));
         return saved;
       } catch {
@@ -221,7 +159,7 @@ export function EventDetailsWrapper({ event, plan, media }: EventDetailsWrapperP
         setIsSaving(false);
       }
     },
-    [saveEvent, saveMedia, tToast],
+    [saveEvent, tToast],
   );
 
   const revert = React.useCallback(
@@ -286,7 +224,7 @@ export function EventDetailsWrapper({ event, plan, media }: EventDetailsWrapperP
             <div
               className={cn(
                 'grid items-start gap-3.5 lg:gap-x-[18px] lg:gap-y-[18px]',
-                // The media card holds two stages, so it gets a wider column.
+                // The media card shows the file large, so it gets a wider column.
                 media
                   ? 'lg:grid-cols-[minmax(0,1fr)_380px]'
                   : 'lg:grid-cols-[minmax(0,1fr)_300px]',

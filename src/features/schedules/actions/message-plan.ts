@@ -7,8 +7,11 @@ import { assertNotImpersonating } from '@/lib/supabase/admin';
 import { embeddedOne } from '@/lib/supabase/row-cap';
 import { createClient } from '@/lib/supabase/server';
 
-import type { Attachment } from '../message-plan';
-import type { MessagePlanSaveInput } from '../schemas/message-plan';
+import {
+  InvitationMediaInputSchema,
+  type InvitationMediaInput,
+  type MessagePlanSaveInput,
+} from '../schemas/message-plan';
 import { MAPPED_EVENT_COLUMNS, mapEventRow } from '../services/map-event-row';
 import { dueTimeIssue } from '../utils/due-time-guards';
 import {
@@ -37,7 +40,7 @@ export type UpdateMessagePlanScheduleState = {
 
 /**
  * Saves an open Schedule on the current Message Plan (ADR 0053, 0054): its
- * message choice, the Owner's Personal Message, the Asks' attachment, the
+ * message choice, the Owner's Personal Message, what it attaches and its own files, the
  * gift switch and the Due Time, in one write. Only the fields the Owner
  * changed are sent.
  *
@@ -165,29 +168,88 @@ export async function updateMessagePlanSchedule(
 }
 
 /**
- * Saves what the Asks attach, from the Event details page (current Message
- * Plan only): the Invitation's choice and the open Follow-ups' (the
- * Event's image or nothing, see `followUpAttachment`). Each Schedule goes
- * through `updateMessagePlanSchedule`, so the same checks apply: a sent
- * Schedule is refused and an attachment the Event does not have is refused.
- * The ids come from the page, and RLS keeps the Owner to their own Schedules.
+ * Saves the Invitation's media from its own Schedule screen (ADR 0065): the
+ * Event's invitation image or video, which the Invitation attaches and the
+ * RSVP page and Home show, and the Invitation's choice between them.
  *
- * Writes the Invitation first and stops at the first refusal.
+ * The file goes on the Event first, then the choice through
+ * `updateMessagePlanSchedule`, so the choice is checked against the file it
+ * will send. If that second write fails the Event just holds a file the
+ * Invitation does not attach yet.
+ *
+ * Refused once the Invitation is sent or claimed: from then on the Event's
+ * media is what went out, what its RSVP links show and what the Follow-ups
+ * without an image of their own send, so it stays as it is. On the current
+ * plan this is the only way to change it (the Event details page only shows
+ * it). A replaced or removed file stays in storage (backlog 0043).
  */
-export async function updateMessageMedia(input: {
-  invitation?: { scheduleId: string; attachment: Attachment };
-  followUps?: { scheduleIds: readonly string[]; attachment: Attachment };
-}): Promise<UpdateMessagePlanScheduleState> {
-  const writes: { scheduleId: string; attachment: Attachment }[] = [
-    ...(input.invitation ? [input.invitation] : []),
-    ...(input.followUps?.scheduleIds ?? []).map((scheduleId) => ({
-      scheduleId,
-      attachment: input.followUps!.attachment,
-    })),
-  ];
-  for (const write of writes) {
-    const result = await updateMessagePlanSchedule(write.scheduleId, { attachment: write.attachment });
-    if (!result.success) return result;
+export async function updateInvitationMedia(
+  scheduleId: string,
+  input: InvitationMediaInput,
+): Promise<UpdateMessagePlanScheduleState> {
+  const blocked = await assertNotImpersonating();
+  if (blocked) return { success: false, message: blocked };
+  const parsed = InvitationMediaInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, code: 'invalid_input', message: 'This media cannot be saved' };
   }
-  return { success: true };
+  const { imageUrl, videoUrl, attachment } = parsed.data;
+  try {
+    const supabase = await createClient();
+
+    const { data: existing, error: fetchError } = await supabase
+      .from('schedules')
+      .select('event_id, status, dispatched_at, schedule_types (key), events (message_plan, invitations)')
+      .eq('id', scheduleId)
+      .single();
+    if (fetchError || !existing) {
+      return { success: false, code: 'not_found', message: 'Schedule not found' };
+    }
+    const type = embeddedOne(existing.schedule_types);
+    const event = embeddedOne<{ message_plan: string | null; invitations: unknown }>(
+      existing.events as unknown as { message_plan: string | null; invitations: unknown } | null,
+    );
+    if (!type || !event) {
+      return { success: false, code: 'not_found', message: 'Schedule not found' };
+    }
+    if (type.key !== 'invitation') {
+      return { success: false, code: 'media_not_offered', message: 'Only the Invitation carries the Event media' };
+    }
+    if (!isScheduleEditable({ status: existing.status, dispatchedAt: existing.dispatched_at })) {
+      return { success: false, code: 'not_editable', message: 'This message can no longer be changed' };
+    }
+    if (event.message_plan !== 'current') {
+      return { success: false, code: 'not_current_plan', message: 'This event is on the Classic Message Plan' };
+    }
+
+    const eventUpdate: Record<string, unknown> = {};
+    if (imageUrl !== undefined) {
+      // `invitations` is a JSON object; keep whatever else it holds.
+      const rest = { ...((event.invitations as Record<string, unknown> | null) ?? {}) };
+      delete rest.image_url;
+      eventUpdate.invitations = imageUrl ? { ...rest, image_url: imageUrl } : rest;
+    }
+    if (videoUrl !== undefined) eventUpdate.invitation_video_url = videoUrl;
+
+    if (Object.keys(eventUpdate).length > 0) {
+      const { error } = await supabase
+        .from('events')
+        .update(eventUpdate)
+        .eq('id', existing.event_id);
+      if (error) {
+        console.error('Error updating the invitation media:', error);
+        return { success: false, code: 'failed', message: 'Failed to save the media' };
+      }
+    }
+
+    if (attachment !== undefined) {
+      return await updateMessagePlanSchedule(scheduleId, { attachment });
+    }
+
+    revalidatePath('/app');
+    return { success: true };
+  } catch (error) {
+    console.error('Error in updateInvitationMedia:', error);
+    return { success: false, code: 'failed', message: 'An unexpected error occurred' };
+  }
 }

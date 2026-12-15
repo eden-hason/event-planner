@@ -14,7 +14,10 @@ export const MessagePlanSaveInputSchema = z
     personalText: z.string().max(PERSONAL_TEXT_COLUMN_MAX).nullable(),
     attachment: z.enum(['image', 'video', 'none']),
     giftButton: z.boolean(),
-    /** The Save the Date's own image and video (ADR 0064); null clears it. */
+    /**
+     * Own media: the Save the Date's image and video (ADR 0064), a Follow-up's
+     * image (ADR 0065). Null clears it; on a Follow-up that means the Event's image.
+     */
     ownImageUrl: z.url().nullable(),
     ownVideoUrl: z.url().nullable(),
     /** The Due Time, an ISO instant. Checked by the action with `dueTimeIssue`. */
@@ -24,3 +27,19 @@ export const MessagePlanSaveInputSchema = z
   .strict();
 
 export type MessagePlanSaveInput = z.infer<typeof MessagePlanSaveInputSchema>;
+
+/**
+ * What the Invitation's media card sends (ADR 0065): the Event's invitation
+ * image or video, which the Invitation attaches, and the choice. Only what
+ * changed; null clears a file. Checked by `updateInvitationMedia`.
+ */
+export const InvitationMediaInputSchema = z
+  .object({
+    imageUrl: z.url().nullable(),
+    videoUrl: z.url().nullable(),
+    attachment: z.enum(['image', 'video', 'none']),
+  })
+  .partial()
+  .strict();
+
+export type InvitationMediaInput = z.infer<typeof InvitationMediaInputSchema>;

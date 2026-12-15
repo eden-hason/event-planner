@@ -111,6 +111,53 @@ test('an Ask may attach only what its stage offers and the Event has', () => {
   });
 });
 
+test('a Follow-up may carry its own image, never its own video (ADR 0065)', () => {
+  const noImage = weddingEvent({ invitations: null });
+  // Its own image, uploaded and chosen at once, even when the Event has none.
+  assert.deepEqual(
+    check(
+      'follow_up',
+      { ownImageUrl: 'https://cdn.test/fu.jpg', attachment: 'image' },
+      { event: noImage },
+    ),
+    { ok: true, update: { own_image_url: 'https://cdn.test/fu.jpg', attachment: 'image' } },
+  );
+  // A stored own image backs the choice on its own.
+  assert.deepEqual(
+    check(
+      'follow_up',
+      { attachment: 'image' },
+      {
+        event: noImage,
+        stored: { wording: 'kululu', personalText: null, ownImageUrl: 'https://cdn.test/fu.jpg' },
+      },
+    ),
+    { ok: true, update: { attachment: 'image' } },
+  );
+  // "The invitation image": the own image cleared, the Event's sent.
+  assert.deepEqual(
+    check(
+      'follow_up',
+      { ownImageUrl: null, attachment: 'image' },
+      { stored: { wording: 'kululu', personalText: null, ownImageUrl: 'https://cdn.test/fu.jpg' } },
+    ),
+    { ok: true, update: { own_image_url: null, attachment: 'image' } },
+  );
+  // ...which the Event has to have.
+  assert.deepEqual(
+    check('follow_up', { ownImageUrl: null, attachment: 'image' }, { event: noImage }),
+    { ok: false, error: { code: 'attachment_unavailable' } },
+  );
+  assert.deepEqual(check('follow_up', { ownVideoUrl: 'https://cdn.test/fu.mp4' }), {
+    ok: false,
+    error: { code: 'media_not_offered' },
+  });
+  assert.deepEqual(check('invitation', { ownImageUrl: 'https://cdn.test/inv.jpg' }), {
+    ok: false,
+    error: { code: 'media_not_offered' },
+  });
+});
+
 test('the gift switch turns on only with a Gifting page, and off always', () => {
   assert.deepEqual(check('post_event', { giftButton: true }), {
     ok: true,

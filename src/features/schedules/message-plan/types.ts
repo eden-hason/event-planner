@@ -62,7 +62,10 @@ export type MessagePlanSchedule = {
   attachment: Attachment | null;
   /** Reminder and Thank You only; null on the Asks. */
   giftButton: boolean | null;
-  /** Save the Date only: its own image and video, apart from the Event's (ADR 0064). */
+  /**
+   * Own media, apart from the Event's: the Save the Date's image and video
+   * (ADR 0064), a Follow-up's image (ADR 0065; null sends the Event's image).
+   */
   ownImageUrl?: string | null;
   ownVideoUrl?: string | null;
   /** The Due Time, an ISO instant. The Reminder's wording follows its day. */
