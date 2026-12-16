@@ -37,7 +37,7 @@ const SCHEDULE_TYPE_NAMES: Record<string, string> = {
   invitation: 'הזמנה',
   follow_up: 'אישור הגעה חוזר',
   // Before the Invitation, added by an Operator only (ADR 0064).
-  save_the_date: 'שמירת תאריך',
+  save_the_date: 'שמירת תאריך (Save the Date)',
 };
 
 /**
@@ -48,8 +48,12 @@ const SCHEDULE_TYPE_NAMES: Record<string, string> = {
 export const FOLLOW_UP_MESSAGE = SCHEDULE_TYPE_NAMES.follow_up;
 export const ADD_FOLLOW_UP_LABEL = `הוספת ${FOLLOW_UP_MESSAGE}`;
 
-/** The Save the Date as a noun ("שמירת תאריך", feminine) and the action that adds one. */
-export const SAVE_THE_DATE_MESSAGE = SCHEDULE_TYPE_NAMES.save_the_date;
+/**
+ * The Save the Date as a noun ("שמירת תאריך", feminine) and the action that adds
+ * one. Without the English term the type's name carries, which would break up
+ * the sentences around it.
+ */
+export const SAVE_THE_DATE_MESSAGE = 'שמירת תאריך';
 export const ADD_SAVE_THE_DATE_LABEL = `הוספת ${SAVE_THE_DATE_MESSAGE}`;
 
 export function eventTypeName(key: string | null | undefined, fallback?: string | null): string {

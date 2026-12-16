@@ -321,7 +321,7 @@ function TimelineCard({
           </ItemMedia>
           <ItemContent className="min-w-0">
             <ItemTitle className="w-full font-bold">
-              <span className="truncate">{item.label}</span>
+              <span className="line-clamp-2">{item.label}</span>
             </ItemTitle>
             <ItemDescription className="truncate text-xs">
               {description(t, item)}
