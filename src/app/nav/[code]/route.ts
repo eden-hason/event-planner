@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { normalizeShortCode } from '@/features/schedules';
 import { createServiceClient } from '@/lib/supabase/service';
 
 const SITE_URL =
@@ -10,7 +11,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ code: string }> },
 ) {
-  const { code } = await params;
+  const code = normalizeShortCode((await params).code);
 
   const supabase = createServiceClient();
 

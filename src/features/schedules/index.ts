@@ -51,6 +51,7 @@ export {
   lastDueDay,
   isFollowUpConfirmation,
   DEFAULT_SEND_TIME,
+  normalizeShortCode,
 } from './utils';
 
 export type { GuestInteractionRow } from './utils/delivery-outcome';
