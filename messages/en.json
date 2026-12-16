@@ -2305,14 +2305,14 @@
           },
           "follow_up": {
             "event_image": "Invitation image",
-            "own_image": "Its own image",
+            "own_image": "Image",
             "none": "No attachment"
           }
         },
         "help": {
           "save_the_date": "The image or video goes only with the Save the Date and does not replace the invitation image",
           "invitation": "The image or video is also shown on the RSVP page, and follow-ups can attach the same image",
-          "follow_up": "Its own image goes only with this message and does not replace the invitation image"
+          "follow_up": "An image uploaded here goes only with this message and does not replace the invitation image"
         },
         "eventImage": "The image uploaded on the Invitation",
         "eventImageMissing": "The Invitation has no image, so the message is sent without one",
@@ -2607,7 +2607,7 @@
       "noInvitation": "This event has no Invitation message",
       "sent": "Sent",
       "edit": "Edit on the Invitation",
-      "followUps": "Each follow-up attaches the invitation image, an image of its own or nothing, chosen on the follow-up"
+      "followUps": "Each follow-up attaches the invitation image, a different image or nothing, chosen on the follow-up"
     },
     "guestExperience": {
       "title": "Additional Details",
