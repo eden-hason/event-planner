@@ -69,6 +69,7 @@ export {
 export { comparePlanOrder, DEFAULT_SEND_TIME, numberPlan, planEntryFromRow, type PlanEntry } from './timeline';
 export { dueTimeIssue, lastDueDay, type DueTimeIssue } from './due-time-guards';
 export { audienceLabelKey, inAudience } from './audience';
+export { normalizeShortCode } from './short-code';
 export { isFollowUpConfirmation } from './confirmation-round';
 export {
   smsOutcomeFromReport,

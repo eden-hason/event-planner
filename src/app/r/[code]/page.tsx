@@ -1,3 +1,4 @@
+import { normalizeShortCode } from '@/features/schedules';
 import { ReminderPage } from '@/features/schedules/components/reminder-page';
 
 export const dynamic = 'force-dynamic';
@@ -13,5 +14,5 @@ export default async function ReminderRoute({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
-  return <ReminderPage code={code} />;
+  return <ReminderPage code={normalizeShortCode(code)} />;
 }
