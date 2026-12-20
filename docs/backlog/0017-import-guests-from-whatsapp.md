@@ -101,6 +101,11 @@ as the manual path.
   risk lands on the Owner's own number, not ours. The library can break without notice
   when WhatsApp changes the protocol, so this must be a best-effort import with the file
   import as the fallback.
+  It happened on 2026-12-01: WhatsApp retired the Web build that Baileys `7.0.0-rc14` claims
+  to be, and closed every socket with a 405 before a pairing code was issued (the Owner saw
+  "WhatsApp did not approve the connection"). The session now asks web.whatsapp.com for the
+  live build on every run (`fetchLatestWaWebVersion`), and logs the close status code, which
+  is how the next break will show up.
 - **The page goes away mid-flow (found in production, 2026-10-03).** On a phone the Owner
   switches to WhatsApp to enter the code, and the browser suspends the tab and its
   connections. A session tied to an open request dies right there. The session must run
