@@ -1,11 +1,13 @@
 import makeWASocket, {
   Browsers,
   DisconnectReason,
+  fetchLatestWaWebVersion,
   initAuthCreds,
   proto,
   type AuthenticationState,
   type SignalDataSet,
   type SignalDataTypeMap,
+  type WAVersion,
   type WASocket,
 } from 'baileys';
 import type { WhatsAppImportEvent } from '../types';
@@ -55,6 +57,27 @@ const SETTLE_QUIET_MS = 6_000;
 const SETTLE_MIN_MS = 4_000;
 /** ...and never later than this, so a slow sync cannot hold the Owner up. */
 const SETTLE_MAX_MS = 30_000;
+/** How long to wait for WhatsApp Web's current version before using Baileys' own. */
+const VERSION_LOOKUP_MS = 5_000;
+
+/**
+ * The WhatsApp Web build to present as. WhatsApp closes the socket (405,
+ * before any pairing code) for a client claiming a build it has retired, and
+ * the build baked into a Baileys release goes stale within months: that is
+ * how the import broke on 2026-12-01 with rc14. So ask web.whatsapp.com for
+ * the live one on every session. `fetchLatestWaWebVersion` never throws; on
+ * any failure it returns the bundled version, which is no worse than before.
+ */
+async function currentWaWebVersion(): Promise<WAVersion | undefined> {
+  const { version, isLatest } = await fetchLatestWaWebVersion({
+    signal: AbortSignal.timeout(VERSION_LOOKUP_MS),
+  });
+  if (!isLatest)
+    console.warn(
+      '[whatsapp-import] live WhatsApp Web version unavailable, using bundled',
+    );
+  return version;
+}
 
 export function runWhatsAppImport({
   phone,
@@ -115,10 +138,16 @@ export function runWhatsAppImport({
     }
     signal.addEventListener('abort', onAbort);
 
-    timers.push(setTimeout(() => void finish({ type: 'error', reason: 'timeout' }), deadlineMs));
+    timers.push(
+      setTimeout(
+        () => void finish({ type: 'error', reason: 'timeout' }),
+        deadlineMs,
+      ),
+    );
     timers.push(
       setTimeout(() => {
-        if (linkedAt === null) void finish({ type: 'error', reason: 'pairing_timeout' });
+        if (linkedAt === null)
+          void finish({ type: 'error', reason: 'pairing_timeout' });
       }, PAIRING_TIMEOUT_MS),
     );
 
@@ -126,7 +155,10 @@ export function runWhatsAppImport({
       Object.values(await s.groupFetchAllParticipating()).map((g) => ({
         id: g.id,
         subject: g.subject,
-        participants: g.participants.map((p) => ({ id: p.id, phoneNumber: p.phoneNumber })),
+        participants: g.participants.map((p) => ({
+          id: p.id,
+          phoneNumber: p.phoneNumber,
+        })),
       }));
 
     // Groups go out as soon as the link opens - the server sends member phones
@@ -138,7 +170,12 @@ export function runWhatsAppImport({
         const groups = await groupsPromise;
         emit({
           type: 'groups',
-          groups: buildGroups(book, buildPeople(book, selfPhone), groups, selfPhone),
+          groups: buildGroups(
+            book,
+            buildPeople(book, selfPhone),
+            groups,
+            selfPhone,
+          ),
         });
       } catch {
         // Retried by the settled pass.
@@ -152,7 +189,9 @@ export function runWhatsAppImport({
         const groups = await (groupsPromise ?? fetchGroups(s));
         const lids = unresolvedLids(
           book,
-          groups.flatMap((g) => g.participants.filter((p) => !p.phoneNumber).map((p) => p.id)),
+          groups.flatMap((g) =>
+            g.participants.filter((p) => !p.phoneNumber).map((p) => p.id),
+          ),
         );
         if (lids.length) {
           const mappings = await s.signalRepository.lidMapping
@@ -162,20 +201,29 @@ export function runWhatsAppImport({
         }
 
         const people = buildPeople(book, selfPhone);
-        emit({ type: 'groups', groups: buildGroups(book, people, groups, selfPhone) });
+        emit({
+          type: 'groups',
+          groups: buildGroups(book, people, groups, selfPhone),
+        });
         // Only people the Owner saved or chats with one-on-one: everyone else
         // is reached through their groups, whose members carry their names.
         emit({ type: 'contacts', contacts: knownContacts(people.values()) });
         await finish({ type: 'done' });
       } catch (error) {
-        console.error('[whatsapp-import] settle failed:', (error as Error)?.message);
+        console.error(
+          '[whatsapp-import] settle failed:',
+          (error as Error)?.message,
+        );
         await finish({ type: 'error', reason: 'unknown' });
       }
     };
 
+    let version: WAVersion | undefined;
+
     const connect = () => {
       const s = makeWASocket({
         auth,
+        version,
         logger: silentLogger,
         browser: Browsers.macOS('Chrome'),
         syncFullHistory: false,
@@ -196,82 +244,110 @@ export function runWhatsAppImport({
         contacts.forEach((c) => mergeContact(book, c as RawWhatsAppContact));
         touch();
       });
-      s.ev.on('lid-mapping.update', ({ lid, pn }) => addLidMapping(book, lid, pn));
+      s.ev.on('lid-mapping.update', ({ lid, pn }) =>
+        addLidMapping(book, lid, pn),
+      );
       // Chats are read for their last message time only, which ranks people
       // and groups (ADR 0044). Message content is never read.
       s.ev.on('chats.upsert', (chats) => {
         chats.forEach((c) => recordChat(book, c));
         touch();
       });
-      s.ev.on('messaging-history.set', ({ chats, contacts, lidPnMappings, syncType, progress }) => {
-        chats.forEach((c) => recordChat(book, c));
-        contacts.forEach((c) => mergeContact(book, c));
-        lidPnMappings?.forEach(({ lid, pn }) => addLidMapping(book, lid, pn));
-        if (syncType === proto.HistorySync.HistorySyncType.RECENT && progress === 100) {
-          recentSyncComplete = true;
-        }
-        touch();
-      });
-
-      s.ev.on('connection.update', async ({ connection, qr, lastDisconnect }) => {
-        if (s !== sock || finished) return;
-
-        // `qr` firing means the socket is ready to pair - ask for a code instead.
-        if (qr && !codeRequested && !auth.creds.registered) {
-          codeRequested = true;
-          try {
-            emit({ type: 'code', code: await s.requestPairingCode(phone) });
-          } catch (error) {
-            console.error('[whatsapp-import] pairing code failed:', (error as Error)?.message);
-            await finish({ type: 'error', reason: 'unknown' });
+      s.ev.on(
+        'messaging-history.set',
+        ({ chats, contacts, lidPnMappings, syncType, progress }) => {
+          chats.forEach((c) => recordChat(book, c));
+          contacts.forEach((c) => mergeContact(book, c));
+          lidPnMappings?.forEach(({ lid, pn }) => addLidMapping(book, lid, pn));
+          if (
+            syncType === proto.HistorySync.HistorySyncType.RECENT &&
+            progress === 100
+          ) {
+            recentSyncComplete = true;
           }
-          return;
-        }
-
-        if (connection === 'open' && linkedAt === null) {
-          paired = true;
-          const linkTime = Date.now();
-          linkedAt = linkTime;
           touch();
-          selfPhone = jidPhone(s.user?.id);
-          emit({ type: 'linked' });
-          void sendEarlyGroups(s);
-          settleInterval = setInterval(() => {
-            const now = Date.now();
-            const sinceLink = now - linkTime;
-            const quiet = now - lastActivityAt >= SETTLE_QUIET_MS;
-            if (
-              sinceLink >= SETTLE_MAX_MS ||
-              (sinceLink >= SETTLE_MIN_MS && (quiet || recentSyncComplete))
-            ) {
-              void settle(s);
-            }
-          }, 1_000);
-          return;
-        }
+        },
+      );
 
-        if (connection === 'close') {
-          const status = (lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)
-            ?.output?.statusCode;
-          if (status === DisconnectReason.restartRequired) {
-            // WhatsApp always drops the socket right after pairing; reconnecting
-            // with the same in-memory keys completes the link.
-            paired = true;
-            connect();
+      s.ev.on(
+        'connection.update',
+        async ({ connection, qr, lastDisconnect }) => {
+          if (s !== sock || finished) return;
+
+          // `qr` firing means the socket is ready to pair - ask for a code instead.
+          if (qr && !codeRequested && !auth.creds.registered) {
+            codeRequested = true;
+            try {
+              emit({ type: 'code', code: await s.requestPairingCode(phone) });
+            } catch (error) {
+              console.error(
+                '[whatsapp-import] pairing code failed:',
+                (error as Error)?.message,
+              );
+              await finish({ type: 'error', reason: 'unknown' });
+            }
             return;
           }
-          await finish({ type: 'error', reason: 'connection_closed' });
-        }
-      });
+
+          if (connection === 'open' && linkedAt === null) {
+            paired = true;
+            const linkTime = Date.now();
+            linkedAt = linkTime;
+            touch();
+            selfPhone = jidPhone(s.user?.id);
+            emit({ type: 'linked' });
+            void sendEarlyGroups(s);
+            settleInterval = setInterval(() => {
+              const now = Date.now();
+              const sinceLink = now - linkTime;
+              const quiet = now - lastActivityAt >= SETTLE_QUIET_MS;
+              if (
+                sinceLink >= SETTLE_MAX_MS ||
+                (sinceLink >= SETTLE_MIN_MS && (quiet || recentSyncComplete))
+              ) {
+                void settle(s);
+              }
+            }, 1_000);
+            return;
+          }
+
+          if (connection === 'close') {
+            const status = (
+              lastDisconnect?.error as
+                | { output?: { statusCode?: number } }
+                | undefined
+            )?.output?.statusCode;
+            if (status === DisconnectReason.restartRequired) {
+              // WhatsApp always drops the socket right after pairing; reconnecting
+              // with the same in-memory keys completes the link.
+              paired = true;
+              connect();
+              return;
+            }
+            // A status code is all that is logged - Baileys' error can carry jids.
+            console.error(
+              '[whatsapp-import] connection closed:',
+              status ?? 'no status',
+              paired ? 'after linking' : 'before linking',
+            );
+            await finish({ type: 'error', reason: 'connection_closed' });
+          }
+        },
+      );
     };
 
-    connect();
+    void currentWaWebVersion().then((v) => {
+      version = v;
+      if (!finished) connect();
+    });
   });
 }
 
 /** Signal keys and creds held only for the life of the session. */
 function memoryAuthState(): AuthenticationState {
-  const store: Partial<Record<keyof SignalDataTypeMap, Record<string, unknown>>> = {};
+  const store: Partial<
+    Record<keyof SignalDataTypeMap, Record<string, unknown>>
+  > = {};
   return {
     creds: initAuthCreds(),
     keys: {
