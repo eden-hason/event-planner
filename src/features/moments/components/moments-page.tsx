@@ -165,7 +165,7 @@ function Hero() {
           asChild
           className="h-auto rounded-full px-8 py-[17px] text-[17px]"
         >
-          <a href="#order">להזמנה בוואטסאפ</a>
+          <a href="#order">ליצירת סרטון משלכם</a>
         </Button>
         <Button
           asChild
