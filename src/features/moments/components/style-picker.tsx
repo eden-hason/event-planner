@@ -12,8 +12,9 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MomentsStyle } from '../types';
 import { MOMENTS_SAMPLES } from '../utils/samples';
-import { MOMENTS_PRICE, MOMENTS_STYLES } from '../utils/styles';
+import { MOMENTS_STYLES } from '../utils/styles';
 import { FullScreenVideo } from './full-screen-video';
+import { MomentsPrice } from './moments-price';
 import { CROSS_FADE } from './motion';
 import { PlayButton } from './play-button';
 import { POSTER_SIZES, SampleVideo } from './sample-video';
@@ -175,7 +176,12 @@ export function StylePicker() {
             ))}
           </ul>
           <Button asChild className="h-auto rounded-full px-7 py-4 text-[17px]">
-            <a href="#order">להזמין בסגנון הזה · {MOMENTS_PRICE}</a>
+            <a href="#order">
+              {/* One flex item, so the button's gap does not split the sentence */}
+              <span>
+                להזמין בסגנון הזה · <MomentsPrice />
+              </span>
+            </a>
           </Button>
         </div>
       </div>

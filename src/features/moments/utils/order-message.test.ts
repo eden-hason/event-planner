@@ -15,7 +15,7 @@ const order: MomentsOrder = {
 };
 
 describe('buildOrderMessage', () => {
-  it('names the style, both names, the date and the phone number', () => {
+  it('names the style, both names, the date, the phone number and the price', () => {
     assert.equal(
       buildOrderMessage(order),
       [
@@ -26,6 +26,7 @@ describe('buildOrderMessage', () => {
         'שם החתן: אלירם & Co',
         'תאריך החתונה: 16.09.2027',
         'טלפון: 050-1234567',
+        'מחיר: 100 ₪',
       ].join('\n'),
     );
   });

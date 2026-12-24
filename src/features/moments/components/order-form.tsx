@@ -18,7 +18,8 @@ import { cn } from '@/lib/utils';
 import { MomentsOrderFormSchema, type MomentsOrderFormValues } from '../schemas';
 import { buildOrderWhatsAppUrl } from '../utils/order-message';
 import { MOMENTS_SAMPLES } from '../utils/samples';
-import { MOMENTS_PRICE, MOMENTS_STYLES } from '../utils/styles';
+import { MOMENTS_STYLES } from '../utils/styles';
+import { MomentsPrice } from './moments-price';
 import { useStyleSelection } from './style-context';
 
 const CONTROL =
@@ -46,8 +47,13 @@ export function OrderStyleSummary() {
         ))}
       </div>
       <div className="flex min-w-0 flex-col items-start gap-2.5">
-        <p className="rounded-full bg-primary-tint px-4 py-2.5 text-[15px] font-medium text-primary-strong">
-          {style.name} · {MOMENTS_PRICE}
+        {/* The price takes its own line on a phone, where the two do not fit in one */}
+        <p className="flex flex-col gap-x-1 rounded-[20px] bg-primary-tint px-4 py-2.5 text-[15px] font-medium text-primary-strong min-[761px]:flex-row min-[761px]:rounded-full">
+          {style.name}
+          <span aria-hidden className="max-[760px]:hidden">
+            ·
+          </span>
+          <MomentsPrice />
         </p>
         {/* A link, so the browser's back button returns to the form, still filled in */}
         <Button
