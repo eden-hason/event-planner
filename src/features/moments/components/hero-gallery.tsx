@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import type { MomentsStyle, MomentsStyleId } from '../types';
 import {
@@ -12,11 +12,14 @@ import {
 } from '../utils/gallery';
 import { MOMENTS_STYLES } from '../utils/styles';
 import { FAN_OUT } from './motion';
-import { PlayButton, playLabel } from './play-button';
+import { PlayIcon, playLabel } from './play-button';
 import { SampleVideo } from './sample-video';
 import { useSampleVideo } from './use-sample-video';
 
 const MOTION = 'duration-700 ease-[cubic-bezier(.22,.8,.24,1)]';
+
+/** How long the play/pause sign stays after a click, in milliseconds */
+const SIGN_MS = 3000;
 
 /** `--w` is a card's width and `--x` how far the side cards sit from the middle */
 const SLOT_CLASSES: Record<GallerySlot, string> = {
@@ -49,8 +52,19 @@ function GalleryCard({
   onCenter,
   registerPlay,
 }: GalleryCardProps) {
-  const { isPlaying, play, toggle, videoProps } = useSampleVideo({ autoplay, onFirstPlay });
+  const { isPlaying, isBlocked, play, toggle, videoProps } = useSampleVideo({ autoplay, onFirstPlay });
   const isCenter = slot === 'center';
+
+  const [isSignShown, setIsSignShown] = useState(false);
+  const signTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(signTimer.current), []);
+
+  const toggleWithSign = () => {
+    toggle();
+    setIsSignShown(true);
+    clearTimeout(signTimer.current);
+    signTimer.current = setTimeout(() => setIsSignShown(false), SIGN_MS);
+  };
 
   return (
     <div
@@ -75,25 +89,26 @@ function GalleryCard({
         eager
         {...videoProps}
       />
-      {/* The whole card is a button. In the centre it repeats the play button,
-          so the keyboard skips it there. */}
+      {/* The whole card is a button: it plays or pauses the centre video, and
+          brings a side one to the centre. */}
       <button
         type="button"
-        onClick={isCenter ? toggle : onCenter}
+        onClick={isCenter ? toggleWithSign : onCenter}
         aria-label={isCenter ? playLabel(isPlaying) : `הצגת הסגנון ${style.name} במרכז`}
-        tabIndex={isCenter ? -1 : 0}
         className="absolute inset-0 size-full cursor-pointer rounded-[28px] -outline-offset-6 focus-visible:outline-2 focus-visible:outline-ring"
       />
-      <PlayButton
-        isPlaying={isPlaying}
-        onClick={toggle}
+      {/* Shows what the next click does: for a moment after each one, and for as
+          long as the browser refuses to autoplay, when a still would give no sign
+          it is a video. Clicks go through it to the card. */}
+      <span
+        aria-hidden="true"
         className={cn(
-          'origin-bottom-left transition-transform',
-          MOTION,
-          // Undoes the card's own scale, so the button stays one size.
-          !isCenter && 'scale-[1.43] max-[761px]:invisible',
+          'pointer-events-none absolute inset-0 m-auto flex size-16 items-center justify-center rounded-full bg-card/90 text-foreground transition-opacity duration-300',
+          !(isCenter && (isSignShown || isBlocked)) && 'opacity-0',
         )}
-      />
+      >
+        <PlayIcon isPlaying={isPlaying} className="size-7" />
+      </span>
     </div>
   );
 }
