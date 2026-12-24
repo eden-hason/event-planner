@@ -62,3 +62,6 @@ AGENTS.md
 .mcp.json
 # Local worktrees created by Claude Code - never part of the repo
 .claude/worktrees/
+
+# Source files for scripts/upload-marketing-videos.mjs - they live in Supabase Storage
+/marketing-videos/

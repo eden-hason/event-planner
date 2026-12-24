@@ -1,10 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { toE164 } from '@/lib/phone';
+import { whatsappChatUrl } from '@/lib/whatsapp';
 import { rsvpPageUrl } from '../utils';
 import {
   HAND_TRIGGER,
   handDeliveryRefusal,
-  whatsappChatUrl,
   type HandDeliveryRefusal,
 } from '../utils/hand-delivery';
 import {

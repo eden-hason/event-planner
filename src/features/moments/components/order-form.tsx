@@ -1,0 +1,153 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import Image from 'next/image';
+import { IconBrandWhatsapp } from '@tabler/icons-react';
+import { useForm } from 'react-hook-form';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+import { MomentsOrderFormSchema, type MomentsOrderFormValues } from '../schemas';
+import { buildOrderWhatsAppUrl } from '../utils/order-message';
+import { MOMENTS_SAMPLES } from '../utils/samples';
+import { MOMENTS_PRICE, MOMENTS_STYLES } from '../utils/styles';
+import { useStyleSelection } from './style-context';
+
+const CONTROL =
+  'h-auto rounded-[14px] border-foreground/18 bg-app-shell px-[18px] py-[15px] text-[17px] md:text-[17px]';
+
+/** The chosen style, with its picture and the price, beside the order form */
+export function OrderStyleSummary() {
+  const { style } = useStyleSelection();
+  return (
+    <div className="flex items-center gap-4 min-[761px]:flex-col min-[761px]:items-start">
+      <div className="relative aspect-[9/16] w-[88px] shrink-0 overflow-hidden rounded-[16px] bg-primary-tint min-[761px]:w-[180px] min-[761px]:rounded-[20px]">
+        {/* All stacked, so a new choice cross-fades. Decorative: the name is beside it */}
+        {MOMENTS_STYLES.map(({ id }) => (
+          <Image
+            key={id}
+            src={MOMENTS_SAMPLES[id].poster}
+            alt=""
+            fill
+            sizes="(max-width: 760px) 88px, 180px"
+            className={cn(
+              'object-cover transition-opacity duration-500',
+              id !== style.id && 'opacity-0',
+            )}
+          />
+        ))}
+      </div>
+      <p className="inline-block rounded-full bg-primary-tint px-[18px] py-2.5 font-medium text-primary-strong">
+        {style.name} · {MOMENTS_PRICE}
+      </p>
+    </div>
+  );
+}
+
+interface OrderFieldProps {
+  name: keyof MomentsOrderFormValues;
+  label: string;
+  placeholder: string;
+  inputMode?: 'decimal';
+  /** A phone number: phone keypad, autofill, and digits that read left to right */
+  isPhone?: boolean;
+  className?: string;
+}
+
+function OrderField({
+  name,
+  label,
+  placeholder,
+  inputMode,
+  isPhone,
+  className,
+}: OrderFieldProps) {
+  return (
+    <FormField<MomentsOrderFormValues>
+      name={name}
+      render={({ field }) => (
+        <FormItem className={cn('content-start', className)}>
+          <FormLabel className="text-[15px] leading-normal">{label}</FormLabel>
+          <FormControl>
+            <Input
+              {...field}
+              type={isPhone ? 'tel' : 'text'}
+              inputMode={isPhone ? 'tel' : inputMode}
+              autoComplete={isPhone ? 'tel' : 'off'}
+              dir={isPhone ? 'ltr' : undefined}
+              placeholder={placeholder}
+              className={cn(CONTROL, isPhone && 'text-right')}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}
+
+/**
+ * The order form. Nothing is stored: a valid order opens Kululu's WhatsApp with
+ * the message typed in, and the team takes it from there.
+ */
+export function OrderForm() {
+  const { style } = useStyleSelection();
+  const form = useForm<MomentsOrderFormValues>({
+    resolver: zodResolver(MomentsOrderFormSchema),
+    defaultValues: { brideName: '', groomName: '', weddingDate: '', phone: '' },
+  });
+
+  const openWhatsApp = (values: MomentsOrderFormValues) => {
+    const url = buildOrderWhatsAppUrl({ ...values, style: style.id });
+    // Not `noopener`: with it, window.open returns null even when it worked,
+    // and a blocked tab could not be told apart.
+    const tab = window.open(url, '_blank');
+    if (tab) tab.opener = null;
+    // In-app browsers, Instagram's among them, block new tabs.
+    else window.location.assign(url);
+  };
+
+  return (
+    <Form {...form}>
+      <form
+        noValidate
+        onSubmit={form.handleSubmit(openWhatsApp)}
+        className="flex min-w-0 flex-[1_1_440px] flex-col gap-[18px] self-center"
+      >
+        <div className="flex flex-wrap gap-4">
+          <OrderField name="brideName" label="שם הכלה" placeholder="נועה" className="flex-[1_1_180px]" />
+          <OrderField name="groomName" label="שם החתן" placeholder="איתי" className="flex-[1_1_180px]" />
+        </div>
+        <div className="flex flex-wrap gap-4">
+          {/* `decimal` is the phone keypad that has a dot */}
+          <OrderField
+            name="weddingDate"
+            label="תאריך החתונה"
+            placeholder="16.09.2027"
+            inputMode="decimal"
+            className="flex-[1_1_180px]"
+          />
+          <OrderField
+            name="phone"
+            label="מספר טלפון"
+            placeholder="050-0000000"
+            isPhone
+            className="flex-[1_1_180px]"
+          />
+        </div>
+        <Button type="submit" className="h-auto min-h-[58px] cursor-pointer gap-2.5 rounded-full text-lg">
+          <IconBrandWhatsapp className="size-6" stroke={1.8} aria-hidden="true" />
+          לביצוע הזמנה
+        </Button>
+      </form>
+    </Form>
+  );
+}
