@@ -286,6 +286,18 @@ image and video, and one button that adds the Event to the Guest's calendar.
 _Avoid_: Initial Invitation (the Classic Schedule Type), pre-invitation, announcement,
 teaser
 
+## Save the Date Video
+
+A short vertical video with a couple's names and wedding date, made to order by Kululu in one
+of a few fixed styles and sold on its own page under the name **Kululu Moments**. It is a
+product a couple buys, with or without an Event on Kululu, and they share it themselves. An
+order is a WhatsApp message to Kululu's team; nothing about it is stored.
+
+It is not a **Save the Date**, which is a message Kululu sends to an Event's Guests. In code
+it lives under `moments`, never `save-the-date`.
+
+_Avoid_: Save the Date (for the video), invitation video, Moments (for a single video)
+
 ## Message Media
 
 The image or video a message on the current **Message Plan** carries above its text,

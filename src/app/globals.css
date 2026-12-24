@@ -76,6 +76,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-strong: var(--primary-strong);
+  --color-primary-tint: var(--primary-tint);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -115,6 +116,11 @@
    * (6.6:1 on white). In dark the lavender itself is strong enough.
    */
   --primary-strong: var(--palette-lavender-700);
+  /*
+   * A soft brand surface for chips, selected pills and large grounds that read
+   * lavender without being a fill. Text on it is `--primary-strong` or ink.
+   */
+  --primary-tint: var(--palette-lavender-100);
   --secondary: var(--palette-plum-100);
   --secondary-foreground: var(--palette-plum-900);
   --muted: var(--palette-plum-100);
@@ -216,6 +222,7 @@
   --primary: var(--palette-lavender-300);
   --primary-foreground: var(--palette-plum-950);
   --primary-strong: var(--palette-lavender-300);
+  --primary-tint: var(--palette-lavender-300-a16);
   --secondary: var(--palette-plum-800);
   --secondary-foreground: var(--palette-plum-50);
   --muted: var(--palette-plum-800);
@@ -404,6 +411,29 @@
   animation: slide-up 0.6s ease-out;
 }
 
+/* Kululu Moments' entrances. No `to`: each ends wherever its element sits. */
+@keyframes moments-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes moments-fan-out {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.7);
+  }
+}
+
+/* A newly picked style's video, settling in over the one it replaces */
+@keyframes moments-cross-fade {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
 @keyframes row-updated {
   0% {
     background-color: transparent;
@@ -476,6 +506,14 @@
   :root {
     --ui-scale: 0.9375;
   }
+}
+
+/*
+ * A marketing page built to a pixel-exact design opts out of the scale with
+ * `data-ui-scale="1"` on its root element.
+ */
+:root:has([data-ui-scale="1"]) {
+  --ui-scale: 1;
 }
 
 html {
