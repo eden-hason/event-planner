@@ -5,11 +5,10 @@ import type { ZodType } from 'zod';
 import { addCalendarDays, israelToday } from '@/lib/date-time';
 import { MomentsOrderFormSchema } from './index';
 
-const typed = (iso: string) => iso.split('-').reverse().join('.');
 const valid = {
   brideName: 'הני',
   groomName: 'אלירם',
-  weddingDate: typed(addCalendarDays(israelToday(), 200)),
+  weddingDate: addCalendarDays(israelToday(), 200),
 };
 
 const withoutPhone = MomentsOrderFormSchema.omit({ phone: true });
@@ -36,9 +35,9 @@ describe('MomentsOrderFormSchema', () => {
 
   it('takes a wedding today but not one that has passed', () => {
     const today = israelToday();
-    assert.deepEqual(failingFields({ ...valid, weddingDate: typed(today) }), []);
+    assert.deepEqual(failingFields({ ...valid, weddingDate: today }), []);
     assert.deepEqual(
-      failingFields({ ...valid, weddingDate: typed(addCalendarDays(today, -1)) }),
+      failingFields({ ...valid, weddingDate: addCalendarDays(today, -1) }),
       ['weddingDate'],
     );
   });

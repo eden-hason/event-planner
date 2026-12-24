@@ -16,13 +16,17 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 
-interface DatePickerProps {
+interface DatePickerProps
+  extends Omit<React.ComponentProps<typeof Button>, 'children' | 'variant' | 'asChild'>,
+    Pick<React.ComponentProps<typeof Calendar>, 'captionLayout' | 'startMonth' | 'endMonth'> {
   date?: Date;
   onDateChange?: (date: Date | undefined) => void;
   placeholder?: string;
   disabled?: boolean;
   /** Days that cannot be picked, e.g. `{ after: lastDay }`. */
   disabledDays?: Matcher | Matcher[];
+  /** How the picked date reads, as a date-fns format. Written out in full by default. */
+  displayFormat?: string;
 }
 
 export function DatePicker({
@@ -31,6 +35,12 @@ export function DatePicker({
   placeholder = 'Pick a date',
   disabled = false,
   disabledDays,
+  displayFormat = 'PPP',
+  captionLayout,
+  startMonth,
+  endMonth,
+  className,
+  ...buttonProps
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
   const locale = useLocale();
@@ -39,16 +49,19 @@ export function DatePicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
+        {/* The rest carries what FormControl sets: the id its label points at, and the error state */}
         <Button
+          {...buttonProps}
           variant={'outline'}
           className={cn(
             'w-full justify-start text-start font-normal',
             !date && 'text-muted-foreground',
+            className,
           )}
           disabled={disabled}
         >
           <CalendarIcon className="me-2 h-4 w-4" />
-          {date ? format(date, 'PPP', { locale: dateFnsLocale }) : <span>{placeholder}</span>}
+          {date ? format(date, displayFormat, { locale: dateFnsLocale }) : <span>{placeholder}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
@@ -57,6 +70,9 @@ export function DatePicker({
           selected={date}
           defaultMonth={date}
           disabled={disabledDays}
+          captionLayout={captionLayout}
+          startMonth={startMonth}
+          endMonth={endMonth}
           onSelect={(d) => {
             onDateChange?.(d);
             setOpen(false);

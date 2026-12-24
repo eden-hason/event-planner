@@ -9,7 +9,7 @@ const order: MomentsOrder = {
   style: 'envelope',
   brideName: ' הני ',
   groomName: 'אלירם & Co',
-  weddingDate: '16/9/27',
+  weddingDate: '2027-09-16',
   // Already as it prints: libphonenumber does not load under the test runner.
   phone: '050-1234567',
 };

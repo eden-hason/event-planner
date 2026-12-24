@@ -3,8 +3,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import Image from 'next/image';
 import { IconBrandWhatsapp, IconReplace } from '@tabler/icons-react';
+import { addYears, format, parseISO } from 'date-fns';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Form,
   FormControl,
@@ -14,6 +16,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { israelToday } from '@/lib/date-time';
 import { cn } from '@/lib/utils';
 import { MomentsOrderFormSchema, type MomentsOrderFormValues } from '../schemas';
 import { buildOrderWhatsAppUrl } from '../utils/order-message';
@@ -75,7 +78,6 @@ interface OrderFieldProps {
   name: keyof MomentsOrderFormValues;
   label: string;
   placeholder: string;
-  inputMode?: 'decimal';
   /** A phone number: phone keypad, autofill, and digits that read left to right */
   isPhone?: boolean;
   className?: string;
@@ -85,7 +87,6 @@ function OrderField({
   name,
   label,
   placeholder,
-  inputMode,
   isPhone,
   className,
 }: OrderFieldProps) {
@@ -99,11 +100,43 @@ function OrderField({
             <Input
               {...field}
               type={isPhone ? 'tel' : 'text'}
-              inputMode={isPhone ? 'tel' : inputMode}
+              inputMode={isPhone ? 'tel' : undefined}
               autoComplete={isPhone ? 'tel' : 'off'}
               dir={isPhone ? 'ltr' : undefined}
               placeholder={placeholder}
               className={cn(CONTROL, isPhone && 'text-right')}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}
+
+/** The wedding date, picked from a calendar that starts today and jumps by month and year */
+function WeddingDateField({ className }: { className?: string }) {
+  const today = parseISO(israelToday());
+  return (
+    <FormField<MomentsOrderFormValues>
+      name="weddingDate"
+      render={({ field }) => (
+        <FormItem className={cn('content-start', className)}>
+          <FormLabel className="text-[15px] leading-normal">תאריך החתונה</FormLabel>
+          <FormControl>
+            <DatePicker
+              ref={field.ref}
+              onBlur={field.onBlur}
+              date={field.value ? parseISO(field.value) : undefined}
+              // Picking the chosen day again would clear it; keep it instead.
+              onDateChange={(date) => date && field.onChange(format(date, 'yyyy-MM-dd'))}
+              placeholder="בחרו תאריך"
+              displayFormat="dd.MM.yyyy"
+              disabledDays={{ before: today }}
+              captionLayout="dropdown"
+              startMonth={today}
+              endMonth={addYears(today, 5)}
+              className={cn(CONTROL, 'has-[>svg]:px-[18px]')}
             />
           </FormControl>
           <FormMessage />
@@ -142,18 +175,11 @@ export function OrderForm() {
         className="flex min-w-0 flex-[1_1_440px] flex-col gap-[18px] self-center"
       >
         <div className="flex flex-wrap gap-4">
-          <OrderField name="brideName" label="שם הכלה" placeholder="נועה" className="flex-[1_1_180px]" />
-          <OrderField name="groomName" label="שם החתן" placeholder="איתי" className="flex-[1_1_180px]" />
+          <OrderField name="brideName" label="שם הכלה (באנגלית)" placeholder="Noa" className="flex-[1_1_180px]" />
+          <OrderField name="groomName" label="שם החתן (באנגלית)" placeholder="Itay" className="flex-[1_1_180px]" />
         </div>
         <div className="flex flex-wrap gap-4">
-          {/* `decimal` is the phone keypad that has a dot */}
-          <OrderField
-            name="weddingDate"
-            label="תאריך החתונה"
-            placeholder="16.09.2027"
-            inputMode="decimal"
-            className="flex-[1_1_180px]"
-          />
+          <WeddingDateField className="flex-[1_1_180px]" />
           <OrderField
             name="phone"
             label="מספר טלפון"
