@@ -13,6 +13,7 @@ import {
   ItemTitle,
 } from '@/components/ui/item';
 import { KULULU_WHATSAPP_NUMBER } from '@/lib/config/contact';
+import { cn } from '@/lib/utils';
 import { whatsappChatUrl } from '@/lib/whatsapp';
 import { KULULU_DISCOUNT } from '../utils/styles';
 import { HeroGallery } from './hero-gallery';
@@ -82,15 +83,31 @@ const FAQ = [
   },
 ];
 
-/** The Kululu Moments mark, in the header and the footer */
-function MomentsBrand({ priority }: { priority?: boolean }) {
+/** The Kululu Moments mark, in the footer and, smaller, in the header */
+function MomentsBrand({ inHeader }: { inHeader?: boolean }) {
   return (
     <span
       dir="ltr"
-      className="border-foreground/12 bg-card flex items-start gap-1.5 rounded-full border py-[7px] pr-4 pl-3"
+      className={cn(
+        'border-foreground/12 bg-card flex shrink-0 items-start gap-1.5 rounded-full border py-[7px] pr-4 pl-3',
+        inHeader && 'max-[479px]:gap-1 max-[479px]:pr-3 max-[479px]:pl-2.5',
+      )}
     >
-      <Image src={boldLogo} alt="Kululu" priority={priority} className="h-7 w-auto" />
-      <span className="font-rubik mt-1 text-[21.5px] leading-none text-black">
+      <Image
+        src={boldLogo}
+        alt="Kululu"
+        priority={inHeader}
+        className={cn('h-7 w-auto', inHeader && 'h-6 max-[479px]:h-5')}
+      />
+      <span
+        className={cn(
+          'font-rubik text-black',
+          // leading-none comes last: cn() drops it when a font size follows
+          inHeader
+            ? 'mt-[3px] text-[18.5px] leading-none max-[479px]:text-[15.5px]'
+            : 'mt-1 text-[21.5px] leading-none',
+        )}
+      >
         Moments
       </span>
     </span>
@@ -100,20 +117,27 @@ function MomentsBrand({ priority }: { priority?: boolean }) {
 function Header() {
   return (
     <header
-      className={`${CONTAINER} flex items-center justify-between gap-3 py-5`}
+      className={cn(
+        CONTAINER,
+        'flex items-center justify-between gap-3 py-5 max-[479px]:gap-2 max-[479px]:px-4',
+      )}
     >
       <Button
         asChild
         variant="outline"
-        className="border-foreground/12 bg-card h-11 gap-2 rounded-full px-5 text-[15px] font-medium max-[479px]:w-11 max-[479px]:px-0"
+        className="border-foreground/12 bg-card h-11 gap-2 rounded-full px-5 text-[15px] font-medium max-[479px]:h-10 max-[479px]:gap-1.5 max-[479px]:px-3 max-[479px]:text-sm max-[349px]:w-10 max-[349px]:px-0"
       >
         <a href={QUESTION_URL} target="_blank" rel="noopener">
-          <IconBrandWhatsapp aria-hidden className="size-[22px]" stroke={1.8} />
-          {/* Only the icon fits beside the logo on a phone */}
-          <span className="max-[479px]:sr-only">דברו איתנו</span>
+          <IconBrandWhatsapp
+            aria-hidden
+            className="size-[22px] max-[479px]:size-[18px]"
+            stroke={1.8}
+          />
+          {/* Only the icon fits beside the logo on the narrowest phones */}
+          <span className="max-[349px]:sr-only">דברו איתנו</span>
         </a>
       </Button>
-      <MomentsBrand priority />
+      <MomentsBrand inHeader />
     </header>
   );
 }

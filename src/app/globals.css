@@ -426,14 +426,6 @@
   }
 }
 
-/* A newly picked style's video, settling in over the one it replaces */
-@keyframes moments-cross-fade {
-  from {
-    opacity: 0;
-    transform: scale(1.05);
-  }
-}
-
 /* The offer bar: half its track, rightwards, so right-to-left text enters in reading order */
 @keyframes moments-offers {
   to {

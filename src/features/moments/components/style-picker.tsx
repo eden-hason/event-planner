@@ -1,190 +1,166 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import {
-  IconCalendarHeart,
+  IconCheck,
+  IconClock,
   IconDeviceMobile,
-  IconMaximize,
   IconMusic,
+  IconTag,
+  IconVolume,
 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MomentsStyle } from '../types';
-import { MOMENTS_SAMPLES } from '../utils/samples';
 import { MOMENTS_STYLES } from '../utils/styles';
 import { FullScreenVideo } from './full-screen-video';
 import { MomentsPrice } from './moments-price';
-import { CROSS_FADE } from './motion';
-import { PlayButton } from './play-button';
-import { POSTER_SIZES, SampleVideo } from './sample-video';
+import { SampleVideo } from './sample-video';
 import { useStyleSelection } from './style-context';
 import { useSampleVideo } from './use-sample-video';
 
-interface StyleVideoLayerProps {
-  style: MomentsStyle;
-  /** Replaces another style's video, so it fades in over it */
-  isEntering: boolean;
-  /** Being covered by a newer layer */
-  isLeaving: boolean;
-  /** Hidden behind the full-screen video, so it need not play */
-  isCovered: boolean;
-  onEntered: () => void;
+const FACT_ICON = 'size-[22px] shrink-0 text-primary-strong';
+
+/** What is the same in every style, said once rather than on each card */
+function SharedFacts() {
+  return (
+    <ul className="mb-10 flex flex-wrap gap-x-8 gap-y-3 text-[17px]">
+      <li className="flex items-center gap-2.5">
+        <IconTag aria-hidden className={FACT_ICON} stroke={1.5} />
+        <span>
+          <MomentsPrice /> לכל סגנון
+        </span>
+      </li>
+      <li className="flex items-center gap-2.5">
+        <IconMusic aria-hidden className={FACT_ICON} stroke={1.5} />
+        שתי גרסאות: עם מוזיקת רקע ובלי
+      </li>
+      <li className="flex items-center gap-2.5">
+        <IconDeviceMobile aria-hidden className={FACT_ICON} stroke={1.5} />
+        סרטון אנכי, מותאם לטלפון
+      </li>
+    </ul>
+  );
 }
 
-/** One style's video. Loads only as the section nears the viewport */
-function StyleVideoLayer({
-  style,
-  isEntering,
-  isLeaving,
-  isCovered,
-  onEntered,
-}: StyleVideoLayerProps) {
-  const { isBlocked, play, videoProps } = useSampleVideo({
-    autoplay: !isCovered,
-    margin: '200px 0px',
-  });
-  return (
-    <div
-      inert={isLeaving}
-      onAnimationEnd={onEntered}
-      className={cn('absolute inset-0', isEntering && CROSS_FADE)}
-    >
-      <SampleVideo
-        styleId={style.id}
-        label={`דוגמה: סגנון ${style.name}`}
-        eager={isEntering}
-        fadeIn
-        {...videoProps}
-      />
-      {/* Plays by itself; the button is for when the browser would not let it */}
-      {isBlocked ? <PlayButton isPlaying={false} onClick={play} /> : null}
-    </div>
-  );
+interface StyleVideoProps {
+  style: MomentsStyle;
+  /** Some style is open full screen, which hides this one, so it need not play */
+  isCovered: boolean;
+  onOpen: () => void;
 }
 
 /**
- * The chosen style's video. A new choice is stacked over the old one, which
- * stays until it is fully covered, so the frame is never empty in between.
+ * A style's video, playing silently. All of it opens the full-screen player,
+ * which is also the way to play it where the browser refused to autoplay.
  */
-function SelectedStyleVideo({ style }: { style: MomentsStyle }) {
-  // Keyed by a counter, not the style: going back to a style mid-fade is a new layer.
-  const [layers, setLayers] = useState([{ key: 0, style }]);
-  const [isFullScreen, setIsFullScreen] = useState(false);
-  const top = layers[layers.length - 1];
-  if (top.style.id !== style.id) setLayers([...layers, { key: top.key + 1, style }]);
-
+function StyleVideo({ style, isCovered, onOpen }: StyleVideoProps) {
+  const { videoProps } = useSampleVideo({ autoplay: !isCovered, margin: '200px 0px' });
   return (
-    <div className="group relative aspect-[9/16] w-[320px] max-w-full flex-[0_1_320px] overflow-hidden rounded-[24px] bg-primary-tint">
-      {/* Fetches every poster as the section nears, so a new layer has its own to fade in */}
-      {MOMENTS_STYLES.map(({ id }) => (
-        <Image
-          key={id}
-          src={MOMENTS_SAMPLES[id].poster}
-          alt=""
-          fill
-          sizes={POSTER_SIZES}
-          className="object-cover opacity-0"
-        />
-      ))}
-      {layers.map((layer) => (
-        <StyleVideoLayer
-          key={layer.key}
-          style={layer.style}
-          isEntering={layer.key > 0}
-          isLeaving={layer.key !== top.key}
-          isCovered={isFullScreen}
-          onEntered={() => setLayers((current) => current.filter(({ key }) => key >= layer.key))}
-        />
-      ))}
+    <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[16px] bg-primary-tint">
+      <SampleVideo
+        styleId={style.id}
+        label={`דוגמה: סגנון ${style.name}`}
+        fadeIn
+        {...videoProps}
+      />
       <button
         type="button"
-        onClick={() => setIsFullScreen(true)}
-        className={cn(
-          'absolute start-3 bottom-3 flex h-12 cursor-pointer items-center gap-2 rounded-full bg-card/90 px-4 text-[15px] font-medium text-foreground outline-offset-2 transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-ring',
-          // With a mouse it shows on hover or keyboard focus; on touch it always shows
-          '[@media(hover:hover)]:[.group:not(:hover)_&:not(:focus-visible)]:opacity-0',
-        )}
+        onClick={onOpen}
+        className="absolute inset-0 flex cursor-pointer items-end justify-center rounded-[16px] p-2 -outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring min-[761px]:p-3"
       >
-        <IconMaximize aria-hidden className="size-5" stroke={1.75} />
-        לצפייה עם מוזיקה
+        <span className="flex h-8 items-center gap-1 rounded-full bg-card/90 px-2 text-[13px] font-medium whitespace-nowrap text-foreground min-[761px]:h-11 min-[761px]:gap-2 min-[761px]:px-4 min-[761px]:text-[15px]">
+          <IconVolume aria-hidden className="size-4 min-[761px]:size-5" stroke={1.75} />
+          {/* One flex item, so the gap does not split the words */}
+          <span>
+            {/* A phone's small video has no room for the whole label */}
+            <span className="max-[760px]:sr-only">לצפייה </span>
+            עם מוזיקה
+            <span className="sr-only">, סגנון {style.name}</span>
+          </span>
+        </span>
       </button>
-      <FullScreenVideo style={style} isOpen={isFullScreen} onOpenChange={setIsFullScreen} />
     </div>
   );
 }
 
+interface StyleCardProps extends StyleVideoProps {
+  isChosen: boolean;
+  onChoose: () => void;
+}
+
+/** A row on phones, video beside details, so styles compare without long scrolling; a column above that */
+function StyleCard({ style, isChosen, onChoose, ...video }: StyleCardProps) {
+  return (
+    <li
+      className={cn(
+        'grid grid-cols-[min(40%,200px)_1fr] gap-4 rounded-[24px] bg-app-shell p-4 ring-2 ring-transparent transition-shadow duration-300 min-[761px]:flex min-[761px]:flex-col min-[761px]:gap-5 min-[1024px]:p-5',
+        isChosen && 'ring-primary-strong',
+      )}
+    >
+      <StyleVideo style={style} {...video} />
+      <div className="min-w-0 self-center min-[761px]:flex-1 min-[761px]:self-stretch">
+        <h3 className="mb-2 text-[22px] leading-tight font-medium min-[1024px]:text-[28px] min-[1024px]:font-light">
+          {style.name}
+        </h3>
+        <p className="mb-3 text-[15px] leading-[1.5] text-muted-foreground min-[1024px]:text-[17px]">
+          {style.description}
+        </p>
+        <p className="flex items-center gap-1.5 text-[15px]">
+          <IconClock
+            aria-hidden
+            className="size-[18px] shrink-0 text-primary-strong"
+            stroke={1.5}
+          />
+          {style.seconds} שניות
+        </p>
+      </div>
+      {/* A link: choosing leads straight to the form, and the back button returns here */}
+      <Button
+        asChild
+        variant={isChosen ? 'soft' : 'default'}
+        className="col-span-2 h-12 w-full rounded-full text-base min-[1024px]:h-[52px] min-[1024px]:text-[17px]"
+      >
+        <a href="#order" onClick={onChoose}>
+          {isChosen ? <IconCheck aria-hidden className="size-5" /> : null}
+          <span>
+            {isChosen ? 'נבחר, להמשך הזמנה' : 'בחירת סגנון'}
+            <span className="sr-only"> {style.name}</span>
+          </span>
+        </a>
+      </Button>
+    </li>
+  );
+}
+
+/** Every style side by side, each with its video, its details and a button that orders it */
 export function StylePicker() {
-  const { style, selectStyle } = useStyleSelection();
+  const { chosenId, selectStyle } = useStyleSelection();
+  const [openId, setOpenId] = useState<MomentsStyle['id'] | null>(null);
 
   return (
     <>
-      <div role="group" aria-label="סגנונות" className="mb-10 flex flex-wrap gap-2.5">
-        {MOMENTS_STYLES.map((option) => {
-          const isSelected = option.id === style.id;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => selectStyle(option.id)}
-              className={cn(
-                'min-h-12 cursor-pointer rounded-full border px-6 py-3 text-base font-medium outline-offset-2 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-ring',
-                isSelected
-                  ? 'border-primary-strong bg-primary-tint text-primary-strong'
-                  : 'border-border bg-card text-foreground',
-              )}
-            >
-              {option.name}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-12 rounded-[32px] bg-app-shell p-[clamp(24px,4vw,48px)]">
-        <SelectedStyleVideo style={style} />
-        <div className="flex-[1_1_360px]">
-          {/* All in one grid cell: they cross-fade, and the tallest keeps what follows in place */}
-          <div className="mb-7 grid">
-            {MOMENTS_STYLES.map((option) => (
-              <div
-                key={option.id}
-                className={cn(
-                  'col-start-1 row-start-1 transition-[opacity,translate,visibility] ease-out',
-                  option.id === style.id
-                    ? 'delay-150 duration-500'
-                    : 'invisible translate-y-3 opacity-0 duration-200',
-                )}
-              >
-                <h3 className="mb-4 text-[44px] font-light">{option.name}</h3>
-                <p className="text-[19px] leading-[1.6] text-muted-foreground">
-                  {option.description}
-                </p>
-              </div>
-            ))}
-          </div>
-          <ul className="mb-8 flex flex-col gap-2.5 text-[17px]">
-            {[
-              { icon: IconDeviceMobile, text: `${style.seconds} שניות, אנכי` },
-              { icon: IconMusic, text: 'שתי גרסאות: עם מוזיקת רקע ובלי' },
-              { icon: IconCalendarHeart, text: 'השמות והתאריך שלכם' },
-            ].map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-2.5">
-                <Icon aria-hidden className="size-[22px] shrink-0 text-primary-strong" stroke={1.5} />
-                {text}
-              </li>
-            ))}
-          </ul>
-          <Button asChild className="h-auto rounded-full px-7 py-4 text-[17px]">
-            <a href="#order">
-              {/* One flex item, so the button's gap does not split the sentence */}
-              <span>
-                להזמין בסגנון הזה · <MomentsPrice />
-              </span>
-            </a>
-          </Button>
-        </div>
-      </div>
+      <SharedFacts />
+      <ul className="grid gap-4 min-[761px]:grid-cols-3 min-[1024px]:gap-6">
+        {MOMENTS_STYLES.map((style) => (
+          <StyleCard
+            key={style.id}
+            style={style}
+            isChosen={style.id === chosenId}
+            onChoose={() => selectStyle(style.id)}
+            isCovered={openId !== null}
+            onOpen={() => setOpenId(style.id)}
+          />
+        ))}
+      </ul>
+      {MOMENTS_STYLES.map((style) => (
+        <FullScreenVideo
+          key={style.id}
+          style={style}
+          isOpen={openId === style.id}
+          onOpenChange={(isOpen) => setOpenId(isOpen ? style.id : null)}
+        />
+      ))}
     </>
   );
 }
