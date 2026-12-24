@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Image from 'next/image';
-import { IconBrandWhatsapp } from '@tabler/icons-react';
+import { IconBrandWhatsapp, IconReplace } from '@tabler/icons-react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,8 +28,8 @@ const CONTROL =
 export function OrderStyleSummary() {
   const { style } = useStyleSelection();
   return (
-    <div className="flex items-center gap-4 min-[761px]:flex-col min-[761px]:items-start">
-      <div className="relative aspect-[9/16] w-[88px] shrink-0 overflow-hidden rounded-[16px] bg-primary-tint min-[761px]:w-[180px] min-[761px]:rounded-[20px]">
+    <div className="flex items-center gap-4">
+      <div className="relative aspect-[9/16] w-[88px] shrink-0 overflow-hidden rounded-[16px] bg-primary-tint min-[761px]:w-[140px] min-[761px]:rounded-[20px]">
         {/* All stacked, so a new choice cross-fades. Decorative: the name is beside it */}
         {MOMENTS_STYLES.map(({ id }) => (
           <Image
@@ -37,7 +37,7 @@ export function OrderStyleSummary() {
             src={MOMENTS_SAMPLES[id].poster}
             alt=""
             fill
-            sizes="(max-width: 760px) 88px, 180px"
+            sizes="(max-width: 760px) 88px, 140px"
             className={cn(
               'object-cover transition-opacity duration-500',
               id !== style.id && 'opacity-0',
@@ -45,9 +45,22 @@ export function OrderStyleSummary() {
           />
         ))}
       </div>
-      <p className="inline-block rounded-full bg-primary-tint px-[18px] py-2.5 font-medium text-primary-strong">
-        {style.name} · {MOMENTS_PRICE}
-      </p>
+      <div className="flex min-w-0 flex-col items-start gap-2.5">
+        <p className="rounded-full bg-primary-tint px-4 py-2.5 text-[15px] font-medium text-primary-strong">
+          {style.name} · {MOMENTS_PRICE}
+        </p>
+        {/* A link, so the browser's back button returns to the form, still filled in */}
+        <Button
+          asChild
+          variant="outline"
+          className="h-11 gap-2 rounded-full border-foreground/18 bg-card px-4 text-[15px] font-normal"
+        >
+          <a href="#styles">
+            <IconReplace aria-hidden className="size-[18px]" stroke={1.8} />
+            החלפת סגנון
+          </a>
+        </Button>
+      </div>
     </div>
   );
 }

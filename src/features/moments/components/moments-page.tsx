@@ -194,7 +194,7 @@ function Order() {
   return (
     <section id="order" className={`${CONTAINER} pb-24`}>
       <RevealOnScroll className="bg-card flex flex-wrap gap-12 rounded-[32px] p-[clamp(24px,5vw,64px)]">
-        <div className="flex-[1_1_280px]">
+        <div className="flex-[1_1_325px]">
           <h2 className="mb-4 text-5xl leading-[1.1] font-light">בואו נתחיל</h2>
           <p className="text-muted-foreground mb-6 text-lg leading-[1.6]">
             ממלאים כאן את הפרטים, ההודעה נפתחת בוואטסאפ של Kululu, ואנחנו חוזרים
