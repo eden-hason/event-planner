@@ -2,6 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+/**
+ * Whether `play()` failed because the browser would not allow it. Any other
+ * failure is an AbortError: only a pause that came before the video had loaded.
+ */
+export function isRefusal(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'NotAllowedError';
+}
+
 interface UseSampleVideoOptions {
   /**
    * Whether the video may start, and so download, by itself. While false it
@@ -37,8 +45,7 @@ export function useSampleVideo({ autoplay, margin = '0px', onFirstPlay }: UseSam
     // On the element too: a browser autoplays only a video that is muted there.
     video.muted = true;
     video.play().catch((error: unknown) => {
-      // An AbortError is only a pause that came before the video had loaded.
-      if (error instanceof DOMException && error.name === 'NotAllowedError') setIsBlocked(true);
+      if (isRefusal(error)) setIsBlocked(true);
     });
   }, []);
 

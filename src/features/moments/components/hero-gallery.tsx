@@ -62,7 +62,7 @@ function GalleryCard({
         MOTION,
         FAN_OUT,
         SLOT_CLASSES[slot],
-        isCrossing && !isCenter && 'z-1',
+        isCrossing && 'z-1',
       )}
       // The side cards follow the lead out from behind it. Tied to the card, not
       // its slot: a delay that changed later would replay the entrance.
@@ -71,7 +71,6 @@ function GalleryCard({
       <SampleVideo
         styleId={style.id}
         label={`דוגמה: סרטון Save the Date בסגנון ${style.name}`}
-        sizes="(max-width: 760px) 226px, 316px"
         priority={isLead}
         eager
         {...videoProps}

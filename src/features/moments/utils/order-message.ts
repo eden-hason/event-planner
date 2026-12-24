@@ -9,7 +9,7 @@ import { formatWeddingDate } from './wedding-date';
  * The first line of every order. Fixed, so the team can tell an order from any
  * other chat on Kululu's line at a glance.
  */
-export const ORDER_TAG_LINE = '🎬 הזמנת סרטון Save the Date';
+const ORDER_TAG_LINE = '🎬 הזמנת סרטון Save the Date';
 
 /** The message an order opens with: the tag line, then a line per field */
 export function buildOrderMessage(order: MomentsOrder): string {

@@ -8,13 +8,10 @@ import { cn } from '@/lib/utils';
 import type { MomentsStyle } from '../types';
 import { MOMENTS_SAMPLES } from '../utils/samples';
 import { PlayButton } from './play-button';
+import { isRefusal } from './use-sample-video';
 
 const CONTROL =
   'flex size-12 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-white';
-
-function isRefusal(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'NotAllowedError';
-}
 
 function Player({ style }: { style: MomentsStyle }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -53,7 +50,8 @@ function Player({ style }: { style: MomentsStyle }) {
           src={sample.poster}
           alt=""
           fill
-          sizes="min(100vw, 57vh)"
+          // On phones the hero's size, so its poster is reused from the cache
+          sizes="(max-width: 760px) 226px, 57vh"
           loading="eager"
           className="object-cover"
         />

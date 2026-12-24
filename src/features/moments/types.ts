@@ -1,4 +1,5 @@
 import type { StaticImageData } from 'next/image';
+import type { MomentsOrderFormValues } from './schemas';
 
 /** The styles a Save the Date Video can be made in */
 export type MomentsStyleId = 'beach' | 'embroidery' | 'envelope';
@@ -20,13 +21,5 @@ export interface MomentsSample {
   fullScreenSrc: string;
 }
 
-/** What goes into the WhatsApp message */
-export interface MomentsOrder {
-  style: MomentsStyleId;
-  brideName: string;
-  groomName: string;
-  /** As typed; anything `parseWeddingDate` accepts */
-  weddingDate: string;
-  /** As typed; anything `isValidPhone` accepts */
-  phone: string;
-}
+/** What goes into the WhatsApp message: the form as typed, and the chosen style */
+export type MomentsOrder = MomentsOrderFormValues & { style: MomentsStyleId };

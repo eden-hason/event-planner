@@ -16,11 +16,9 @@ import { MOMENTS_PRICE, MOMENTS_STYLES } from '../utils/styles';
 import { FullScreenVideo } from './full-screen-video';
 import { CROSS_FADE } from './motion';
 import { PlayButton } from './play-button';
-import { SampleVideo } from './sample-video';
+import { POSTER_SIZES, SampleVideo } from './sample-video';
 import { useStyleSelection } from './style-context';
 import { useSampleVideo } from './use-sample-video';
-
-const VIDEO_SIZES = '320px';
 
 interface StyleVideoLayerProps {
   style: MomentsStyle;
@@ -41,7 +39,7 @@ function StyleVideoLayer({
   isCovered,
   onEntered,
 }: StyleVideoLayerProps) {
-  const { isPlaying, isBlocked, play, videoProps } = useSampleVideo({
+  const { isBlocked, play, videoProps } = useSampleVideo({
     autoplay: !isCovered,
     margin: '200px 0px',
   });
@@ -54,13 +52,12 @@ function StyleVideoLayer({
       <SampleVideo
         styleId={style.id}
         label={`דוגמה: סגנון ${style.name}`}
-        sizes={VIDEO_SIZES}
         eager={isEntering}
         fadeIn
         {...videoProps}
       />
       {/* Plays by itself; the button is for when the browser would not let it */}
-      {isBlocked ? <PlayButton isPlaying={isPlaying} onClick={play} /> : null}
+      {isBlocked ? <PlayButton isPlaying={false} onClick={play} /> : null}
     </div>
   );
 }
@@ -85,7 +82,7 @@ function SelectedStyleVideo({ style }: { style: MomentsStyle }) {
           src={MOMENTS_SAMPLES[id].poster}
           alt=""
           fill
-          sizes={VIDEO_SIZES}
+          sizes={POSTER_SIZES}
           className="object-cover opacity-0"
         />
       ))}
@@ -166,18 +163,16 @@ export function StylePicker() {
             ))}
           </div>
           <ul className="mb-8 flex flex-col gap-2.5 text-[17px]">
-            <li className="flex items-center gap-2.5">
-              <IconDeviceMobile aria-hidden className="size-[22px] shrink-0 text-primary-strong" stroke={1.5} />
-              {style.seconds} שניות, אנכי
-            </li>
-            <li className="flex items-center gap-2.5">
-              <IconMusic aria-hidden className="size-[22px] shrink-0 text-primary-strong" stroke={1.5} />
-              שתי גרסאות: עם מוזיקת רקע ובלי
-            </li>
-            <li className="flex items-center gap-2.5">
-              <IconCalendarHeart aria-hidden className="size-[22px] shrink-0 text-primary-strong" stroke={1.5} />
-              השמות והתאריך שלכם
-            </li>
+            {[
+              { icon: IconDeviceMobile, text: `${style.seconds} שניות, אנכי` },
+              { icon: IconMusic, text: 'שתי גרסאות: עם מוזיקת רקע ובלי' },
+              { icon: IconCalendarHeart, text: 'השמות והתאריך שלכם' },
+            ].map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-2.5">
+                <Icon aria-hidden className="size-[22px] shrink-0 text-primary-strong" stroke={1.5} />
+                {text}
+              </li>
+            ))}
           </ul>
           <Button asChild className="h-auto rounded-full px-7 py-4 text-[17px]">
             <a href="#order">להזמין בסגנון הזה · {MOMENTS_PRICE}</a>

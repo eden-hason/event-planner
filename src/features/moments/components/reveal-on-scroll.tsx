@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { RISE } from './motion';
 
-interface RevealOnScrollProps extends React.ComponentProps<'div'> {
+interface RevealOnScrollProps {
+  children: React.ReactNode;
+  className?: string;
   /** Milliseconds to wait once on screen, to stagger neighbours */
   delay?: number;
 }
@@ -14,7 +16,7 @@ interface RevealOnScrollProps extends React.ComponentProps<'div'> {
  * visible and it is hidden only once the page runs and finds it below the fold,
  * so nothing depends on JavaScript to be readable and nothing on screen blinks.
  */
-export function RevealOnScroll({ delay = 0, className, style, ...props }: RevealOnScrollProps) {
+export function RevealOnScroll({ delay = 0, className, children }: RevealOnScrollProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'idle' | 'waiting' | 'shown'>('idle');
 
@@ -25,12 +27,11 @@ export function RevealOnScroll({ delay = 0, className, style, ...props }: Reveal
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
-        if (!isWaiting && !entry.isIntersecting && entry.boundingClientRect.top > 0) {
+        if (!entry.isIntersecting && entry.boundingClientRect.top > 0) {
           isWaiting = true;
           setState('waiting');
           return;
         }
-        if (isWaiting && !entry.isIntersecting && entry.boundingClientRect.top > 0) return;
         // Reached, passed by a jump down the page, or on screen from the start.
         if (isWaiting) setState('shown');
         observer.disconnect();
@@ -45,8 +46,9 @@ export function RevealOnScroll({ delay = 0, className, style, ...props }: Reveal
     <div
       ref={ref}
       className={cn(state === 'waiting' && 'opacity-0', state === 'shown' && RISE, className)}
-      style={{ ...style, animationDelay: `${delay}ms` }}
-      {...props}
-    />
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
   );
 }

@@ -4,11 +4,15 @@ import { cn } from '@/lib/utils';
 import type { MomentsStyleId } from '../types';
 import { MOMENTS_SAMPLES } from '../utils/samples';
 
+/**
+ * The hero card's widths, used for every poster on the page: a size of its own
+ * for each slot would download the same picture again under another URL.
+ */
+export const POSTER_SIZES = '(max-width: 760px) 226px, 316px';
+
 interface SampleVideoProps {
   styleId: MomentsStyleId;
   label: string;
-  /** Widths the slot takes, for the poster's `sizes` */
-  sizes: string;
   /** Load the poster ahead of everything else on the page */
   priority?: boolean;
   /** Load the poster now rather than when it nears the viewport */
@@ -32,7 +36,6 @@ interface SampleVideoProps {
 export function SampleVideo({
   styleId,
   label,
-  sizes,
   priority,
   eager,
   fadeIn,
@@ -47,7 +50,7 @@ export function SampleVideo({
         src={sample.poster}
         alt=""
         fill
-        sizes={sizes}
+        sizes={POSTER_SIZES}
         priority={priority}
         loading={eager && !priority ? 'eager' : undefined}
         className="object-cover"
