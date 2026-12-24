@@ -3,6 +3,12 @@ import type { MomentsStyle, MomentsStyleId } from '../types';
 /** The price of one Save the Date Video */
 export const MOMENTS_PRICE = '100 ₪';
 
+/** The full price, shown crossed out beside `MOMENTS_PRICE` */
+export const MOMENTS_FULL_PRICE = '200 ₪';
+
+/** What ordering a video takes off managing the event on Kululu. The team applies it by hand */
+export const KULULU_DISCOUNT = '50 ₪';
+
 /** The styles, in the order the picker shows them */
 export const MOMENTS_STYLES: readonly MomentsStyle[] = [
   {

@@ -434,6 +434,13 @@
   }
 }
 
+/* The offer bar: half its track, rightwards, so right-to-left text enters in reading order */
+@keyframes moments-offers {
+  to {
+    transform: translateX(50%);
+  }
+}
+
 @keyframes row-updated {
   0% {
     background-color: transparent;

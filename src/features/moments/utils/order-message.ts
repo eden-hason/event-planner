@@ -2,7 +2,7 @@ import { KULULU_WHATSAPP_NUMBER } from '@/lib/config/contact';
 import { formatPhone } from '@/lib/phone';
 import { whatsappChatUrl } from '@/lib/whatsapp';
 import type { MomentsOrder } from '../types';
-import { getMomentsStyle } from './styles';
+import { getMomentsStyle, MOMENTS_PRICE } from './styles';
 import { formatWeddingDate } from './wedding-date';
 
 /**
@@ -11,7 +11,7 @@ import { formatWeddingDate } from './wedding-date';
  */
 const ORDER_TAG_LINE = '🎬 הזמנת סרטון Save the Date';
 
-/** The message an order opens with: the tag line, then a line per field */
+/** The message an order opens with: the tag line, a line per field, and the price */
 export function buildOrderMessage(order: MomentsOrder): string {
   return [
     ORDER_TAG_LINE,
@@ -21,6 +21,7 @@ export function buildOrderMessage(order: MomentsOrder): string {
     `שם החתן: ${order.groomName.trim()}`,
     `תאריך החתונה: ${formatWeddingDate(order.weddingDate)}`,
     `טלפון: ${formatPhone(order.phone)}`,
+    `מחיר: ${MOMENTS_PRICE}`,
   ].join('\n');
 }
 

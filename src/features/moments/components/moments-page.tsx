@@ -14,8 +14,10 @@ import {
 } from '@/components/ui/item';
 import { KULULU_WHATSAPP_NUMBER } from '@/lib/config/contact';
 import { whatsappChatUrl } from '@/lib/whatsapp';
+import { KULULU_DISCOUNT } from '../utils/styles';
 import { HeroGallery } from './hero-gallery';
 import { RISE } from './motion';
+import { OfferBar } from './offer-bar';
 import { OrderForm, OrderStyleSummary } from './order-form';
 import { RevealOnScroll } from './reveal-on-scroll';
 import { StyleSelectionProvider } from './style-context';
@@ -201,6 +203,16 @@ function Order() {
             אליכם עם קישור לתשלום מאובטח
           </p>
           <OrderStyleSummary />
+          <p className="mt-6 flex items-center gap-2.5 text-[17px]">
+            <IconGift
+              aria-hidden
+              className="text-primary-strong size-[22px] shrink-0"
+              stroke={1.5}
+            />
+            <span>
+              כולל {KULULU_DISCOUNT} הנחה על ניהול האירוע ב־Kululu
+            </span>
+          </p>
         </div>
         <OrderForm />
       </RevealOnScroll>
@@ -311,6 +323,7 @@ export function MomentsPage() {
       data-ui-scale="1"
       className="theme-locked-light bg-app-shell font-heebo text-foreground min-h-screen"
     >
+      <OfferBar />
       <Header />
       <main>
         <StyleSelectionProvider>
