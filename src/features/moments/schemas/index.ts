@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { israelToday } from '@/lib/date-time';
 import { isValidPhone } from '@/lib/phone';
 
-const name = (required: string) =>
+export const coupleName = (required: string) =>
   z.string().trim().min(1, required).max(60, 'עד 60 תווים');
 
 /**
@@ -10,8 +10,8 @@ const name = (required: string) =>
  * The limits keep the WhatsApp link a sensible length.
  */
 export const MomentsOrderFormSchema = z.object({
-  brideName: name('כתבו את שם הכלה באנגלית'),
-  groomName: name('כתבו את שם החתן באנגלית'),
+  brideName: coupleName('כתבו את שם הכלה באנגלית'),
+  groomName: coupleName('כתבו את שם החתן באנגלית'),
   /** YYYY-MM-DD, from the date picker */
   weddingDate: z
     .string()

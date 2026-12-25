@@ -7,6 +7,7 @@ import {
   Users,
   CalendarDays,
   Banknote,
+  Clapperboard,
   Wrench,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
   { label: 'משתמשים', href: '/admin/users', icon: Users },
   { label: 'אירועים', href: '/admin/events', icon: CalendarDays },
   { label: 'תשלומים', href: '/admin/payments', icon: Banknote },
+  { label: 'סרטוני Moments', href: '/admin/moments', icon: Clapperboard },
   { label: 'תפעול', href: '/admin/operations', icon: Wrench },
   { label: 'הגדרות', href: '/admin/configuration', icon: SlidersHorizontal },
 ] as const;

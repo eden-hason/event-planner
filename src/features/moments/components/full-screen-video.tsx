@@ -1,24 +1,31 @@
 'use client';
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import { IconVolume, IconVolumeOff, IconX } from '@tabler/icons-react';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import type { MomentsStyle } from '../types';
-import { MOMENTS_SAMPLES } from '../utils/samples';
 import { PlayButton } from './play-button';
 import { isRefusal } from './use-sample-video';
 
 const CONTROL =
   'flex size-12 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-white';
 
-function Player({ style }: { style: MomentsStyle }) {
+export interface FullScreenSource {
+  /** Names the player for screen readers */
+  title: string;
+  /** Describes the video itself */
+  label: string;
+  /** One of ours, or the address of a couple's private file */
+  poster: StaticImageData | string;
+  src: string;
+}
+
+function Player({ video: source }: { video: FullScreenSource }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
-  const sample = MOMENTS_SAMPLES[style.id];
 
   /** With its music if the browser allows it, silent if not */
   const start = useCallback(() => {
@@ -47,7 +54,9 @@ function Player({ style }: { style: MomentsStyle }) {
       {/* As large as fits the screen whole, whichever side runs out first */}
       <div className="relative aspect-[9/16] w-[min(100vw,56.25dvh)]">
         <Image
-          src={sample.poster}
+          src={source.poster}
+          // A private file's link is short-lived, so there is nothing to optimise and cache
+          unoptimized={typeof source.poster === 'string'}
           alt=""
           fill
           // On phones the hero's size, so its poster is reused from the cache
@@ -57,10 +66,10 @@ function Player({ style }: { style: MomentsStyle }) {
         />
         <video
           ref={ref}
-          src={sample.fullScreenSrc}
+          src={source.src}
           loop
           playsInline
-          aria-label={`דוגמה: סגנון ${style.name}`}
+          aria-label={source.label}
           onPlaying={() => {
             setIsBlocked(false);
             setIsRevealed(true);
@@ -95,18 +104,18 @@ function Player({ style }: { style: MomentsStyle }) {
 }
 
 interface FullScreenVideoProps {
-  style: MomentsStyle;
+  video: FullScreenSource;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
 /**
- * A style's video over the whole page, the one place it plays with its music.
+ * A video over the whole page, playing with its music.
  * Our own layer rather than the browser's full screen, which iPhones and in-app
  * browsers (Instagram, WhatsApp) support only in part and with different
  * controls each.
  */
-export function FullScreenVideo({ style, isOpen, onOpenChange }: FullScreenVideoProps) {
+export function FullScreenVideo({ video, isOpen, onOpenChange }: FullScreenVideoProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
@@ -114,8 +123,8 @@ export function FullScreenVideo({ style, isOpen, onOpenChange }: FullScreenVideo
         aria-describedby={undefined}
         className="top-0 left-0 h-dvh max-w-none translate-x-0 translate-y-0 place-items-center gap-0 rounded-none border-0 bg-black p-0 duration-300 sm:max-w-none"
       >
-        <DialogTitle className="sr-only">{style.name}</DialogTitle>
-        <Player style={style} />
+        <DialogTitle className="sr-only">{video.title}</DialogTitle>
+        <Player video={video} />
       </DialogContent>
     </Dialog>
   );

@@ -23,3 +23,31 @@ export interface MomentsSample {
 
 /** What goes into the WhatsApp message: the form as typed, and the chosen style */
 export type MomentsOrder = MomentsOrderFormValues & { style: MomentsStyleId };
+
+/** With the background music, or without it for a song of the couple's own */
+export type MomentsVideoVersion = 'music' | 'no-music';
+
+interface MomentsVideoDetails {
+  code: string;
+  brideName: string;
+  groomName: string;
+  /** YYYY-MM-DD */
+  weddingDate: string;
+}
+
+/** What the delivery page shows a couple. A link that is off or wrong has none */
+export type MomentsVideoPage =
+  | (MomentsVideoDetails & {
+      state: 'in-progress';
+      style: MomentsStyleId;
+      /** The page still says the video will be ready today */
+      isPromisedToday: boolean;
+    })
+  | (MomentsVideoDetails & {
+      state: 'ready';
+      /** Short-lived links to the private files */
+      videoUrl: string;
+      posterUrl: string;
+      /** The wedding is still ahead, so the discount on managing it is offered */
+      hasDiscount: boolean;
+    });
