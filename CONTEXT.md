@@ -291,12 +291,24 @@ teaser
 A short vertical video with a couple's names and wedding date, made to order by Kululu in one
 of a few fixed styles and sold on its own page under the name **Kululu Moments**. It is a
 product a couple buys, with or without an Event on Kululu, and they share it themselves. An
-order is a WhatsApp message to Kululu's team; nothing about it is stored.
+order is a WhatsApp message to Kululu's team, and is stored once the team makes its
+**Delivery Page**.
 
 It is not a **Save the Date**, which is a message Kululu sends to an Event's Guests. In code
 it lives under `moments`, never `save-the-date`.
 
 _Avoid_: Save the Date (for the video), invitation video, Moments (for a single video)
+
+## Delivery Page
+
+The private page of one **Save the Date Video**, opened by a link only its couple gets. It is
+**in progress** from payment until the video is **published**, and from then on it is where
+they watch and download it, with music and without. A correction replaces the files behind
+the same link. A link that is **turned off** looks the same as one that never existed.
+
+It has nothing to do with a **Delivery**, which is a message to a Guest.
+
+_Avoid_: order page, result page, download link
 
 ## Message Media
 

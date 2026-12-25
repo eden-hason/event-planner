@@ -1,3 +1,4 @@
+import type { MomentsStyleId } from '@/features/moments/types';
 import type {
   BillingPaymentKind,
   BillingPaymentMethod,
@@ -507,3 +508,35 @@ export type EventRecordPackageView = {
   extraSchedules: number;
   payments: (EventPayment & { recordedBy: string | null })[];
 };
+
+export type MomentsVideoState = 'in-progress' | 'ready' | 'off';
+
+/** A Save the Date Video in the Back Office list */
+export interface MomentsVideoRow {
+  id: string;
+  brideName: string;
+  groomName: string;
+  /** YYYY-MM-DD */
+  weddingDate: string;
+  style: MomentsStyleId;
+  publishedAt: string | null;
+  disabledAt: string | null;
+  /** Null again once the file is replaced: they do not have the new one */
+  musicDownloadedAt: string | null;
+  noMusicDownloadedAt: string | null;
+}
+
+/** An uploaded file; the size is null when storage would not say */
+export interface MomentsVideoFile {
+  bytes: number | null;
+}
+
+export interface MomentsVideoDetail extends MomentsVideoRow {
+  phone: string;
+  /** The couple's Delivery Page, as a full address */
+  link: string;
+  music: MomentsVideoFile | null;
+  noMusic: MomentsVideoFile | null;
+  /** A short-lived link to the still */
+  posterUrl: string | null;
+}

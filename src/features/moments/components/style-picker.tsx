@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MomentsStyle } from '../types';
+import { MOMENTS_SAMPLES } from '../utils/samples';
 import { MOMENTS_STYLES } from '../utils/styles';
 import { FullScreenVideo } from './full-screen-video';
 import { MomentsPrice } from './moments-price';
@@ -156,7 +157,12 @@ export function StylePicker() {
       {MOMENTS_STYLES.map((style) => (
         <FullScreenVideo
           key={style.id}
-          style={style}
+          video={{
+            title: style.name,
+            label: `דוגמה: סגנון ${style.name}`,
+            poster: MOMENTS_SAMPLES[style.id].poster,
+            src: MOMENTS_SAMPLES[style.id].fullScreenSrc,
+          }}
           isOpen={openId === style.id}
           onOpenChange={(isOpen) => setOpenId(isOpen ? style.id : null)}
         />

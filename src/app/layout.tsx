@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { getLocale } from 'next-intl/server';
-import { Analytics } from '@vercel/analytics/react';
 import ogPreview from '@/assets/og-preview.png';
+import { SiteAnalytics } from '@/components/site-analytics';
 import { ThemeProvider } from '@/components/theme-provider';
 import './globals.css';
 
@@ -125,7 +125,7 @@ export default async function RootLayout({
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} ${plusJakarta.variable} ${heebo.variable} ${rubik.variable} ${assistant.variable} antialiased`}>
         <ThemeProvider>{children}</ThemeProvider>
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

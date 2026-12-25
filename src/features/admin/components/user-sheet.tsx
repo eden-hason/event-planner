@@ -1,16 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { ChevronLeft, Copy, TriangleAlert } from '@/components/icons';
 import { formatPhone } from '@/lib/phone';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { ImpersonateOwnerButton } from './impersonate-owner-button';
 import { MarkTestAccountDialog } from './mark-test-account-dialog';
 import { RetryButton } from './retry-button';
+import { UrlSheet } from './url-sheet';
 import type { UserDetail } from '../types';
 import { formatEventDate, formatFullDate } from '../utils/format';
 import { avatarTint, initialsFor, userDisplayName } from '../utils/avatar';
@@ -18,32 +18,12 @@ import { cn } from '@/lib/utils';
 
 const OWNS_VISIBLE_LIMIT = 6;
 
-/**
- * The sheet's chrome, and the only part that knows how to close it. It is
- * deliberately separate from its contents: the contents are streamed in by a
- * Suspense boundary underneath (see /admin/users/page.tsx), and Radix would
- * replay the slide-in animation if the whole Sheet remounted when the fallback
- * swapped for the real thing. Keeping the shell mounted means clicking a row
- * opens the sheet immediately, and only the body waits on getUserDetail.
- */
+/** The sheet the directory opens over itself, on `?user=` */
 export function UserSheetShell({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  function close() {
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete('user');
-    const query = params.toString();
-    router.push(query ? `${pathname}?${query}` : pathname);
-  }
-
   return (
-    <Sheet open onOpenChange={(open) => !open && close()}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-[452px]">
-        {children}
-      </SheetContent>
-    </Sheet>
+    <UrlSheet param="user" className="sm:max-w-[452px]">
+      {children}
+    </UrlSheet>
   );
 }
 

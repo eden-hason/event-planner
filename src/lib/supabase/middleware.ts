@@ -85,7 +85,9 @@ export async function updateSession(request: NextRequest, effectivePath?: string
     !strippedPath.startsWith('/terms') &&
     !strippedPath.startsWith('/nav') &&
     // Kululu Moments - the marketing page for Save the Date Videos
-    strippedPath !== '/moments'
+    strippedPath !== '/moments' &&
+    // A couple's delivery page - the code in the link is what opens it
+    !strippedPath.startsWith('/moments/')
   ) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';

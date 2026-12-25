@@ -1,8 +1,15 @@
 // Components
 export { MomentsPage } from './components/moments-page';
+export { VideoPage } from './components/video-page';
 
 // Schemas & types
 export { MomentsOrderFormSchema, type MomentsOrderFormValues } from './schemas';
-export type { MomentsOrder, MomentsStyle, MomentsStyleId } from './types';
+export type {
+  MomentsOrder,
+  MomentsStyle,
+  MomentsStyleId,
+  MomentsVideoPage,
+  MomentsVideoVersion,
+} from './types';
 
-// No queries or actions: an order is a WhatsApp message, nothing is stored.
+// The delivery page's data is read through `queries/video`, which is server-only.

@@ -2,7 +2,6 @@ import type { ComponentType } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { IconArmchair, IconBrandWhatsapp, IconGift } from '@tabler/icons-react';
-import boldLogo from '@/assets/moments/kululu-logo-bold.png';
 import { Button } from '@/components/ui/button';
 import {
   Item,
@@ -17,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { whatsappChatUrl } from '@/lib/whatsapp';
 import { KULULU_DISCOUNT } from '../utils/styles';
 import { HeroGallery } from './hero-gallery';
+import { MomentsBrand } from './moments-brand';
 import { RISE } from './motion';
 import { OfferBar } from './offer-bar';
 import { OrderForm, OrderStyleSummary } from './order-form';
@@ -82,37 +82,6 @@ const FAQ = [
     answer: 'בכרטיס אשראי. אחרי שנאשר את הפרטים, נשלח לכם בוואטסאפ קישור לתשלום מאובטח',
   },
 ];
-
-/** The Kululu Moments mark, in the footer and, smaller, in the header */
-function MomentsBrand({ inHeader }: { inHeader?: boolean }) {
-  return (
-    <span
-      dir="ltr"
-      className={cn(
-        'border-foreground/12 bg-card flex shrink-0 items-start gap-1.5 rounded-full border py-[7px] pr-4 pl-3',
-        inHeader && 'max-[479px]:gap-1 max-[479px]:pr-3 max-[479px]:pl-2.5',
-      )}
-    >
-      <Image
-        src={boldLogo}
-        alt="Kululu"
-        priority={inHeader}
-        className={cn('h-7 w-auto', inHeader && 'h-6 max-[479px]:h-5')}
-      />
-      <span
-        className={cn(
-          'font-rubik text-black',
-          // leading-none comes last: cn() drops it when a font size follows
-          inHeader
-            ? 'mt-[3px] text-[18.5px] leading-none max-[479px]:text-[15.5px]'
-            : 'mt-1 text-[21.5px] leading-none',
-        )}
-      >
-        Moments
-      </span>
-    </span>
-  );
-}
 
 function Header() {
   return (
