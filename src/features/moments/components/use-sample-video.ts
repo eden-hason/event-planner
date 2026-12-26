@@ -16,6 +16,8 @@ interface UseSampleVideoOptions {
    * stays a poster until the visitor plays it.
    */
   autoplay: boolean;
+  /** Out of sight although on screen, so it waits, whatever the visitor chose */
+  isHidden?: boolean;
   /** Grows the area that counts as on screen, as an IntersectionObserver margin */
   margin?: string;
   /** Called once the first frame is actually showing */
@@ -29,7 +31,12 @@ interface UseSampleVideoOptions {
  * Nothing downloads before the first play: the element is `preload="none"`, so
  * when a video plays is also when it loads.
  */
-export function useSampleVideo({ autoplay, margin = '0px', onFirstPlay }: UseSampleVideoOptions) {
+export function useSampleVideo({
+  autoplay,
+  isHidden = false,
+  margin = '0px',
+  onFirstPlay,
+}: UseSampleVideoOptions) {
   const ref = useRef<HTMLVideoElement>(null);
   const [onScreen, setOnScreen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -63,9 +70,9 @@ export function useSampleVideo({ autoplay, margin = '0px', onFirstPlay }: UseSam
 
   const wantsToPlay = choice === null ? autoplay : choice === 'play';
   useEffect(() => {
-    if (onScreen && wantsToPlay) start();
+    if (onScreen && !isHidden && wantsToPlay) start();
     else ref.current?.pause();
-  }, [onScreen, wantsToPlay, start]);
+  }, [onScreen, isHidden, wantsToPlay, start]);
 
   /**
    * Called straight from a click: iOS allows a refused video to play only

@@ -1,42 +1,20 @@
 import type { MomentsStyleId } from '../types';
 
-export type GallerySlot = 'right' | 'center' | 'left';
-
-export interface GalleryState {
-  center: MomentsStyleId;
-  /** The card that last crossed from one side to the other, behind the rest */
-  crossing: MomentsStyleId | null;
-}
+/** Where a hero video sits. The one at the back waits unseen behind the centre */
+export type GallerySlot = 'right' | 'center' | 'left' | 'back';
 
 /** The hero videos on a ring: each one's right neighbour comes before it */
-const RING: readonly MomentsStyleId[] = ['embroidery', 'beach', 'envelope'];
+const RING: readonly MomentsStyleId[] = ['embroidery', 'beach', 'envelope', 'tray'];
 
-export const INITIAL_GALLERY: GalleryState = { center: 'beach', crossing: null };
+export const INITIAL_CENTER: MomentsStyleId = 'beach';
 
-/** Which video sits where, physically, while `center` is in the middle */
-export function gallerySlots(center: MomentsStyleId): Record<GallerySlot, MomentsStyleId> {
-  const index = RING.indexOf(center);
-  return {
-    right: RING[(index + RING.length - 1) % RING.length],
-    center,
-    left: RING[(index + 1) % RING.length],
-  };
-}
+/** By how many steps along the ring a video follows the one in the centre */
+const SLOTS: readonly GallerySlot[] = ['center', 'left', 'back', 'right'];
 
-export function slotOf(state: GalleryState, id: MomentsStyleId): GallerySlot {
-  const slots = gallerySlots(state.center);
-  if (slots.center === id) return 'center';
-  return slots.right === id ? 'right' : 'left';
-}
-
-/**
- * Brings a side video to the middle. The one in the middle moves to the side
- * the new one left open, and the third crosses to the opposite side.
- */
-export function bringToCenter(state: GalleryState, id: MomentsStyleId): GalleryState {
-  if (id === state.center) return state;
-  const slots = gallerySlots(state.center);
-  return { center: id, crossing: id === slots.right ? slots.left : slots.right };
+/** Where the video `id` sits, physically, while `center` is in the middle */
+export function slotOf(center: MomentsStyleId, id: MomentsStyleId): GallerySlot {
+  const steps = RING.indexOf(id) - RING.indexOf(center);
+  return SLOTS[(steps + RING.length) % RING.length];
 }
 
 const SWIPE_THRESHOLD = 40;
@@ -44,6 +22,6 @@ const SWIPE_THRESHOLD = 40;
 /** The side video a horizontal swipe pulls in, or null if it was too short */
 export function swipeTarget(center: MomentsStyleId, deltaX: number): MomentsStyleId | null {
   if (Math.abs(deltaX) <= SWIPE_THRESHOLD) return null;
-  const slots = gallerySlots(center);
-  return deltaX < 0 ? slots.right : slots.left;
+  const slot: GallerySlot = deltaX < 0 ? 'right' : 'left';
+  return RING.find((id) => slotOf(center, id) === slot) ?? null;
 }

@@ -1,6 +1,7 @@
 import beachPoster from '@/assets/moments/beach-poster.jpg';
 import embroideryPoster from '@/assets/moments/embroidery-poster.jpg';
 import envelopePoster from '@/assets/moments/envelope-poster.jpg';
+import trayPoster from '@/assets/moments/tray-poster.jpg';
 import type { MomentsSample, MomentsStyleId } from '../types';
 
 /**
@@ -31,5 +32,10 @@ export const MOMENTS_SAMPLES: Record<MomentsStyleId, MomentsSample> = {
     poster: envelopePoster,
     src: `${VIDEOS_URL}/envelope-720.v2.mp4`,
     fullScreenSrc: `${VIDEOS_URL}/envelope-1080.v2.mp4`,
+  },
+  tray: {
+    poster: trayPoster,
+    src: `${VIDEOS_URL}/tray-720.v1.mp4`,
+    fullScreenSrc: `${VIDEOS_URL}/tray-1080.v1.mp4`,
   },
 };
