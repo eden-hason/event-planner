@@ -68,14 +68,14 @@ function StyleVideo({ style, isCovered, onOpen }: StyleVideoProps) {
       <button
         type="button"
         onClick={onOpen}
-        className="absolute inset-0 flex cursor-pointer items-end justify-center rounded-[16px] p-2 -outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring min-[761px]:p-3"
+        className="absolute inset-0 flex cursor-pointer items-end justify-center rounded-[16px] p-2 -outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring min-[1200px]:p-3"
       >
-        <span className="flex h-8 items-center gap-1 rounded-full bg-card/90 px-2 text-[13px] font-medium whitespace-nowrap text-foreground min-[761px]:h-11 min-[761px]:gap-2 min-[761px]:px-4 min-[761px]:text-[15px]">
-          <IconVolume aria-hidden className="size-4 min-[761px]:size-5" stroke={1.75} />
+        <span className="flex h-8 items-center gap-1 rounded-full bg-card/90 px-2 text-[13px] font-medium whitespace-nowrap text-foreground min-[1200px]:h-11 min-[1200px]:gap-2 min-[1200px]:px-4 min-[1200px]:text-[15px]">
+          <IconVolume aria-hidden className="size-4 min-[1200px]:size-5" stroke={1.75} />
           {/* One flex item, so the gap does not split the words */}
           <span>
-            {/* A phone's small video has no room for the whole label */}
-            <span className="max-[760px]:sr-only">לצפייה </span>
+            {/* The small video of a row has no room for the whole label */}
+            <span className="max-[1199px]:sr-only">לצפייה </span>
             עם מוזיקה
             <span className="sr-only">, סגנון {style.name}</span>
           </span>
@@ -90,21 +90,21 @@ interface StyleCardProps extends StyleVideoProps {
   onChoose: () => void;
 }
 
-/** A row on phones, video beside details, so styles compare without long scrolling; a column above that */
+/** A row, video beside details, so styles compare without long scrolling; a column on desktop */
 function StyleCard({ style, isChosen, onChoose, ...video }: StyleCardProps) {
   return (
     <li
       className={cn(
-        'grid grid-cols-[min(40%,200px)_1fr] gap-4 rounded-[24px] bg-app-shell p-4 ring-2 ring-transparent transition-shadow duration-300 min-[761px]:flex min-[761px]:flex-col min-[761px]:gap-5 min-[1024px]:p-5',
+        'grid grid-cols-[min(40%,200px)_1fr] gap-4 rounded-[24px] bg-app-shell p-4 ring-2 ring-transparent transition-shadow duration-300 min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:gap-5 min-[1200px]:p-5',
         isChosen && 'ring-primary-strong',
       )}
     >
       <StyleVideo style={style} {...video} />
-      <div className="min-w-0 self-center min-[761px]:flex-1 min-[761px]:self-stretch">
-        <h3 className="mb-2 text-[22px] leading-tight font-medium min-[1024px]:text-[28px] min-[1024px]:font-light">
+      <div className="min-w-0 self-center min-[1200px]:flex-1 min-[1200px]:self-stretch">
+        <h3 className="mb-2 text-[22px] leading-tight font-medium min-[1200px]:text-[28px] min-[1200px]:font-light">
           {style.name}
         </h3>
-        <p className="mb-3 text-[15px] leading-[1.5] text-muted-foreground min-[1024px]:text-[17px]">
+        <p className="mb-3 text-[15px] leading-[1.5] text-muted-foreground min-[1200px]:text-[17px]">
           {style.description}
         </p>
         <p className="flex items-center gap-1.5 text-[15px]">
@@ -120,7 +120,7 @@ function StyleCard({ style, isChosen, onChoose, ...video }: StyleCardProps) {
       <Button
         asChild
         variant={isChosen ? 'soft' : 'default'}
-        className="col-span-2 h-12 w-full rounded-full text-base min-[1024px]:h-[52px] min-[1024px]:text-[17px]"
+        className="col-span-2 h-12 w-full rounded-full text-base min-[1200px]:h-[52px] min-[1200px]:text-[17px]"
       >
         <a href="#order" onClick={onChoose}>
           {isChosen ? <IconCheck aria-hidden className="size-5" /> : null}
@@ -142,7 +142,7 @@ export function StylePicker() {
   return (
     <>
       <SharedFacts />
-      <ul className="grid gap-4 min-[761px]:grid-cols-3 min-[1024px]:gap-6">
+      <ul className="grid gap-4 min-[761px]:grid-cols-2 min-[1200px]:grid-cols-4 min-[1200px]:gap-6">
         {MOMENTS_STYLES.map((style) => (
           <StyleCard
             key={style.id}

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { toE164 } from '@/lib/phone';
 import { coupleName } from './index';
 
-const styleId = z.enum(['beach', 'embroidery', 'envelope']);
+const styleId = z.enum(['beach', 'embroidery', 'envelope', 'tray']);
 
 /** A `moments_videos` row, without the phone number: it is never read for the page */
 export const MomentsVideoRowSchema = z

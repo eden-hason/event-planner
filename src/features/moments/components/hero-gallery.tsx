@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import type { MomentsStyle, MomentsStyleId } from '../types';
 import {
-  INITIAL_GALLERY,
-  bringToCenter,
+  INITIAL_CENTER,
   slotOf,
   swipeTarget,
   type GallerySlot,
@@ -27,13 +26,12 @@ const SLOT_CLASSES: Record<GallerySlot, string> = {
   right:
     'z-2 [transform:translateX(var(--x))_rotate(4deg)_scale(.7)] [box-shadow:0_12px_28px_rgb(12_7_17/0.08)] hover:[transform:translateX(var(--x))_rotate(2deg)_scale(.74)]',
   left: 'z-2 [transform:translateX(calc(var(--x)*-1))_rotate(-4deg)_scale(.7)] [box-shadow:0_12px_28px_rgb(12_7_17/0.08)] hover:[transform:translateX(calc(var(--x)*-1))_rotate(-2deg)_scale(.74)]',
+  back: 'z-1 opacity-0 [transform:scale(.6)]',
 };
 
 interface GalleryCardProps {
   style: MomentsStyle;
   slot: GallerySlot;
-  /** Crossing from side to side, so it passes behind the others */
-  isCrossing: boolean;
   isLead: boolean;
   autoplay: boolean;
   onFirstPlay?: () => void;
@@ -45,15 +43,19 @@ interface GalleryCardProps {
 function GalleryCard({
   style,
   slot,
-  isCrossing,
   isLead,
   autoplay,
   onFirstPlay,
   onCenter,
   registerPlay,
 }: GalleryCardProps) {
-  const { isPlaying, isBlocked, play, toggle, videoProps } = useSampleVideo({ autoplay, onFirstPlay });
   const isCenter = slot === 'center';
+  const isHidden = slot === 'back';
+  const { isPlaying, isBlocked, play, toggle, videoProps } = useSampleVideo({
+    autoplay,
+    isHidden,
+    onFirstPlay,
+  });
 
   const [isSignShown, setIsSignShown] = useState(false);
   const signTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -71,12 +73,12 @@ function GalleryCard({
       ref={(node) => {
         if (node) registerPlay(play);
       }}
+      inert={isHidden}
       className={cn(
-        'absolute top-0 left-[calc(50%-var(--w)/2)] aspect-[9/16] w-(--w) overflow-hidden rounded-[36px] border-8 border-card bg-primary-tint transition-[transform,box-shadow]',
+        'absolute top-0 left-[calc(50%-var(--w)/2)] aspect-[9/16] w-(--w) overflow-hidden rounded-[36px] border-8 border-card bg-primary-tint transition-[transform,box-shadow,opacity]',
         MOTION,
         FAN_OUT,
         SLOT_CLASSES[slot],
-        isCrossing && 'z-1',
       )}
       // The side cards follow the lead out from behind it. Tied to the card, not
       // its slot: a delay that changed later would replay the entrance.
@@ -114,19 +116,19 @@ function GalleryCard({
 }
 
 /**
- * The hero's three sample videos on a ring. Beach loads and plays first; the
- * side ones stay posters until it is actually playing, or until they are asked
- * for.
+ * The hero's sample videos on a ring, three in view and the rest behind them.
+ * Beach loads and plays first; the side ones stay posters until it is actually
+ * playing, or until they are asked for.
  */
 export function HeroGallery() {
-  const [gallery, setGallery] = useState(INITIAL_GALLERY);
+  const [centerId, setCenterId] = useState(INITIAL_CENTER);
   const [isLeadPlaying, setIsLeadPlaying] = useState(false);
   const plays = useRef(new Map<MomentsStyleId, () => void>());
   const touchStartX = useRef(0);
 
   const center = (id: MomentsStyleId) => {
-    if (id === gallery.center) return;
-    setGallery(bringToCenter(gallery, id));
+    if (id === centerId) return;
+    setCenterId(id);
     plays.current.get(id)?.();
   };
 
@@ -139,7 +141,7 @@ export function HeroGallery() {
       }}
       onTouchEnd={(event) => {
         const target = swipeTarget(
-          gallery.center,
+          centerId,
           event.changedTouches[0].clientX - touchStartX.current,
         );
         if (target) center(target);
@@ -148,13 +150,12 @@ export function HeroGallery() {
       className="relative -mx-6 h-[calc(var(--w)*16/9)] touch-pan-y overflow-x-clip [--w:316px] [--x:296px] max-[761px]:[--w:226px] max-[761px]:[--x:158px]"
     >
       {MOMENTS_STYLES.map((style) => {
-        const isLead = style.id === INITIAL_GALLERY.center;
+        const isLead = style.id === INITIAL_CENTER;
         return (
           <GalleryCard
             key={style.id}
             style={style}
-            slot={slotOf(gallery, style.id)}
-            isCrossing={gallery.crossing === style.id}
+            slot={slotOf(centerId, style.id)}
             isLead={isLead}
             autoplay={isLead || isLeadPlaying}
             onFirstPlay={isLead ? () => setIsLeadPlaying(true) : undefined}

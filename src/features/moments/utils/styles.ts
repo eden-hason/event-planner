@@ -32,6 +32,13 @@ export const MOMENTS_STYLES: readonly MomentsStyle[] = [
     description:
       'ידיים בכפפות תחרה מתירות סרט סאטן ופותחות מעטפה, ושולפות ממנה כרטיס עם השמות והתאריך שלכם',
   },
+  {
+    id: 'tray',
+    name: 'מגש כסף',
+    seconds: 15,
+    description:
+      'יד בכפפת תחרה מרימה מכסה כסוף וחושפת הזמנה מאוירת וכרטיס בתבליט עדין עם השמות והתאריך שלכם',
+  },
 ];
 
 export const DEFAULT_STYLE_ID: MomentsStyleId = 'beach';

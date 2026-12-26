@@ -2,7 +2,7 @@ import type { StaticImageData } from 'next/image';
 import type { MomentsOrderFormValues } from './schemas';
 
 /** The styles a Save the Date Video can be made in */
-export type MomentsStyleId = 'beach' | 'embroidery' | 'envelope';
+export type MomentsStyleId = 'beach' | 'embroidery' | 'envelope' | 'tray';
 
 export interface MomentsStyle {
   id: MomentsStyleId;

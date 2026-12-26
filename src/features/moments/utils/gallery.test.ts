@@ -1,41 +1,45 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { INITIAL_GALLERY, bringToCenter, gallerySlots, slotOf, swipeTarget } from './gallery';
+import type { MomentsStyleId } from '../types';
+import { INITIAL_CENTER, slotOf, swipeTarget } from './gallery';
+import { MOMENTS_STYLES } from './styles';
 
-describe('gallerySlots', () => {
-  it('opens with beach in the centre, embroidery right and envelope left', () => {
-    assert.deepEqual(gallerySlots(INITIAL_GALLERY.center), {
+const slots = (center: MomentsStyleId) =>
+  Object.fromEntries(MOMENTS_STYLES.map(({ id }) => [slotOf(center, id), id]));
+
+describe('slotOf', () => {
+  it('opens with beach in the centre, embroidery right, envelope left and tray behind', () => {
+    assert.deepEqual(slots(INITIAL_CENTER), {
       right: 'embroidery',
       center: 'beach',
       left: 'envelope',
+      back: 'tray',
     });
   });
-});
 
-describe('bringToCenter', () => {
-  it('moves the right video in, the centre one left, and the third across to the right', () => {
-    const next = bringToCenter(INITIAL_GALLERY, 'embroidery');
-    assert.deepEqual(next, { center: 'embroidery', crossing: 'envelope' });
-    assert.equal(slotOf(next, 'beach'), 'left');
-    assert.equal(slotOf(next, 'envelope'), 'right');
+  it('turns the ring one step when the right video comes to the centre', () => {
+    assert.deepEqual(slots('embroidery'), {
+      right: 'tray',
+      center: 'embroidery',
+      left: 'beach',
+      back: 'envelope',
+    });
   });
 
-  it('moves the left video in, the centre one right, and the third across to the left', () => {
-    const next = bringToCenter(INITIAL_GALLERY, 'envelope');
-    assert.deepEqual(next, { center: 'envelope', crossing: 'embroidery' });
-    assert.equal(slotOf(next, 'beach'), 'right');
-    assert.equal(slotOf(next, 'embroidery'), 'left');
+  it('turns the ring the other way when the left video comes to the centre', () => {
+    assert.deepEqual(slots('envelope'), {
+      right: 'beach',
+      center: 'envelope',
+      left: 'tray',
+      back: 'embroidery',
+    });
   });
 
-  it('changes nothing for the video already in the centre', () => {
-    assert.equal(bringToCenter(INITIAL_GALLERY, 'beach'), INITIAL_GALLERY);
-  });
-
-  it('comes back to the start after three moves the same way', () => {
-    let state = INITIAL_GALLERY;
-    for (let i = 0; i < 3; i++) state = bringToCenter(state, gallerySlots(state.center).right);
-    assert.equal(state.center, 'beach');
+  it('gives every style a slot of its own, whichever is in the centre', () => {
+    for (const { id } of MOMENTS_STYLES) {
+      assert.equal(Object.keys(slots(id)).length, MOMENTS_STYLES.length);
+    }
   });
 });
 
@@ -43,6 +47,16 @@ describe('swipeTarget', () => {
   it('pulls in the video from the side the finger came from', () => {
     assert.equal(swipeTarget('beach', -80), 'embroidery');
     assert.equal(swipeTarget('beach', 80), 'envelope');
+  });
+
+  it('reaches every style and comes back to the start, swiping one way', () => {
+    const seen: MomentsStyleId[] = [];
+    let center: MomentsStyleId = INITIAL_CENTER;
+    do {
+      seen.push(center);
+      center = swipeTarget(center, -80) ?? center;
+    } while (center !== INITIAL_CENTER && seen.length < 10);
+    assert.equal(seen.length, MOMENTS_STYLES.length);
   });
 
   it('ignores a tap that slid a little', () => {
